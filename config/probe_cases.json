@@ -1,0 +1,52 @@
+{
+  "about": "Symbols used only to test whether a source works. Never the start of a universe list.",
+  "etf": {
+    "symbol": "XLV",
+    "why": "Heavily traded, so a missing price means the source failed",
+    "tradingview": "AMEX:XLV"
+  },
+  "nasdaq": {
+    "symbol": "AMGN",
+    "why": "Nasdaq-listed",
+    "tradingview": "NASDAQ:AMGN"
+  },
+  "nyse": {
+    "symbol": "LLY",
+    "why": "NYSE-listed",
+    "tradingview": "NYSE:LLY"
+  },
+  "nyse_american": {
+    "symbol": "CVM",
+    "why": "Listed on NYSE American",
+    "tradingview": "AMEX:CVM"
+  },
+  "otc_adr": {
+    "symbol": "RHHBY",
+    "why": "Large foreign drugmaker that trades here only over the counter",
+    "tradingview": "OTC:RHHBY"
+  },
+  "unsupported": {
+    "symbol": "ZZZZQ",
+    "why": "Doesn't exist, so it must show as unavailable",
+    "tradingview": "NASDAQ:ZZZZQ"
+  },
+  "dead": [
+    {
+      "symbol": "HOLX",
+      "last_full_month": "2026-03",
+      "why": "Taken private April 2026"
+    },
+    {
+      "symbol": "EHAB",
+      "last_full_month": "2026-04",
+      "why": "Taken private May 2026"
+    },
+    {
+      "symbol": "SGEN",
+      "last_full_month": "2023-11",
+      "why": "Acquired December 2023, tests longer history"
+    }
+  ],
+  "sec_exit_cik": "0000859737",
+  "sec_facts_cik": "0001093557"
+}

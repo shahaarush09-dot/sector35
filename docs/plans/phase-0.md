@@ -23,7 +23,7 @@
 - No secrets in code, commits, logs or chat. Secret scanner before the first commit.
 - If a site blocks automation, stop using it. Never work around a block.
 - No Netlify site, link, preview or deploy. The Netlify CLI is not used at all in Phase 0.
-- No hardcoded ticker lists in code. Symbols needed to test a source live in `config/probe_cases.yaml`, each with a reason.
+- No hardcoded ticker lists in code. Symbols needed to test a source live in `config/probe_cases.json`, each with a reason.
 - No `*_SUMMARY.md` or similar files. `docs/STATUS.md` is the only status file.
 - Aarush types every key himself. Claude never asks for, reads out or prints a key value.
 
@@ -103,7 +103,7 @@ Task 1 comes first. Tasks 2 and 6 can then run side by side. Task 3 needs 2. Tas
 ### Task 3: Source report
 
 **Files:**
-- Create: `pipeline/s35/probes/` (one module per source), `pipeline/s35/probes/run.py`, `config/probe_cases.yaml`, `docs/decisions/sources.md`, `private/permission-emails.md` (git-ignored)
+- Create: `pipeline/s35/probes/` (one module per source), `pipeline/s35/probes/run.py`, `config/probe_cases.json`, `docs/decisions/sources.md`, `private/permission-emails.md` (git-ignored)
 - Test: `tests/test_probe_runner.py`
 
 **Interfaces:**
@@ -205,7 +205,7 @@ This page is plain on purpose. Design starts in Phase 2.
   - `forget my key clears storage and closes the stream`
 - [ ] **Step 2:** Implement. The key lives in `sessionStorage` and goes only to Alpaca's hosts, enforced by a CSP with `connect-src` limited to our own origin, the Pages host and Alpaca, and `script-src 'self'`.
 - [ ] **Step 3:** Test widget isolation. The normal TradingView embed runs its script inside our page, where it could read the key. Load the widget as a plain cross-origin iframe instead. If that breaks it, Live Mode shows no widgets.
-- [ ] **Step 4:** Check widgets for one Nasdaq, one NYSE, one NYSE American and one OTC ADR symbol, plus one unsupported symbol, all from `probe_cases.yaml`. Record which work.
+- [ ] **Step 4:** Check widgets for one Nasdaq, one NYSE, one NYSE American and one OTC ADR symbol, plus one unsupported symbol, all from `probe_cases.json`. Record which work.
 - [ ] **Step 5:** Playwright: `logged-out visitor sees no private data in any network response`, `the key appears in no request except to Alpaca`, `the bench page shows the manifest's run date`.
 - [ ] **Step 6 (Aarush):** Paste the Alpaca key into the page himself, during market hours. Commit.
 

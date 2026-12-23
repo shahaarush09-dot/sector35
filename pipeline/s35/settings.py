@@ -45,7 +45,9 @@ def _parse(text: str) -> dict[str, str]:
     return values
 
 
-def load_settings(env_path: Path | None = None, environ: Mapping[str, str] | None = None) -> Settings:
+def load_settings(
+    env_path: Path | None = None, environ: Mapping[str, str] | None = None
+) -> Settings:
     path = env_path or ENV_FILE
     values = _parse(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
     environ = os.environ if environ is None else environ

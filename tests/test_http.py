@@ -33,8 +33,11 @@ def make(responses, *, min_interval_s=0.0, clock=None):
 
     clock = clock or FakeClock()
     client = SourceClient(
-        "test", min_interval_s=min_interval_s, transport=httpx.MockTransport(handler),
-        monotonic=clock.time, sleep=clock.sleep,
+        "test",
+        min_interval_s=min_interval_s,
+        transport=httpx.MockTransport(handler),
+        monotonic=clock.time,
+        sleep=clock.sleep,
     )
     return client, sent, clock
 
@@ -134,3 +137,16 @@ def test_min_interval_enforced_per_source():
     for _ in range(3):
         client.get("https://x.test/a", expect="json")
     assert clock.sleeps == [12, 12]
+
+
+def test_a_web_page_is_fine_only_when_a_page_was_asked_for():
+    client, _, _ = make([httpx.Response(200, content=HTML), httpx.Response(200, content=b"a,b")])
+    assert "maintenance" in client.get("https://x.test/a", expect="html").text()
+    with pytest.raises(BadPayload):
+        client.get("https://x.test/a", expect="html")
+
+
+def test_json_requests_ask_for_json():
+    client, sent, _ = make([httpx.Response(200, json=[1])])
+    client.get("https://x.test/a", expect="json")
+    assert sent[0].headers["accept"] == "application/json"

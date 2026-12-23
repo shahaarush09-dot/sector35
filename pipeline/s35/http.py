@@ -15,7 +15,7 @@ USER_AGENT = "sector35-terminal/0.1 (research)"
 CREDENTIAL_PARAMS = {"api_key", "apikey", "registrationkey", "token", "key"}
 MAX_WAIT_S = 60
 
-Expect = Literal["json", "csv", "zip", "text", "xml"]
+Expect = Literal["json", "csv", "zip", "text", "xml", "html"]
 
 
 class SourceFailed(Exception):
@@ -59,7 +59,12 @@ def _check(body: bytes, expect: Expect, where: str) -> None:
     head = body[:200].lstrip(b"\xef\xbb\xbf \r\n\t").lower()
     if not head:
         raise BadPayload(f"empty answer from {where}")
-    if head.startswith((b"<!doctype html", b"<html")):
+    is_page = head.startswith((b"<!doctype html", b"<html"))
+    if expect == "html":
+        if not is_page:
+            raise BadPayload(f"not a web page from {where}")
+        return
+    if is_page:
         raise BadPayload(f"got a web page instead of {expect} from {where}")
     if expect == "zip" and not body.startswith(b"PK"):
         raise BadPayload(f"not a zip file from {where}")
@@ -78,7 +83,7 @@ def _retry_after(response: httpx.Response) -> float | None:
         return float(raw)
     try:
         return max(0.0, (parsedate_to_datetime(raw) - datetime.now(UTC)).total_seconds())
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return None
 
 
@@ -129,6 +134,8 @@ class SourceClient:
         expect: Expect,
     ) -> Fetched:
         where = public_url(url, params)
+        if expect == "json":
+            headers = {"Accept": "application/json", **(headers or {})}
         reason = ""
         for attempt in range(1, self._max_attempts + 1):
             self._wait_turn()

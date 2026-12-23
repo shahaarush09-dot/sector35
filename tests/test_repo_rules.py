@@ -10,7 +10,10 @@ ROOT = Path(__file__).resolve().parent.parent
 def tracked_files() -> list[str]:
     out = subprocess.run(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
-        cwd=ROOT, capture_output=True, text=True, check=True,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return out.stdout.splitlines()
 
@@ -33,9 +36,7 @@ def test_no_banned_summary_files():
 
 def test_private_paths_are_ignored():
     paths = [".env", ".env.local", "private/x", "data/x", "prices.parquet"]
-    out = subprocess.run(
-        ["git", "check-ignore", *paths], cwd=ROOT, capture_output=True, text=True
-    )
+    out = subprocess.run(["git", "check-ignore", *paths], cwd=ROOT, capture_output=True, text=True)
     assert out.stdout.split() == paths
 
 
