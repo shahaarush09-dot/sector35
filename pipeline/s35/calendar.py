@@ -19,6 +19,11 @@ def is_trading_day(day: date) -> bool:
     return _nyse().is_session(day.isoformat())
 
 
+def session_close(day: date) -> datetime:
+    """The real closing bell, so half days are right."""
+    return _nyse().session_close(day.isoformat()).to_pydatetime()
+
+
 def missing_sessions(run_date: date, have: set[date]) -> list[date]:
     """The last few finished sessions not stored yet, so one failed night heals itself."""
     recent: list[date] = []

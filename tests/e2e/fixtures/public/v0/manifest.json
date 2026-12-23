@@ -1,0 +1,1 @@
+{"schema":"manifest/v0","run_id":"test","run_date":"2026-01-02","started_at":"2026-01-02T09:00:00Z","finished_at":"2026-01-02T09:01:00Z","sources":[{"id":"treasury_real_yields","source":"TEST FIXTURE","state":"stale","as_of":"2025-12-31","rows":1,"reason":"test reason"}]}

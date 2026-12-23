@@ -4,8 +4,8 @@
 !.env.example
 
 # Licensed prices and private research never enter this repo
-private/
-data/
+/private/
+/data/
 *.parquet
 
 # Build output and caches

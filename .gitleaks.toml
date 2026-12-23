@@ -17,3 +17,8 @@ description = "Sector 35 setting with a value"
 regex = '''(?:ALPACA_SECRET_KEY|MASSIVE_API_KEY|TIINGO_API_KEY|OPENFDA_API_KEY|BLS_API_KEY|CONGRESS_API_KEY|OWNER_PASSWORD_HASH|SESSION_SECRET)[ \t]*[=:][ \t]*["']?([A-Za-z0-9+/=_$.\-]{16,})'''
 secretGroup = 1
 keywords = ["_key", "_hash", "_secret"]
+
+# Reading a setting from the environment is not the setting itself.
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = ['''^process\.env\.[A-Z0-9_]+$''']

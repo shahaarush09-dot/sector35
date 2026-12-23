@@ -52,3 +52,16 @@ def test_workflow_actions_are_pinned_to_commits():
 def test_no_netlify_deploy_in_workflows():
     for wf in (ROOT / ".github" / "workflows").glob("*.yml"):
         assert "netlify" not in wf.read_text(encoding="utf-8").lower(), wf.name
+
+
+def test_no_source_file_is_hidden_by_the_ignore_rules():
+    """A rule like `data/` without a leading slash once hid site/src/data/ from Git."""
+    out = subprocess.run(
+        ["git", "status", "--ignored", "--porcelain", "site", "functions", "pipeline", "tests"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    hidden = [line[3:] for line in out.stdout.splitlines() if line.startswith("!!")]
+    assert [path for path in hidden if "__pycache__" not in path] == []

@@ -17,7 +17,8 @@ let login: LoginDeps;
 let priv: PrivateDeps;
 
 beforeAll(async () => {
-  passwordHash = await hashPassword(PASSWORD);
+  // Cheap on purpose. auth.test.ts covers the full-strength hash.
+  passwordHash = await hashPassword(PASSWORD, { N: 1024, r: 8, p: 1 });
   const base = await mkdtemp(join(tmpdir(), "s35-"));
   await writeFile(join(base, "outside.json"), '"OUTSIDE"');
   await mkdir(join(base, "private", "prices"), { recursive: true });

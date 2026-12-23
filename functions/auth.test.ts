@@ -9,6 +9,7 @@ describe("password hash", () => {
   test("right password passes, wrong one fails, and the hash hides it", async () => {
     const hash = await hashPassword("correct horse battery");
     expect(hash).not.toContain("correct");
+    expect(hash).toMatch(/^scrypt\$131072\$8\$1\$/);
     expect(await verifyPassword("correct horse battery", hash)).toBe(true);
     expect(await verifyPassword("correct horse batterz", hash)).toBe(false);
   });
