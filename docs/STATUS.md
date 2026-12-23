@@ -8,16 +8,17 @@
 - 36 of 40 source checks pass live (`docs/decisions/sources.md`). NIH blocks automation, two are limited,
   Tiingo has no key yet
 - Public nightly job: run by hand on GitHub, published to Pages, and read from localhost
-- Private nightly job: run by hand on GitHub. Trials stored (9,137). Prices failed, because the Massive
-  key isn't in that repo yet
-- Price job on this computer with the real key: five sessions of about 17,000 symbols each, 72 seconds
-  including trials
+- Private nightly job: run by hand on GitHub. Stored 9,137 trials and five sessions of about 17,000
+  symbols each, in 80 seconds
+- `npm run data:pull` brings both to this computer
+- Owner Mode shows the real 2026-12-22 close for five test stocks, OTC included, and gives a reason for a
+  made-up one. Logged out, the same file answers 401 and sends nothing. Tested with a throwaway password
 - Independent review: nothing leaks. Four important bugs and the smaller data-loss risks are fixed
 - Open Mode shows real delayed quotes for Nasdaq, NYSE, NYSE American and OTC
 
 ## Not proven yet
-- Prices stored by the job on GitHub
-- Live Mode with a real key in the page, and Owner Mode with a real close
+- Live Mode with a real key in the page
+- Aarush's own owner login
 - Either nightly job started by its schedule
 
 ## Known weak spots
@@ -29,5 +30,5 @@
 - Alpaca has no OTC stocks, so Live Mode needs the TradingView widget for those.
 
 ## Next
-- Aarush: Massive key into `sector35-data`, owner password, Live Mode check, spending limit check
+- Aarush: owner password, Live Mode check, spending limit check
 - One unattended night, then the gate demo and the Defend It quiz
