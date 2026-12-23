@@ -69,10 +69,16 @@ provider's published terms. The section below it records permission beyond them.
 | Ken French library | Private only | Statistics and charts we make from it, not the data | "We do not allow redistribution of the data in any form." [Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) |
 | openFDA | Yes | Yes | Public domain (CC0) unless a record is marked otherwise. [Terms](https://open.fda.gov/terms/) |
 | New York Fed | Yes | Yes, with their attribution line | Copying, storing and derivative works allowed with credit and no implied endorsement. [Terms](https://www.newyorkfed.org/privacy/termsofuse) |
-| SEC | Yes | Yes | Government data. Needs a contact email and at most 10 requests a second |
-| ClinicalTrials.gov, Federal Register, CMS, Treasury, CDC, Federal Reserve, FDA Orange and Purple Books | Yes | Yes, with credit | US government data. Full terms pages still to be read one by one before Phase 1 uses them |
-| BLS, Congress.gov | Yes | Yes, with credit | US government data. The BLS terms page refuses automated reading, so Aarush reads it himself |
-| Nasdaq Trader symbol files | Yes | Symbols and names only | The definitions page states no reuse terms. Treat as unclear |
+| SEC | Yes | Yes, naming the SEC as source | Public information, free to copy and share. At most 10 requests a second in total, with a contact email. No SEC seal, and no "SEC" or "EDGAR" in a site name. [Access rules](https://www.sec.gov/os/accessing-edgar-data) |
+| ClinicalTrials.gov | Yes | Yes, with conditions | Name it as the source, keep the data current, show the date the registry processed it, and describe any change we make. Never use its email addresses for promotion. [Terms](https://clinicaltrials.gov/about-site/terms-conditions) |
+| CDC | Yes | Yes, with credit | Public domain. Needs credit, a non-endorsement line and a note that it's free at CDC. No logos. [Terms](https://www.cdc.gov/other/agencymaterials.html) |
+| Federal Reserve Board | Yes | Yes, naming the Board | Public domain. [Terms](https://www.federalreserve.gov/disclaimer.htm) |
+| FDA website, Orange and Purple Books | Yes | Yes | Free to reuse unless marked otherwise. Show the copy date and link back. The policy doesn't name the two books. [Terms](https://www.fda.gov/about-fda/about-website/website-policies) |
+| Treasury | Yes | Yes, with credit | US government data. Its policy page lists no reuse terms |
+| Federal Register, CMS | Yes | Yes, with credit | US government data, read through their public APIs. Their policy pages couldn't be read by a program, so Aarush reads them himself |
+| BLS | Yes | Yes, with credit | US government data. The terms page refuses automated reading, so Aarush reads it himself |
+| Congress.gov | Yes | Yes | Described as open for re-use. Credit suggested. 5,000 requests an hour. [README](https://github.com/LibraryOfCongress/api.congress.gov) |
+| Nasdaq Trader symbol files | **No** | **No** | The site's copyright page bars storing content for later use without written consent. It doesn't name these files, so this is the cautious reading. The SEC's list can replace them, see the Phase 1 plan. [Terms](https://www.nasdaqtrader.com/Trader.aspx?id=CopyDisclaimMain) |
 
 ## Permission to show prices publicly
 

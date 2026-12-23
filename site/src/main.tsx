@@ -123,7 +123,7 @@ const STREAM_MESSAGES: Record<StreamState, string> = {
   connecting: "Connecting to the live feed.",
   live: "Live feed connected.",
   refused: "Alpaca refused the live feed, so prices refresh once a minute. It allows one connection per key, so close any other tab using it.",
-  dropped: "The live feed dropped. Prices still refresh once a minute. Reload to reconnect.",
+  dropped: "The live feed dropped. Reconnecting. Prices still refresh once a minute.",
 };
 
 function LiveMode() {

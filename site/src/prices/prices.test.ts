@@ -136,6 +136,45 @@ describe("live stream", () => {
     expect(onState).toHaveBeenLastCalledWith("dropped");
   });
 
+  test("a dropped connection is opened again, waiting longer each time", () => {
+    vi.useFakeTimers();
+    const { socket, onState, close } = start();
+    socket.close();
+    vi.advanceTimersByTime(1_999);
+    expect(FakeSocket.last).toBe(socket);
+    vi.advanceTimersByTime(1);
+    const second = FakeSocket.last;
+    expect(second).not.toBe(socket);
+    second.close();
+    vi.advanceTimersByTime(3_999);
+    expect(FakeSocket.last).toBe(second);
+    vi.advanceTimersByTime(1);
+    const third = FakeSocket.last;
+    third.say({ T: "success", msg: "connected" }, { T: "success", msg: "authenticated" });
+    expect(JSON.parse(third.sent[0]!).action).toBe("auth");
+    expect(onState).toHaveBeenLastCalledWith("live");
+    third.close();
+    vi.advanceTimersByTime(2_000);
+    expect(FakeSocket.last).not.toBe(third);
+    close();
+    vi.useRealTimers();
+  });
+
+  test("a refusal or closing on purpose never reconnects", () => {
+    vi.useFakeTimers();
+    const refused = start();
+    refused.socket.say({ T: "error", code: 406, msg: "connection limit exceeded" });
+    refused.socket.close();
+    vi.advanceTimersByTime(600_000);
+    expect(FakeSocket.last).toBe(refused.socket);
+    const dropped = start();
+    dropped.socket.close();
+    dropped.close();
+    vi.advanceTimersByTime(600_000);
+    expect(FakeSocket.last).toBe(dropped.socket);
+    vi.useRealTimers();
+  });
+
   test("closing on purpose stops everything quietly", () => {
     const { socket, onTrade, onState, close } = start();
     close();

@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { expect, test, type Page } from "@playwright/test";
@@ -156,4 +157,12 @@ test("odd paths can't crash either server or fake their way past the login check
   }
   expect((await fetch(`${baseURL}/`)).status).toBe(200);
   expect((await fetch(`http://localhost:${port + 1}/widget?symbol=NYSE:LLY`)).status).toBe(200);
+});
+
+test("starting a second server says so in a sentence instead of crashing", ({ baseURL }) => {
+  const port = new URL(baseURL!).port;
+  const second = spawnSync(process.execPath, ["functions/dev-server.ts", "--port", port], { encoding: "utf8", timeout: 15_000 });
+  expect(second.status).toBe(1);
+  expect(second.stderr).toContain("Already running");
+  expect(second.stderr).not.toContain("node:");
 });

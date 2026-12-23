@@ -9,6 +9,9 @@ type Snapshots = Record<string, { latestTrade?: { p?: unknown; t?: unknown } | n
 const SNAPSHOTS = "https://data.alpaca.markets/v2/stocks/snapshots";
 const STREAM = "wss://stream.data.alpaca.markets/v2/iex";
 const FREE_STREAM_LIMIT = 30;
+// Wait twice as long after each failed try, so an outage at Alpaca is never hammered.
+const FIRST_RETRY_MS = 2_000;
+const LAST_RETRY_MS = 60_000;
 
 const headers = (creds: Creds) => ({ "APCA-API-KEY-ID": creds.id, "APCA-API-SECRET-KEY": creds.secret });
 
@@ -74,35 +77,48 @@ export function openStream(
   on: { onTrade: (quote: Quote) => void; onState: (state: StreamState) => void },
   Socket: typeof WebSocket = WebSocket,
 ): () => void {
-  const socket = new Socket(STREAM);
   let open = true;
   let refused = false;
-  on.onState("connecting");
+  let drops = 0;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  let socket: WebSocket;
 
-  socket.onmessage = (event: MessageEvent) => {
-    if (!open) return;
-    const messages = JSON.parse(String(event.data)) as Record<string, unknown>[];
-    for (const m of messages) {
-      if (m.T === "success" && m.msg === "connected") {
-        socket.send(JSON.stringify({ action: "auth", key: creds.id, secret: creds.secret }));
-      } else if (m.T === "success" && m.msg === "authenticated") {
-        socket.send(JSON.stringify({ action: "subscribe", trades: symbols.slice(0, FREE_STREAM_LIMIT) }));
-        on.onState("live");
-      } else if (m.T === "error") {
-        refused = true;
-        on.onState("refused");
-      } else if (m.T === "t") {
-        const quote = toQuote(String(m.S), m.p, m.t);
-        if ("price" in quote) on.onTrade(quote);
+  const connect = () => {
+    const current = new Socket(STREAM);
+    socket = current;
+    on.onState("connecting");
+
+    current.onmessage = (event: MessageEvent) => {
+      if (!open) return;
+      const messages = JSON.parse(String(event.data)) as Record<string, unknown>[];
+      for (const m of messages) {
+        if (m.T === "success" && m.msg === "connected") {
+          current.send(JSON.stringify({ action: "auth", key: creds.id, secret: creds.secret }));
+        } else if (m.T === "success" && m.msg === "authenticated") {
+          current.send(JSON.stringify({ action: "subscribe", trades: symbols.slice(0, FREE_STREAM_LIMIT) }));
+          drops = 0;
+          on.onState("live");
+        } else if (m.T === "error") {
+          refused = true;
+          on.onState("refused");
+        } else if (m.T === "t") {
+          const quote = toQuote(String(m.S), m.p, m.t);
+          if ("price" in quote) on.onTrade(quote);
+        }
       }
-    }
+    };
+    current.onclose = () => {
+      if (!open || refused) return;
+      on.onState("dropped");
+      retry = setTimeout(connect, Math.min(FIRST_RETRY_MS * 2 ** drops, LAST_RETRY_MS));
+      drops += 1;
+    };
   };
-  socket.onclose = () => {
-    if (open && !refused) on.onState("dropped");
-  };
+  connect();
 
   return () => {
     open = false;
+    clearTimeout(retry);
     socket.close();
   };
 }

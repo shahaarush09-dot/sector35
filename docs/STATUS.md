@@ -17,8 +17,8 @@
 - Open Mode shows real delayed quotes for Nasdaq, NYSE, NYSE American and OTC
 
 ## Not proven yet
-- Live Mode with a real key in the page
-- Aarush's own owner login
+- The LIVE tag during market hours. Aarush added his key and logged in after the close on 2026-12-23
+
 - Either nightly job started by its schedule
 
 ## Known weak spots
@@ -26,9 +26,9 @@
   Cause unknown. A trace is saved if it returns.
 - Widgets need their own origin at launch. The plan is a static page on GitHub Pages.
 - Login lockout is shared by everyone, so a stranger could lock Aarush out. Fix before launch.
-- Live Mode doesn't reconnect after a drop. Prices still refresh once a minute.
 - Alpaca has no OTC stocks, so Live Mode needs the TradingView widget for those.
 
 ## Next
-- Aarush: owner password, Live Mode check, spending limit check
-- One unattended night, then the gate demo and the Defend It quiz
+- Aarush: GitHub spending limit check
+- One unattended night, then the gate demo
+- Aarush reviews the Phase 1 draft in `docs/plans/phase-1.md`

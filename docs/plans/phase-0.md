@@ -224,7 +224,7 @@ This page is plain on purpose. Design starts in Phase 2.
 | Unattended publish | The Actions tab shows a scheduled run, and the date on localhost changed |
 | Netlify credits used: zero | His Netlify account shows no site |
 
-- [ ] **Step 5:** Defend It: five interview questions, one at a time.
+- Step 5, the Defend It quiz, was dropped by Aarush on 2026-12-23.
 
 ---
 

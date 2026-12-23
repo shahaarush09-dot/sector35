@@ -89,7 +89,6 @@ Until launch, you see all three versions on your own computer.
 - **Say no to any deploy before Phase 8.** If Claude Code asks to run a Netlify deploy or connect the repo early, decline.
 - **One phase at a time, one fresh session per phase.** Claude gets worse as a session fills up. Start each session with: "Read CLAUDE.md, docs/STATUS.md and the Phase N section of docs/PLAN.md. Plan Phase N."
 - **Never approve a gate you haven't checked yourself.** Each phase ends with things you click and numbers you verify by hand.
-- **Take the Defend It quiz after every phase.** If you can't explain a number on the screen without notes, it isn't ready for an interview.
 - **Start logging calls the week Phase 2 ships.** Code can be rebuilt any weekend. A dated track record can't.
 - **Be straight about how it was built.** "I designed it, set the methods and built it with Claude Code" is a strong sentence. Pretending you hand-wrote it is a trap.
 
@@ -759,7 +758,7 @@ Quiet nights should look quiet. Never pad it.
 
 ## 2.9 Phases and gates
 
-At each gate, stop, demo it, list what is weak, and wait for approval. Each gate also includes **Defend It**: ask Aarush five questions an interviewer would ask about what you just built, one at a time, then correct his answers.
+At each gate, stop, demo it, list what is weak, and wait for approval.
 
 ### Phase 0: Prove the ground
 

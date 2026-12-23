@@ -97,11 +97,18 @@ const ours: Connect.NextHandleFunction = (req, res, next) => {
     });
 };
 
+/** The usual cause is a second `npm run dev`, which deserves a sentence and not a crash report. */
+function stopIfTaken(err: NodeJS.ErrnoException): never {
+  if (err.code !== "EADDRINUSE") throw err;
+  console.error(`Already running, or another program is using port ${port} or ${widgetPort}. Try ${origin}`);
+  process.exit(1);
+}
+
 createServer((req, res) => {
   const url = localUrl(req.url, `http://localhost:${widgetPort}`);
   const ours = url?.pathname === "/widget" && req.headers.host === url.host;
   void send(ours ? handleWidget(new Request(url), origin) : new Response(null, { status: 404 }), res);
-}).listen(widgetPort, "localhost");
+}).on("error", stopIfTaken).listen(widgetPort, "localhost");
 
 const configFile = join(ROOT, "site/vite.config.ts");
 if (args.built) {
@@ -113,7 +120,7 @@ if (args.built) {
   });
   server.printUrls();
 } else {
-  const http = createServer();
+  const http = createServer().on("error", stopIfTaken);
   const vite = await createVite({
     configFile,
     root: join(ROOT, "site"),
