@@ -1,0 +1,19 @@
+title = "Sector 35 Terminal"
+
+[extend]
+useDefault = true
+
+# Alpaca key IDs have a fixed shape that the default rules do not cover.
+[[rules]]
+id = "alpaca-key-id"
+description = "Alpaca API key ID"
+regex = '''\b(?:PK|AK|CK)[A-Z0-9]{16,24}\b'''
+keywords = ["pk", "ak", "ck"]
+
+# Catches any of our own setting names given a real-looking value.
+[[rules]]
+id = "s35-env-value"
+description = "Sector 35 setting with a value"
+regex = '''(?:ALPACA_SECRET_KEY|MASSIVE_API_KEY|TIINGO_API_KEY|OPENFDA_API_KEY|BLS_API_KEY|CONGRESS_API_KEY|OWNER_PASSWORD_HASH|SESSION_SECRET)[ \t]*[=:][ \t]*["']?([A-Za-z0-9+/=_$.\-]{16,})'''
+secretGroup = 1
+keywords = ["_key", "_hash", "_secret"]

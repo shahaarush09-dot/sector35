@@ -1,0 +1,27 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Licensed prices and private research never enter this repo
+private/
+data/
+*.parquet
+
+# Build output and caches
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# Local tools and editors
+.superpowers/
+.claude/settings.local.json
+.netlify/
+~$*
+.DS_Store

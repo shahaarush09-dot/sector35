@@ -1,0 +1,8 @@
+#!/bin/sh
+# Refuses any commit that contains a secret. Fails closed if the scanner is missing.
+GL=$(command -v gitleaks || ls "$LOCALAPPDATA"/Microsoft/WinGet/Packages/Gitleaks*/gitleaks.exe 2>/dev/null | head -1)
+if [ -z "$GL" ]; then
+  echo "gitleaks not found. Install it: winget install Gitleaks.Gitleaks" >&2
+  exit 1
+fi
+exec "$GL" git --pre-commit --staged --redact --no-banner --config .gitleaks.toml
