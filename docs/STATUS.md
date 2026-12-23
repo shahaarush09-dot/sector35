@@ -1,26 +1,33 @@
 # Status
 
-**Phase:** 0, Prove the ground. Built, under review, gate not passed.
+**Phase:** 0, Prove the ground. Built, reviewed and on `main`. Gate not passed.
 **Updated:** 2026-12-23
 
-## Works, with tests
+## Works, with proof
 - Secret scanning before every commit and in CI
-- Fetch layer, provenance, and a live test for every source (`docs/decisions/sources.md`)
-- Public nightly job, with an allowlist publish check. Run locally on real data
-- Private nightly job. Trials run locally on real data: 9,137 stored in 24 seconds
-- Owner login and private data handler
-- Bench page on localhost. Open Mode shows real delayed quotes for Nasdaq, NYSE, NYSE American and OTC
+- 36 of 40 source checks pass live (`docs/decisions/sources.md`). NIH blocks automation, two are limited,
+  Tiingo has no key yet
+- Public nightly job: run by hand on GitHub, published to Pages, and read from localhost
+- Private nightly job: run by hand on GitHub. Trials stored (9,137). Prices failed, because the Massive
+  key isn't in that repo yet
+- Price job on this computer with the real key: five sessions of about 17,000 symbols each, 72 seconds
+  including trials
+- Independent review: nothing leaks. Four important bugs and the smaller data-loss risks are fixed
+- Open Mode shows real delayed quotes for Nasdaq, NYSE, NYSE American and OTC
 
 ## Not proven yet
-- Every source that needs a key, including SEC, Massive and Alpaca
-- Live Mode with a real key, and Owner Mode with a real close
-- Either nightly job on GitHub, by hand or on schedule
+- Prices stored by the job on GitHub
+- Live Mode with a real key in the page, and Owner Mode with a real close
+- Either nightly job started by its schedule
 
 ## Known weak spots
 - One browser test ("Forget my key") failed once in a cold run and never again in more than 35 repeats.
   Cause unknown. A trace is saved if it returns.
 - Widgets need their own origin at launch. The plan is a static page on GitHub Pages.
 - Login lockout is shared by everyone, so a stranger could lock Aarush out. Fix before launch.
+- Live Mode doesn't reconnect after a drop. Prices still refresh once a minute.
+- Alpaca has no OTC stocks, so Live Mode needs the TradingView widget for those.
 
 ## Next
-- Review fixes, merge, keys, one unattended night, then the gate
+- Aarush: Massive key into `sector35-data`, owner password, Live Mode check, spending limit check
+- One unattended night, then the gate demo and the Defend It quiz
