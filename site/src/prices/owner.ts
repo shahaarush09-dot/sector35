@@ -21,7 +21,7 @@ export function ownerSource(fetcher: typeof fetch = (...a) => fetch(...a)): Pric
       return symbols.map((symbol) => {
         const price = file.closes[symbol];
         return isPrice(price)
-          ? { symbol, price, at: file.closed_at, tag: "CLOSE" }
+          ? { symbol, price, at: file.closed_at, from: "close" }
           : { symbol, reason: `No close stored for ${file.date}` };
       });
     },

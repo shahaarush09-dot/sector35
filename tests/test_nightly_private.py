@@ -4,13 +4,18 @@ import httpx
 import polars as pl
 import pytest
 
+from s35 import nightly_private
 from s35.archive import partition_days, read_dataset
 from s35.http import BadPayload, SourceClient, SourceFailed
-from s35.nightly_private import run_private
 from s35.sources.massive import whole_market_day
 
 AT = datetime(2026, 12, 23, 9, tzinfo=UTC)
 HAVE_ALL = [date(2026, 12, d) for d in (18, 21, 22, 23, 24)]
+
+
+def run_private(run_date, root, prices, trials):
+    """A normal night: the run date is today."""
+    return nightly_private.run_private(run_date, root, prices, trials, today=run_date)
 
 
 def prices(day):
@@ -40,7 +45,7 @@ def test_holiday_skips_prices_but_runs_trials(tmp_path):
     report = run_private(date(2026, 12, 26), tmp_path, fail, trials)
     assert report.ok
     assert partition_days(tmp_path, "prices/daily") == before
-    assert "no new session" in report.lines[0]
+    assert any("no new session" in line for line in report.lines)
 
 
 def test_same_night_twice_changes_nothing(tmp_path):
@@ -55,7 +60,7 @@ def test_no_changed_trials_still_marks_the_night_as_done(tmp_path):
     report = run_private(date(2026, 12, 23), tmp_path, prices, trials)
     assert report.ok
     assert read_dataset(tmp_path, "trials").height == 1
-    assert "0 new or changed" in report.lines[-1]
+    assert any("0 new or changed" in line for line in report.lines)
 
 
 def test_price_failure_does_not_stop_trials_but_fails_the_run(tmp_path):
@@ -99,3 +104,35 @@ def test_closes_keep_source_and_time_known_but_not_the_key():
 def test_a_thin_market_answer_is_refused():
     with pytest.raises(BadPayload, match="1 row"):
         whole_market_day(date(2026, 12, 22), market([ROW]), "k")
+
+
+def test_a_past_date_fills_prices_but_never_backdates_trials(tmp_path):
+    report = nightly_private.run_private(
+        date(2026, 12, 22), tmp_path, prices, trials, today=date(2026, 12, 23)
+    )
+    assert report.ok
+    assert partition_days(tmp_path, "prices/daily")
+    assert partition_days(tmp_path, "trials") == set()
+    assert partition_days(tmp_path, "trials/runs") == set()
+    assert any("only today" in line for line in report.lines)
+
+
+def test_trials_run_first_because_a_missed_night_cannot_be_recovered(tmp_path):
+    order = []
+
+    def note(name, result):
+        def call(day):
+            order.append(name)
+            return result(day)
+
+        return call
+
+    run_private(date(2026, 12, 23), tmp_path, note("prices", prices), note("trials", trials))
+    assert order[0] == "trials"
+
+
+def test_a_huge_backlog_is_worked_through_in_parts_and_says_so(tmp_path):
+    run_private(date(2026, 9, 1), tmp_path, prices, trials)
+    report = run_private(date(2026, 12, 23), tmp_path, prices, trials)
+    assert not report.ok
+    assert any("still missing" in line for line in report.lines)

@@ -1,7 +1,8 @@
 /** One shape for every price, whichever mode it came from. */
 
 export type Tag = "LIVE · IEX" | "LAST TRADE · IEX" | "DELAYED 15 MIN" | "CLOSE";
-export type Quote = { symbol: string; price: number; at: string; tag: Tag };
+/** Holds when and where, never a tag: whether a price is live depends on when you look. */
+export type Quote = { symbol: string; price: number; at: string; from: "iex" | "close" };
 export type NoQuote = { symbol: string; reason: string };
 
 /** A paid display license would plug in here as one more source. */
@@ -15,8 +16,9 @@ export const isPrice = (value: unknown): value is number =>
 
 const LIVE_MS = 60_000;
 
-/** Only a trade from the last minute counts as live. Anything older says so. */
-export function liveTag(at: string, now: number): Tag {
-  const age = now - Date.parse(at);
+/** Only a trade from the last minute counts as live. Work this out every time a price is drawn. */
+export function tagOf(quote: Quote, now: number): Tag {
+  if (quote.from === "close") return "CLOSE";
+  const age = now - Date.parse(quote.at);
   return age >= -5_000 && age <= LIVE_MS ? "LIVE · IEX" : "LAST TRADE · IEX";
 }

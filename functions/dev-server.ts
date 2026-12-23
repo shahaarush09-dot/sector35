@@ -6,6 +6,7 @@ import { parseArgs, parseEnv } from "node:util";
 import { createServer as createVite, preview, type Connect } from "vite";
 import { MemoryAttempts } from "./attempts.ts";
 import { siteHeaders } from "./headers.ts";
+import { localUrl } from "./local-url.ts";
 import { handleLogin, handleLogout } from "./login.ts";
 import { folderStore, handlePrivate } from "./private.ts";
 import { handleWidget } from "./widget.ts";
@@ -44,14 +45,14 @@ async function handlePublicData(pathname: string): Promise<Response> {
 async function route(req: Request): Promise<Response | null> {
   const { pathname } = new URL(req.url);
   if (pathname === "/api/login") return handleLogin(req, login);
-  if (pathname === "/api/logout" && req.method === "POST") return handleLogout();
+  if (pathname === "/api/logout") return handleLogout(req);
   if (pathname.startsWith("/api/private/")) return handlePrivate(req, owner);
   if (pathname.startsWith("/data/")) return handlePublicData(pathname);
   if (pathname.startsWith("/api/")) return new Response(null, { status: 404 });
   return null;
 }
 
-async function toRequest(req: IncomingMessage): Promise<Request> {
+async function toRequest(req: IncomingMessage, url: URL): Promise<Request> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req as AsyncIterable<Buffer>) {
@@ -64,7 +65,7 @@ async function toRequest(req: IncomingMessage): Promise<Request> {
     if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(", ") : value);
   }
   const body = chunks.length > 0 ? { body: new Uint8Array(Buffer.concat(chunks)) } : {};
-  return new Request(new URL(req.url ?? "/", origin), { method: req.method ?? "GET", headers, ...body });
+  return new Request(url, { method: req.method ?? "GET", headers, ...body });
 }
 
 async function send(response: Response, res: ServerResponse): Promise<void> {
@@ -78,13 +79,17 @@ const ours: Connect.NextHandleFunction = (req, res, next) => {
     res.writeHead(421).end();
     return;
   }
-  const { pathname } = new URL(req.url ?? "/", origin);
-  if (!/^\/(?:api|data)(?:\/|$)/.test(pathname)) {
+  const url = localUrl(req.url, origin);
+  if (!url) {
+    res.writeHead(400).end();
+    return;
+  }
+  if (!/^\/(?:api|data)(?:\/|$)/.test(url.pathname)) {
     for (const [name, value] of pageHeaders) res.setHeader(name, value);
     next();
     return;
   }
-  toRequest(req)
+  toRequest(req, url)
     .then(route)
     .then((response) => send(response ?? new Response(null, { status: 404 }), res))
     .catch((err: unknown) => {
@@ -93,9 +98,9 @@ const ours: Connect.NextHandleFunction = (req, res, next) => {
 };
 
 createServer((req, res) => {
-  const url = new URL(req.url ?? "/", `http://localhost:${widgetPort}`);
-  const ok = req.headers.host === url.host && url.pathname === "/widget";
-  void send(ok ? handleWidget(new Request(url), origin) : new Response(null, { status: 404 }), res);
+  const url = localUrl(req.url, `http://localhost:${widgetPort}`);
+  const ours = url?.pathname === "/widget" && req.headers.host === url.host;
+  void send(ours ? handleWidget(new Request(url), origin) : new Response(null, { status: 404 }), res);
 }).listen(widgetPort, "localhost");
 
 const configFile = join(ROOT, "site/vite.config.ts");

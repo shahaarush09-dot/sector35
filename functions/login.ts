@@ -35,6 +35,8 @@ export async function handleLogin(req: Request, deps: LoginDeps): Promise<Respon
   });
 }
 
-export function handleLogout(): Response {
+export function handleLogout(req: Request): Response {
+  if (req.method !== "POST") return empty(405, { allow: "POST" });
+  if (req.headers.get("origin") !== new URL(req.url).origin) return empty(403);
   return empty(204, { "set-cookie": `${COOKIE}=; Max-Age=0; ${ATTRIBUTES}` });
 }

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       run_date:
-        description: "Rebuild as of a past date (YYYY-MM-DD). Leave empty for today."
+        description: "Test a past date (YYYY-MM-DD) without publishing it. Leave empty to publish today."
         default: ""
 permissions:
   contents: read
@@ -27,8 +27,9 @@ jobs:
       - name: Fetch, check and build the public data
         env:
           RUN_DATE: ${{ inputs.run_date }}
-          BASE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          OWNER: ${{ github.repository_owner }}
         run: |
+          BASE="https://$OWNER.github.io/${GITHUB_REPOSITORY#*/}"
           job() {
             uv run --no-dev python -m s35.nightly_public --out data/public \
               --last-good data/last-good --last-good-url "$BASE" ${RUN_DATE:+--run-date "$RUN_DATE"}
@@ -45,6 +46,8 @@ jobs:
           retention-days: 7
   publish:
     needs: build
+    # A past date is a rehearsal. It must never replace the live data.
+    if: ${{ !inputs.run_date }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -79,7 +82,8 @@ jobs:
           git push
   alert:
     needs: [build, publish, record]
-    if: failure()
+    # A job that ran out of time counts as cancelled, so check for both.
+    if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

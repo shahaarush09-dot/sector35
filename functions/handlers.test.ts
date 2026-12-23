@@ -147,7 +147,12 @@ describe("login", () => {
     expect((await handleLogin(new Request(`${ORIGIN}/api/login`), login)).status).toBe(405);
   });
 
-  test("logout expires the cookie", () => {
-    expect(handleLogout().headers.get("set-cookie")).toContain("Max-Age=0");
+  test("logout expires the cookie, but only when our own page asks", () => {
+    const ask = (origin: string) =>
+      handleLogout(new Request(`${ORIGIN}/api/logout`, { method: "POST", headers: { origin } }));
+    expect(ask(ORIGIN).headers.get("set-cookie")).toContain("Max-Age=0");
+    expect(ask("https://evil.test").status).toBe(403);
+    expect(ask("https://evil.test").headers.get("set-cookie")).toBeNull();
+    expect(handleLogout(new Request(`${ORIGIN}/api/logout`)).status).toBe(405);
   });
 });

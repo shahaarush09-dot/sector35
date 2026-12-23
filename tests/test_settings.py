@@ -51,3 +51,10 @@ def test_no_env_file_is_fine(tmp_path):
 def test_repr_never_shows_values(tmp_path):
     settings = load_settings(write_env(tmp_path, b"BLS_API_KEY=topsecret\n"), environ={})
     assert "topsecret" not in repr(settings)
+
+
+def test_spaces_inside_quotes_and_trailing_comments_are_not_part_of_the_key(tmp_path):
+    raw = b'A="abc "\nB=abc # my key\nC="a # b"\nD=\'abc\' # note\n'
+    settings = load_settings(write_env(tmp_path, raw), environ={})
+    got = {name: settings.require(name).get_secret_value() for name in "ABCD"}
+    assert got == {"A": "abc", "B": "abc", "C": "a # b", "D": "abc"}

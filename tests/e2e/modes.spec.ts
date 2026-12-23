@@ -135,3 +135,25 @@ test("a script inside the widget page can't read our storage", async ({ page }) 
   const frame = page.frameLocator("iframe").first();
   await expect(frame.locator("body")).toHaveAttribute("data-result", "BLOCKED NOTHING");
 });
+
+test("odd paths can't crash either server or fake their way past the login check", async ({ baseURL }) => {
+  const port = Number(new URL(baseURL!).port);
+  const send = (to: number, path: string, headers: Record<string, string> = {}) =>
+    new Promise<number>((resolve, reject) => {
+      httpRequest(
+        { host: "localhost", port: to, path, method: "POST", headers: { host: `localhost:${to}`, ...headers } },
+        (res) => {
+          res.resume();
+          resolve(res.statusCode ?? 0);
+        },
+      ).on("error", reject).end("{}");
+    });
+  for (const to of [port, port + 1]) {
+    for (const path of ["//", "//evil.com/api/login", "http://evil.com/api/login"]) {
+      const status = await send(to, path, { origin: "http://evil.com" });
+      expect(status, `${to} ${path}`).not.toBe(401);
+    }
+  }
+  expect((await fetch(`${baseURL}/`)).status).toBe(200);
+  expect((await fetch(`http://localhost:${port + 1}/widget?symbol=NYSE:LLY`)).status).toBe(200);
+});

@@ -33,6 +33,11 @@ def test_every_trial_becomes_one_row_with_its_origin():
     assert (row["nct_id"], row["status"], row["enrollment"]) == ("NCT1", "RECRUITING", 300)
     assert row["primary_completion"] == "2027-06"
     assert row["source_url"] == "https://clinicaltrials.gov/study/NCT1"
+    assert (row["source"], row["known_at"], row["period"]) == (
+        "ClinicalTrials.gov",
+        AT,
+        date(2026, 12, 23),
+    )
     assert "Overall survival" in row["primary_outcomes"]
 
 
@@ -104,3 +109,10 @@ def test_terminated_trials_are_caught_though_no_longer_active():
 def test_a_short_answer_is_refused_rather_than_stored():
     with pytest.raises(BadPayload, match="5 of 11,000"):
         fetch_trials(date(2026, 12, 23), server([study(f"N{i}") for i in range(5)], [], 11_000))
+
+
+def test_after_an_outage_updates_are_read_back_to_the_last_run():
+    seen = []
+    source = server([study()], [], seen=seen)
+    fetch_trials(date(2026, 12, 23), source, last_run=date(2026, 11, 10))
+    assert any("2026-10-27" in str(r.url) for r in seen)

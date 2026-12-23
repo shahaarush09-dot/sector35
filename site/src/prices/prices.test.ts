@@ -2,34 +2,46 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { alpacaSource, openStream, testKey, type Creds } from "./alpaca.ts";
 import { clearKey, loadKey, saveKey } from "./key-store.ts";
 import { ownerSource } from "./owner.ts";
-import { liveTag } from "./types.ts";
+import { tagOf, type Quote } from "./types.ts";
 
 const CREDS: Creds = { id: "test-id", secret: "test-secret" };
 const NOW = Date.UTC(2026, 11, 23, 15, 0, 0);
 const ago = (seconds: number) => new Date(NOW - seconds * 1000).toISOString();
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
-describe("live tag", () => {
+describe("price tag", () => {
+  const trade = (at: string): Quote => ({ symbol: "LLY", price: 1, at, from: "iex" });
+
   test("a trade in the last 60 seconds is live", () => {
-    expect(liveTag(ago(60), NOW)).toBe("LIVE · IEX");
+    expect(tagOf(trade(ago(60)), NOW)).toBe("LIVE · IEX");
   });
 
   test("last trade over 60 seconds old is not tagged LIVE", () => {
-    expect(liveTag(ago(61), NOW)).toBe("LAST TRADE · IEX");
+    expect(tagOf(trade(ago(61)), NOW)).toBe("LAST TRADE · IEX");
+  });
+
+  test("the same quote stops being live as time passes, with no new data", () => {
+    const quote = trade(ago(55));
+    expect(tagOf(quote, NOW)).toBe("LIVE · IEX");
+    expect(tagOf(quote, NOW + 6_000)).toBe("LAST TRADE · IEX");
   });
 
   test("a trade stamped well in the future, from a wrong clock, is not live", () => {
-    expect(liveTag(ago(-120), NOW)).toBe("LAST TRADE · IEX");
+    expect(tagOf(trade(ago(-120)), NOW)).toBe("LAST TRADE · IEX");
+  });
+
+  test("a close is always a close", () => {
+    expect(tagOf({ ...trade(ago(1)), from: "close" }, NOW)).toBe("CLOSE");
   });
 });
 
 describe("Alpaca quotes", () => {
-  const source = (fetcher: typeof fetch) => alpacaSource(CREDS, fetcher, () => NOW);
+  const source = (fetcher: typeof fetch) => alpacaSource(CREDS, fetcher);
 
-  test("market closed shows the last trade time and no LIVE tag", async () => {
+  test("market closed shows the last trade and its own time", async () => {
     const at = ago(16 * 3600);
     const [quote] = await source(async () => json({ LLY: { latestTrade: { p: 10.5, t: at } } })).quote(["LLY"]);
-    expect(quote).toEqual({ symbol: "LLY", price: 10.5, at, tag: "LAST TRADE · IEX" });
+    expect(quote).toEqual({ symbol: "LLY", price: 10.5, at, from: "iex" });
   });
 
   test("symbol with no IEX trade returns NoQuote with a reason, in the order asked", async () => {
@@ -51,6 +63,12 @@ describe("Alpaca quotes", () => {
     expect(String(url)).toMatch(/^https:\/\/data\.alpaca\.markets\//);
     expect(String(url)).not.toContain(CREDS.secret);
     expect(new Headers(init?.headers).get("APCA-API-SECRET-KEY")).toBe(CREDS.secret);
+  });
+
+  test("a request that hangs is given up on", async () => {
+    const fetcher = vi.fn<typeof fetch>(async () => json({}));
+    await source(fetcher).quote(["LLY"]);
+    expect(fetcher.mock.calls[0]![1]?.signal).toBeInstanceOf(AbortSignal);
   });
 
   test("hitting the rate limit gives a reason for every symbol", async () => {
@@ -85,7 +103,7 @@ class FakeSocket {
 describe("live stream", () => {
   const start = (symbols = ["LLY"]) => {
     const onTrade = vi.fn(), onState = vi.fn();
-    const close = openStream(CREDS, symbols, { onTrade, onState }, FakeSocket as unknown as typeof WebSocket, () => NOW);
+    const close = openStream(CREDS, symbols, { onTrade, onState }, FakeSocket as unknown as typeof WebSocket);
     return { onTrade, onState, close, socket: FakeSocket.last };
   };
 
@@ -95,7 +113,7 @@ describe("live stream", () => {
     socket.say({ T: "success", msg: "authenticated" });
     expect(JSON.parse(socket.sent[1]!)).toEqual({ action: "subscribe", trades: ["LLY"] });
     socket.say({ T: "t", S: "LLY", p: 11, t: ago(1) }, { T: "q", S: "LLY" });
-    expect(onTrade.mock.calls).toEqual([[{ symbol: "LLY", price: 11, at: ago(1), tag: "LIVE · IEX" }]]);
+    expect(onTrade.mock.calls).toEqual([[{ symbol: "LLY", price: 11, at: ago(1), from: "iex" }]]);
     expect(onState).toHaveBeenCalledWith("live");
   });
 
@@ -103,6 +121,13 @@ describe("live stream", () => {
     const { socket } = start(Array.from({ length: 50 }, (_, i) => `S${i}`));
     socket.say({ T: "success", msg: "authenticated" });
     expect(JSON.parse(socket.sent.at(-1)!).trades).toHaveLength(30);
+  });
+
+  test("a refusal stays on screen when Alpaca then hangs up", () => {
+    const { socket, onState } = start();
+    socket.say({ T: "error", code: 406, msg: "connection limit exceeded" });
+    socket.close();
+    expect(onState).toHaveBeenLastCalledWith("refused");
   });
 
   test("a dropped connection is reported", () => {
@@ -151,7 +176,7 @@ describe("owner closes", () => {
 
   test("shows the close with its session time, and a reason when missing", async () => {
     const quotes = await ownerSource(async () => json(file)).quote(["LLY", "ZZZZQ"]);
-    expect(quotes[0]).toEqual({ symbol: "LLY", price: 10.5, at: file.closed_at, tag: "CLOSE" });
+    expect(quotes[0]).toEqual({ symbol: "LLY", price: 10.5, at: file.closed_at, from: "close" });
     expect(quotes[1]).toEqual({ symbol: "ZZZZQ", reason: "No close stored for 2026-12-22" });
   });
 

@@ -87,3 +87,22 @@ def test_second_run_same_date_is_byte_identical_except_run_metadata(tmp_path):
 def test_source_ids_must_be_plain_names(name):
     with pytest.raises(ValueError, match="plain"):
         PublicSource(name, "x", fail)
+
+
+def test_a_source_that_quietly_stopped_updating_is_stale(tmp_path):
+    old = PublicSource(
+        "treasury_real_yields", "T", lambda _d: fetched(day="2026-11-02"), max_age_days=6
+    )
+    [status] = run_public(DAY, tmp_path / "out", tmp_path / "none", [old]).sources
+    assert status.state == "stale"
+    assert "2026-11-02" in status.reason
+    assert status.rows == 1
+
+
+def test_a_long_weekend_is_not_stale(tmp_path):
+    # Tuesday after a Monday holiday: Friday's data is four days old and as new as it gets.
+    source_ = PublicSource(
+        "treasury_real_yields", "T", lambda _d: fetched(day="2026-12-19"), max_age_days=6
+    )
+    [status] = run_public(DAY, tmp_path / "out", tmp_path / "none", [source_]).sources
+    assert status.state == "fresh"

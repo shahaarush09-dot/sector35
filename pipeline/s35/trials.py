@@ -26,6 +26,7 @@ SCHEMA = {
     "primary_completion_type": pl.String, "completion": pl.String, "completion_type": pl.String,
     "enrollment": pl.Int64, "enrollment_type": pl.String, "primary_outcomes": pl.String,
     "last_update_posted": pl.String, "source_url": pl.String,
+    "source": pl.String, "period": pl.Date, "known_at": pl.Datetime("us", "UTC"),
     "fetched_at": pl.Datetime("us", "UTC"),
 }  # fmt: skip
 
@@ -66,6 +67,10 @@ def _row(study: dict[str, Any], fetched_at: datetime) -> dict[str, Any]:
     return facts | {
         "content_hash": digest,
         "source_url": f"https://clinicaltrials.gov/study/{facts['nct_id']}",
+        "source": "ClinicalTrials.gov",
+        # What the registry said on this day. We can only vouch for knowing it once we fetched it.
+        "period": fetched_at.date(),
+        "known_at": fetched_at,
         "fetched_at": fetched_at,
     }
 
@@ -94,8 +99,11 @@ def _pages(client: SourceClient, filters: dict[str, str]) -> pl.DataFrame:
     return frame
 
 
-def fetch_trials(run_date: date, client: SourceClient) -> pl.DataFrame:
-    since = (run_date - UPDATED_WITHIN).isoformat()
+def fetch_trials(
+    run_date: date, client: SourceClient, last_run: date | None = None
+) -> pl.DataFrame:
+    # Counting back from the last stored run means an outage can't hide a stopped trial.
+    since = (min(run_date, last_run or run_date) - UPDATED_WITHIN).isoformat()
     active = _pages(client, {"filter.advanced": SCOPE, "filter.overallStatus": ACTIVE})
     updated = _pages(
         client, {"filter.advanced": f"{SCOPE} AND AREA[LastUpdatePostDate]RANGE[{since},MAX]"}

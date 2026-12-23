@@ -5,7 +5,7 @@ import { loadManifest, loadRealYields, type Manifest, type YieldFile } from "./d
 import { alpacaSource, openStream, testKey, type Creds, type StreamState } from "./prices/alpaca.ts";
 import { clearKey, loadKey, saveKey } from "./prices/key-store.ts";
 import { ownerSource } from "./prices/owner.ts";
-import { isQuote, type NoQuote, type Quote } from "./prices/types.ts";
+import { isQuote, tagOf, type NoQuote, type Quote } from "./prices/types.ts";
 
 const LISTED = [cases.etf, cases.nasdaq, cases.nyse, cases.nyse_american, cases.otc_adr, cases.unsupported];
 const SYMBOLS = LISTED.map((c) => c.symbol);
@@ -17,6 +17,12 @@ const when = (iso: string) =>
   new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "medium" }) + " ET";
 
 function Quotes({ quotes, label }: { quotes: (Quote | NoQuote)[]; label: string }) {
+  // Ticks so a price loses its LIVE tag on time, even when nothing new arrives.
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1_000);
+    return () => clearInterval(timer);
+  }, []);
   return (
     <div className="scroll">
       <table aria-label={label}>
@@ -29,7 +35,7 @@ function Quotes({ quotes, label }: { quotes: (Quote | NoQuote)[]; label: string 
               <tr key={q.symbol}>
                 <th scope="row">{q.symbol}</th>
                 <td className="number">{q.price.toFixed(q.price < 1 ? 4 : 2)}</td>
-                <td>{q.tag}</td>
+                <td>{tagOf(q, now)}</td>
                 <td>{when(q.at)}</td>
               </tr>
             ) : (
@@ -57,7 +63,7 @@ function PublicData() {
       {manifest === null && <p>No nightly data here yet. Run <code>npm run data:pull</code>, then reload.</p>}
       {manifest && (
         <>
-          <p>Research through <strong data-testid="run-date">{manifest.run_date}</strong>, built {when(manifest.finished_at)}.</p>
+          <p>Last run <strong data-testid="run-date">{manifest.run_date}</strong>, built {when(manifest.finished_at)}.</p>
           <div className="scroll">
             <table aria-label="Source status">
               <thead><tr><th>Source</th><th>State</th><th>Newest data</th><th className="number">Rows</th><th>Note</th></tr></thead>
@@ -116,8 +122,8 @@ const KEY_MESSAGES = {
 const STREAM_MESSAGES: Record<StreamState, string> = {
   connecting: "Connecting to the live feed.",
   live: "Live feed connected.",
-  refused: "Alpaca refused the live feed. It allows one connection per key, so close any other tab using it.",
-  dropped: "The live feed dropped. Prices below are no longer updating.",
+  refused: "Alpaca refused the live feed, so prices refresh once a minute. It allows one connection per key, so close any other tab using it.",
+  dropped: "The live feed dropped. Prices still refresh once a minute. Reload to reconnect.",
 };
 
 function LiveMode() {

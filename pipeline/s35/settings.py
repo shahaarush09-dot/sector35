@@ -1,6 +1,7 @@
 """Reads keys from the environment or a local .env file, and never shows them."""
 
 import os
+import re
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -39,9 +40,9 @@ def _parse(text: str) -> dict[str, str]:
         if not line or line.startswith("#") or "=" not in line:
             continue
         name, value = (part.strip() for part in line.split("=", 1))
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
-        values[name] = value
+        quoted = re.match(r"""(["'])(.*?)\1\s*(?:#.*)?$""", value)
+        value = quoted[2] if quoted else re.split(r"\s#", value, maxsplit=1)[0]
+        values[name] = value.strip()
     return values
 
 

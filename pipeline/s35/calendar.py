@@ -25,14 +25,17 @@ def session_close(day: date) -> datetime:
 
 
 def missing_sessions(run_date: date, have: set[date]) -> list[date]:
-    """The last few finished sessions not stored yet, so one failed night heals itself."""
-    recent: list[date] = []
+    """Finished sessions not stored yet, oldest first, so any outage heals itself.
+
+    Looks back to the first stored day, or a few sessions when nothing is stored.
+    """
+    sessions: list[date] = []
     day = run_date - timedelta(days=1)
-    while len(recent) < LOOKBACK_SESSIONS:
+    while len(sessions) < LOOKBACK_SESSIONS or (have and day > min(have)):
         if is_trading_day(day):
-            recent.append(day)
+            sessions.append(day)
         day -= timedelta(days=1)
-    return sorted(set(recent) - have)
+    return sorted(set(sessions) - have)
 
 
 def new_york_time(day: date, hour: int, minute: int = 0) -> datetime:

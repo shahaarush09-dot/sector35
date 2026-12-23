@@ -27,3 +27,11 @@ def test_a_missed_night_is_caught_up_oldest_first():
 def test_nothing_to_do_after_a_holiday():
     have = {date(2026, 12, d) for d in (18, 21, 22, 23, 24)}
     assert missing_sessions(date(2026, 12, 26), have) == []
+
+
+def test_a_long_outage_is_filled_from_the_first_stored_day():
+    have = {date(2026, 11, 30), date(2026, 12, 22)}
+    missing = missing_sessions(date(2026, 12, 23), have)
+    assert missing[0] == date(2026, 12, 1)
+    assert missing[-1] == date(2026, 12, 21)
+    assert len(missing) == 15

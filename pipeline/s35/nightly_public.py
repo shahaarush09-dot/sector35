@@ -27,6 +27,8 @@ class PublicSource:
     id: str
     title: str
     call: Callable[[date], tuple[list[dict], Provenance]]
+    # The longest normal gap between updates. Beyond it, the source has quietly stopped.
+    max_age_days: int = 14
 
     def __post_init__(self) -> None:
         if not re.fullmatch(r"[a-z0-9_]+", self.id):
@@ -56,11 +58,13 @@ def _fetch(source: PublicSource, day: date, last: SourceFile | None) -> SourceFi
     if last and last.provenance and last.rows == rows:
         # Nothing new, so keep the record of when we first had it.
         provenance = last.provenance
+    age = (day - date.fromisoformat(provenance.period)).days
+    old = age > source.max_age_days
     return SourceFile(
         source=source.title,
-        state="fresh",
+        state="stale" if old else "fresh",
         as_of=provenance.period,
-        reason=None,
+        reason=f"newest data is from {provenance.period}, {age} days ago" if old else None,
         provenance=provenance,
         rows=rows,
     )
@@ -133,6 +137,7 @@ def main() -> None:
                 "treasury_real_yields",
                 "Treasury real yields",
                 lambda day: treasury.real_yields(day, us_treasury),
+                max_age_days=6,
             ),
             PublicSource(
                 "health_rules",

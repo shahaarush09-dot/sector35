@@ -18,6 +18,8 @@ from s35.trials import fetch_trials, new_or_changed
 
 Fetch = Callable[[date], pl.DataFrame]
 PRICES, TRIALS, TRIAL_RUNS = "prices/daily", "trials", "trials/runs"
+# Massive allows five calls a minute, so a long backlog is worked off over several nights.
+MAX_SESSIONS_A_RUN = 20
 
 
 @dataclass
@@ -40,16 +42,23 @@ def _prices(run_date: date, root: Path, fetch: Fetch, report: Report) -> None:
     sessions = missing_sessions(run_date, partition_days(root, PRICES))
     if not sessions:
         report.say("prices: no new session to store")
-    for day in sessions:
+    for day in sessions[:MAX_SESSIONS_A_RUN]:
         try:
             frame = fetch(day)
             state = write_partition(root, PRICES, day, frame, key="symbol")
             report.say(f"prices {day}: {state}, {frame.height:,} symbols")
         except Exception as err:
             report.fail(f"prices {day}", err)
+    left = len(sessions) - MAX_SESSIONS_A_RUN
+    if left > 0:
+        report.ok = False
+        report.say(f"prices: {left} sessions still missing, continuing next run")
 
 
-def _trials(run_date: date, root: Path, fetch: Fetch, report: Report) -> None:
+def _trials(run_date: date, today: date, root: Path, fetch: Fetch, report: Report) -> None:
+    if run_date != today:
+        report.say("trials: skipped, the registry shows only today, never a past date")
+        return
     if run_date in partition_days(root, TRIAL_RUNS):
         report.say("trials: tonight is already stored")
         return
@@ -68,10 +77,11 @@ def _trials(run_date: date, root: Path, fetch: Fetch, report: Report) -> None:
         report.fail("trials", err)
 
 
-def run_private(run_date: date, root: Path, prices: Fetch, trials: Fetch) -> Report:
+def run_private(run_date: date, root: Path, prices: Fetch, trials: Fetch, *, today: date) -> Report:
     report = Report()
+    # Trials go first. Prices can be fetched again tomorrow, but tonight's registry can't.
+    _trials(run_date, today, root, trials, report)
     _prices(run_date, root, prices, report)
-    _trials(run_date, root, trials, report)
     return report
 
 
@@ -82,18 +92,21 @@ def main() -> None:
     args = parser.parse_args()
 
     settings = load_settings()
-    massive = SourceClient("massive", min_interval_s=12.5, timeout_s=60)
+    massive = SourceClient("massive", min_interval_s=12.5, timeout_s=30, max_attempts=2)
     registry = SourceClient("clinicaltrials.gov", min_interval_s=1, timeout_s=60)
 
     def prices(day: date) -> pl.DataFrame:
         key = settings.require("MASSIVE_API_KEY").get_secret_value()
         return whole_market_day(day, massive, key)
 
+    today = today_in_new_york()
+    last_run = max(partition_days(args.root, TRIAL_RUNS), default=None)
     report = run_private(
-        args.run_date or today_in_new_york(),
+        args.run_date or today,
         args.root,
         prices,
-        lambda day: fetch_trials(day, registry),
+        lambda day: fetch_trials(day, registry, last_run),
+        today=today,
     )
     sys.exit(0 if report.ok else 1)
 
