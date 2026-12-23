@@ -12,38 +12,38 @@ Last tested 2026-12-23.
 
 | Source | Verdict | Newest data | Count | What the test showed | Terms |
 |---|---|---|---|---|---|
-| Massive whole-market day | untested | not known | not known | needs MASSIVE_API_KEY | [terms](https://massive.com/legal/market-data-terms-of-service) |
-| Massive whole-market day with OTC | untested | not known | not known | needs MASSIVE_API_KEY | [terms](https://massive.com/legal/market-data-terms-of-service) |
-| Massive dead ticker HOLX | untested | not known | not known | needs MASSIVE_API_KEY | [terms](https://massive.com/legal/market-data-terms-of-service) |
-| Massive dead ticker EHAB | untested | not known | not known | needs MASSIVE_API_KEY | [terms](https://massive.com/legal/market-data-terms-of-service) |
-| Alpaca live IEX quote | untested | not known | not known | needs ALPACA_KEY_ID, ALPACA_SECRET_KEY | [terms](https://alpaca.markets/disclosures) |
-| Alpaca symbols per call | untested | not known | not known | needs ALPACA_KEY_ID, ALPACA_SECRET_KEY | [terms](https://alpaca.markets/disclosures) |
-| Alpaca full-market history | untested | not known | not known | needs ALPACA_KEY_ID, ALPACA_SECRET_KEY | [terms](https://alpaca.markets/disclosures) |
-| Alpaca OTC coverage | untested | not known | not known | needs ALPACA_KEY_ID, ALPACA_SECRET_KEY | [terms](https://alpaca.markets/disclosures) |
-| Alpaca dead tickers | untested | not known | not known | needs ALPACA_KEY_ID, ALPACA_SECRET_KEY | [terms](https://alpaca.markets/disclosures) |
+| Massive whole-market day | working | 2026-12-22 | 12,632 | 0 of them over the counter | [terms](https://massive.com/legal/market-data-terms-of-service) |
+| Massive whole-market day with OTC | working | 2026-12-22 | 16,983 | 4351 of them over the counter | [terms](https://massive.com/legal/market-data-terms-of-service) |
+| Massive dead ticker HOLX | working | 2026-03 | 20 | history kept after delisting | [terms](https://massive.com/legal/market-data-terms-of-service) |
+| Massive dead ticker EHAB | working | 2026-04 | 19 | history kept after delisting | [terms](https://massive.com/legal/market-data-terms-of-service) |
+| Alpaca live IEX quote | working | 2026-12-23T20:59:59.999979446Z | 1 | paper account key | [terms](https://alpaca.markets/disclosures) |
+| Alpaca symbols per call | working | not known | 998 | 1,500 names need 2 calls a refresh, limit is 200 | [terms](https://alpaca.markets/disclosures) |
+| Alpaca full-market history | working | 2016-01-04 | 2,759 | first full-market day served. Check the terms cover this account type | [terms](https://alpaca.markets/disclosures) |
+| Alpaca OTC coverage | limited | not known | 0 | no OTC, so Live Mode uses TradingView for those | [terms](https://alpaca.markets/disclosures) |
+| Alpaca dead tickers | working | not known | 58 | HOLX: 20 days, EHAB: 19 days, SGEN: 19 days | [terms](https://alpaca.markets/disclosures) |
 | Tiingo daily cross-check | untested | not known | not known | needs TIINGO_API_KEY | [terms](https://www.tiingo.com/about/terms) |
-| SEC press releases | untested | not known | not known | needs SEC_CONTACT_EMAIL | [terms](https://www.sec.gov/about/webmaster-frequently-asked-questions) |
-| SEC ticker list | untested | not known | not known | needs SEC_CONTACT_EMAIL | [terms](https://www.sec.gov/about/webmaster-frequently-asked-questions) |
-| SEC filing history | untested | not known | not known | needs SEC_CONTACT_EMAIL | [terms](https://www.sec.gov/about/webmaster-frequently-asked-questions) |
-| SEC XBRL financials | untested | not known | not known | needs SEC_CONTACT_EMAIL | [terms](https://www.sec.gov/about/webmaster-frequently-asked-questions) |
-| SEC daily index and N-PORT | untested | not known | not known | needs SEC_CONTACT_EMAIL | [terms](https://www.sec.gov/about/webmaster-frequently-asked-questions) |
+| SEC press releases | working | 2026-12-21 | 25 |  | [terms](https://www.sec.gov/about/webmaster-frequently-asked-questions) |
+| SEC ticker list | working | not known | 10,314 | 2569 listed as OTC | [terms](https://www.sec.gov/about/webmaster-frequently-asked-questions) |
+| SEC filing history | working | 2026-04-30T14:28:25.000Z | 1,001 | Hologic exit forms found: 15-12G, 25-NSE | [terms](https://www.sec.gov/about/webmaster-frequently-asked-questions) |
+| SEC XBRL financials | working | not known | 518 | XBRL tags for one device company | [terms](https://www.sec.gov/about/webmaster-frequently-asked-questions) |
+| SEC daily index and N-PORT | working | 2026-12-22 | 4,377 | 171 N-PORT fund filings that day | [terms](https://www.sec.gov/about/webmaster-frequently-asked-questions) |
 | Nasdaq-listed symbols | working | 2026-12-23 | 5,587 |  | [terms](https://www.nasdaqtrader.com/Trader.aspx?id=SymbolDirDefs) |
 | Other-listed symbols | working | 2026-12-23 | 7,726 |  | [terms](https://www.nasdaqtrader.com/Trader.aspx?id=SymbolDirDefs) |
 | FINRA short interest, listed and OTC | working | not known | 5 | includes foreign OTC names, so it doubles as an OTC symbol source | [terms](https://www.finra.org/terms-of-use) |
 | FINRA daily short volume | working | 2026-12-22 | 12,322 | volume, not short interest | [terms](https://www.finra.org/terms-of-use) |
 | ClinicalTrials.gov | working | not known | 11,606 | active industry Phase 2 and 3 trials | [terms](https://clinicaltrials.gov/about-site/terms-conditions) |
-| openFDA approvals | untested | not known | not known | needs OPENFDA_API_KEY | [terms](https://open.fda.gov/terms/) |
-| openFDA rejection letters | untested | not known | not known | needs OPENFDA_API_KEY | [terms](https://open.fda.gov/terms/) |
-| openFDA recalls | untested | not known | not known | needs OPENFDA_API_KEY | [terms](https://open.fda.gov/terms/) |
-| openFDA device clearances | untested | not known | not known | needs OPENFDA_API_KEY | [terms](https://open.fda.gov/terms/) |
-| openFDA adverse events | untested | not known | not known | needs OPENFDA_API_KEY | [terms](https://open.fda.gov/terms/) |
+| openFDA approvals | working | 2026-12-22 | 29,537 |  | [terms](https://open.fda.gov/terms/) |
+| openFDA rejection letters | working | 2026-12-18 | 471 |  | [terms](https://open.fda.gov/terms/) |
+| openFDA recalls | working | 2026-12-16 | 18,237 |  | [terms](https://open.fda.gov/terms/) |
+| openFDA device clearances | working | 2026-12-14 | 177,032 |  | [terms](https://open.fda.gov/terms/) |
+| openFDA adverse events | working | 2026-10-28 | 21,054,159 | report counts don't prove a drug caused harm | [terms](https://open.fda.gov/terms/) |
 | FDA Orange Book | working | 2026-12-11 | 22,833 | patent rows | [terms](https://www.fda.gov/about-fda/about-website/website-policies) |
 | Federal Register | working | 2026-12-23 | 6,187 | CMS documents | [terms](https://www.federalregister.gov/reader-aids/developer-resources) |
 | CMS data catalog | working | not known | 3,588 | dataset IDs are looked up here, since they change by year | [terms](https://data.cms.gov/about) |
 | CMS negotiated prices | working | 2026-12-21 | 1 |  | [terms](https://www.cms.gov/about-cms/web-policies-important-links) |
-| Congress.gov | untested | not known | not known | needs CONGRESS_API_KEY | [terms](https://github.com/LibraryOfCongress/api.congress.gov) |
-| BLS medical care prices | untested | not known | not known | needs BLS_API_KEY | [terms](https://www.bls.gov/developers/termsOfService.htm) |
-| Treasury real yields | working | 2026-12-22 | 244 |  | [terms](https://home.treasury.gov/subfooter/site-policies-and-notices) |
+| Congress.gov | working | 2024-02-07 | 432,332 |  | [terms](https://github.com/LibraryOfCongress/api.congress.gov) |
+| BLS medical care prices | working | 2026-M11 | 35 |  | [terms](https://www.bls.gov/developers/termsOfService.htm) |
+| Treasury real yields | working | 2026-12-23 | 245 |  | [terms](https://home.treasury.gov/subfooter/site-policies-and-notices) |
 | New York Fed policy rate | working | 2026-12-22 | 1 |  | [terms](https://www.newyorkfed.org/privacy/termsofuse) |
 | Federal Reserve H.15 | working | not known | 80 |  | [terms](https://www.federalreserve.gov/disclaimer.htm) |
 | CDC respiratory hospital data | working | 2026-12-12 | 1 |  | [terms](https://www.cdc.gov/other/agencymaterials.html) |
