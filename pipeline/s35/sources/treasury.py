@@ -1,0 +1,55 @@
+"""Daily real yields from the US Treasury."""
+
+import csv
+import io
+from datetime import date, datetime
+
+from s35.calendar import new_york_time
+from s35.http import BadPayload, SourceClient
+from s35.provenance import Provenance
+
+URL = (
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+    "daily-treasury-rates.csv/{year}/all"
+)
+KEEP_DAYS = 30
+# The rates come out in the late afternoon. 6 p.m. is safely after, so nothing looks early.
+RELEASE_HOUR = 18
+
+
+def real_yields(run_date: date, client: SourceClient) -> tuple[list[dict], Provenance]:
+    rows: list[dict] = []
+    # Early in January the new year's file is empty or thin, so read last year's too.
+    years = [run_date.year] if run_date.month > 2 else [run_date.year, run_date.year - 1]
+    for year in years:
+        got = client.get(
+            URL.format(year=year),
+            {
+                "type": "daily_treasury_real_yield_curve",
+                "field_tdr_date_value": year,
+                "_format": "csv",
+            },
+            expect="csv",
+        )
+        for line in csv.DictReader(io.StringIO(got.text())):
+            day = datetime.strptime(line["Date"], "%m/%d/%Y").date()  # noqa: DTZ007
+            if day >= run_date:
+                continue
+            for term, raw in line.items():
+                try:
+                    rows.append({"date": day.isoformat(), "term": term, "percent": float(raw)})
+                except ValueError:
+                    continue  # The date column, or a term the Treasury left blank
+    days = sorted({row["date"] for row in rows}, reverse=True)[:KEEP_DAYS]
+    if not days:
+        raise BadPayload("the Treasury file held no usable days")
+    newest = date.fromisoformat(days[0])
+    provenance = Provenance(
+        source="US Treasury",
+        source_url=got.source_url if len(years) == 1 else URL.format(year=newest.year),
+        period=days[0],
+        known_at=min(new_york_time(newest, RELEASE_HOUR), got.fetched_at),
+        fetched_at=got.fetched_at,
+    )
+    kept = [row for row in rows if row["date"] in days]
+    return sorted(kept, key=lambda row: row["date"], reverse=True), provenance
