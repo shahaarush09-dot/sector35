@@ -1,7 +1,7 @@
 import json
 import zipfile
 
-from s35.sources.sec import _row, bulk_companies, name_index
+from s35.sources.sec import _row, bulk_companies, main_records, name_index
 
 
 def write_zip(path, members):
@@ -34,7 +34,7 @@ def test_reads_only_the_companies_asked_for(tmp_path):
             "CIK0000000002.json": company([]),
         },
     )
-    frame = bulk_companies(path, {1, 99})
+    frame = bulk_companies(main_records(path), {1, 99})
     [row] = frame.to_dicts()
     assert (row["cik"], row["sic"], row["former_names"]) == (1, "2836", ["OLD ACME INC"])
     assert (row["annual_form"], row["annual_filed"].isoformat()) == ("10-K", "2026-03-01")
@@ -44,14 +44,14 @@ def test_reads_only_the_companies_asked_for(tmp_path):
 
 def test_a_company_that_never_filed_a_yearly_report_has_none(tmp_path):
     path = write_zip(tmp_path / "s.zip", {"CIK0000000001.json": company([("F-6", "2026-01-05")])})
-    [row] = bulk_companies(path, {1}).to_dicts()
+    [row] = bulk_companies(main_records(path), {1}).to_dicts()
     assert row["annual_form"] is None
     assert row["annual_url"] is None
 
 
 def test_missing_industry_code_is_missing_not_blank(tmp_path):
     path = write_zip(tmp_path / "s.zip", {"CIK0000000001.json": company([], sic="")})
-    assert bulk_companies(path, {1})["sic"].to_list() == [None]
+    assert bulk_companies(main_records(path), {1})["sic"].to_list() == [None]
 
 
 def test_name_index_groups_every_number_under_one_plain_name():

@@ -2,7 +2,6 @@
 
 import json
 import re
-import zipfile
 from collections import defaultdict
 from collections.abc import Iterable
 from datetime import date
@@ -13,6 +12,7 @@ import polars as pl
 
 from s35.http import SourceClient
 from s35.settings import Settings
+from s35.sources.bulk import BulkZip
 from s35.universe.gather import SecRow
 from s35.universe.names import plain_name
 
@@ -92,12 +92,16 @@ def _row(cik: int, body: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def bulk_companies(path: Path, ciks: Iterable[int]) -> pl.DataFrame:
+def main_records(path: Path) -> BulkZip:
+    """The SEC's file of filing histories, without the older pages of long ones."""
+    return BulkZip(path, lambda name: len(name) == len("CIK0000000001.json"))
+
+
+def bulk_companies(archive: BulkZip, ciks: Iterable[int]) -> pl.DataFrame:
     rows = []
-    with zipfile.ZipFile(path) as archive:
-        members = set(archive.namelist())
+    with archive:
         for cik in sorted(ciks):
             name = f"CIK{cik:010d}.json"
-            if name in members:
+            if name in archive:
                 rows.append(_row(cik, json.loads(archive.read(name))))
     return pl.DataFrame(rows, schema=COMPANY)
