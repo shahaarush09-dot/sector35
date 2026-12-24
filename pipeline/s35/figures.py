@@ -11,6 +11,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 import polars as pl
@@ -88,9 +89,22 @@ def _one_currency(facts: pl.DataFrame) -> pl.DataFrame:
 
 # The dearest US healthcare shares trade far below this.
 MOST_A_SHARE = 10_000
+# Below this, and about 1,000 times under its own past, a float was typed in thousands. Neither is
+# proof alone: real penny stocks exist, and in some companies the older figures are the mistake.
+LEAST_A_SHARE = 0.10
 
 
-def _contradictions(rows: dict[str, dict[str, Any]]) -> dict[str, str]:
+def _usual_float(facts: pl.DataFrame) -> float | None:
+    """The middle of the three yearly public floats before the newest."""
+    if facts.is_empty():
+        return None
+    stated = facts.filter(pl.col("metric") == "public_float", pl.col("value") > 0)
+    yearly = stated.sort("end", "known_at").unique("end", keep="last").sort("end")["value"]
+    earlier = yearly[:-1].tail(3)
+    return median(earlier) if len(earlier) == 3 else None
+
+
+def _contradictions(rows: dict[str, dict[str, Any]], usual_float: float | None) -> dict[str, str]:
     """Figures that can't be right next to the company's own others."""
     out = {}
     sales, gross = rows["revenue"], rows["gross_profit"]
@@ -102,6 +116,11 @@ def _contradictions(rows: dict[str, dict[str, Any]]) -> dict[str, str]:
     if shares and held and held / shares > MOST_A_SHARE:
         out["public_float"] = (
             f"the filing's figure can't be right: over ${MOST_A_SHARE:,} for each share"
+        )
+    small = shares and held and held / shares < LEAST_A_SHARE
+    if small and usual_float and 500 <= usual_float / held <= 2000:
+        out["public_float"] = (
+            "the filing's figure can't be right: about 1,000 times under the years before"
         )
     return out
 
@@ -149,7 +168,8 @@ def company_figures(facts: pl.DataFrame, now: datetime) -> list[dict[str, Any]]:
                 "fetched_at": facts["fetched_at"][0],
             }
         )
-    for metric, why in _contradictions({row["metric"]: row for row in out}).items():
+    by_metric = {row["metric"]: row for row in out}
+    for metric, why in _contradictions(by_metric, _usual_float(facts)).items():
         n = METRICS.index(metric)
         kept = {name: out[n][name] for name in ("metric", "source", "cik", "source_url")}
         out[n] = empty | kept | {"reason": why}

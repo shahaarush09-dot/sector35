@@ -15,8 +15,11 @@
   aren't on the list, and each has a reason from the records
 - **Financials for 1,411 companies.** 83 figures match 12 printed annual reports (`tests/test_golden.py`).
   Aarush said on 2026-12-24 that the 12 companies are good. He didn't mark single lines
-- **ADR ratios** for all 80 placed companies that trade as an ADR, read from their annual reports. Market
-  value now works for 1,039 companies, tested on the close of 2026-12-23
+- **ADR ratios** for all 81 placed companies that trade as an ADR, read from their annual reports
+- **Share counts by class** for 88 companies the SEC's data feed has none for, such as Regeneron, AstraZeneca
+  and Novo Nordisk, read from the front page of their latest report
+- **Market value works for 1,105 of 1,459 companies**, up from about 930. Tested on the close of 2026-12-23.
+  The nightly job stores the first ones tonight. No page shows them yet
 - **The full public job runs on GitHub.** Two hand-started runs on 2026-12-24 took 28 minutes, then 3 with
   saved files. The corrections are live
 - **Two years of splits and dividends** are in `sector35-data`: 414,156 dividends to 2026-12-23
@@ -34,9 +37,8 @@
   automatically. `docs/methods/placing-companies.md` lists the usual mistakes
 - A check made on `/review` reaches the public site only after `config/` is committed and pushed
 - No subsector fits staffing, ambulances, organ transport or royalty companies
-- About 440 companies have no market value: no trade that day, no usable share count, or an old count from
-  before a reverse split. AstraZeneca, Novo Nordisk and Takeda are among them, because their counts
-  aren't in the SEC's data feed. Reading them from the front page is the next step
+- About 355 companies have no market value, each with a reason. Most are tiny: no trade that day, no recent
+  share count, or a count from before a reverse split. The largest are Genmab and Grifols
 - A foreign company's share count can be a year old, so its market value can be too low
 - Running the public job by hand twice in a day changes only the fetch times. The scheduled second start
   stops early and changes nothing
@@ -44,7 +46,8 @@
 - Net income can include minority owners when a company tags only one figure
 - Only companies listed since December 2026 are here. A backtest needs the ones that died earlier
 - Scheduled runs on GitHub can start hours late. The first ones were 7 hours late
-- Login lockout is shared by everyone, so a stranger could lock Aarush out. Fix before launch
+- A stranger's wrong guesses can still lock out a browser Aarush has never logged in from. One he has used
+  has its own tries. Functions at launch need a shared store for the counts
 - Widgets need their own origin at launch. The plan is a static page on GitHub Pages
 
 ## Next

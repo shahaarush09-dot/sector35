@@ -32,9 +32,21 @@ def test_a_held_company_list_stops_the_night():
 
 
 def test_a_name_with_no_reason_is_reported_but_the_figures_still_run():
-    failed = run(lambda module: 1 if module == "s35.universe.gaps" else 0)
+    ran = []
+
+    def call(module):
+        ran.append(module)
+        return 1 if module == "s35.universe.gaps" else 0
+
+    failed = run(call)
     assert failed == ["s35.universe.gaps"]
-    assert STEPS[-1].module == "s35.figures"
+    assert "s35.figures" in ran
+
+
+def test_share_counts_come_after_the_figures_they_fill_in_and_before_the_adrs():
+    order = [step.module for step in STEPS]
+    wanted = ["s35.figures", "s35.sources.share_counts", "s35.sources.adr"]
+    assert order[-3:] == wanted
 
 
 def test_a_failed_adr_step_does_not_stop_the_night():

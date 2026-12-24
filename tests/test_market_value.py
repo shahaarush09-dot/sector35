@@ -24,7 +24,8 @@ def company(cik=1, ticker="ACME", **more):
 
 def shares(cik=1, value=1_000.0, form="10-Q", period="2026-10-30", reason=None):
     return {"cik": cik, "metric": "shares_outstanding", "value": value, "form": form,
-            "period": period, "reason": reason, "url": "https://www.sec.gov/x"}  # fmt: skip
+            "period": period, "reason": reason, "url": "https://www.sec.gov/x",
+            "known_at": f"{period}T12:00:00+00:00"}  # fmt: skip
 
 
 def behind(value=10.0, cik=1, period="2026-04-01", reason=None):
@@ -128,6 +129,23 @@ def test_an_old_count_before_a_reverse_split_is_missing():
     recent = one([company()], [shares()], closes(ACME=1.0), split(date(2026, 11, 1), 20.0, 1.0))
     normal = one([company()], old, closes(ACME=1.0), split(date(2026, 6, 1), 1.0, 2.0))
     assert (recent["value"], normal["value"]) == (50.0, 2_000.0)
+
+
+def test_a_yearly_count_already_includes_changes_from_before_it_was_filed():
+    """AstraZeneca swapped every two ADRs for one share on 2026-02-02. Its count of ordinary shares
+    is for December but was filed on the 24th, and the swap didn't change it."""
+    count = shares(form="20-F", period="2025-12-31") | {"known_at": "2026-02-24T11:00:00+00:00"}
+    figures = [count, behind(1.0)]
+    swap = split(date(2026, 2, 2), 2.0, 1.0)
+    assert one([company()], figures, closes(ACME=1.0), swap)["value"] == 1_000.0
+    later = split(date(2026, 4, 1), 1.0, 2.0)
+    assert one([company()], figures, closes(ACME=1.0), later)["value"] == 2_000.0
+
+
+def test_a_reason_reads_as_a_sentence():
+    said = "one of its share classes converts at a ratio we don't read"
+    row = one([company()], [shares(value=None, reason=said)], closes(ACME=1.0))
+    assert row["reason"] == said
 
 
 def test_companies_that_left_or_have_no_subsector_are_not_valued():

@@ -1,8 +1,9 @@
 from datetime import date
 
+import polars as pl
 import pytest
 
-from s35.sources.adr import front_page, ratio, reading, shares_behind
+from s35.sources.adr import front_page, ratio, reading, shares_behind, to_read
 
 ADS = "American Depositary Shares, "
 
@@ -127,6 +128,35 @@ def test_the_ticker_and_the_filing_have_to_agree(title_says_adr, listed, page, a
     got = shares_behind(title_says_adr, listed, page)
     assert got[:2] == (adr, shares)
     assert (got[2] is None) if reason is None else (reason in got[2])
+
+
+def test_reads_foreign_filers_adrs_and_anyone_whose_class_list_names_an_adr(tmp_path):
+    ciks = [1, 2, 3, 4]
+    pl.DataFrame({"key": [f"cik:{n}" for n in ciks], "address": ["A5"] * 4}).write_parquet(
+        tmp_path / "placements.parquet"
+    )
+    pl.DataFrame(
+        {
+            "cik": ciks,
+            "adr": [False, True, False, False],
+            "exchange": ["Nasdaq", "OTC", "NYSE", "NYSE"],
+        }
+    ).write_parquet(tmp_path / "everyone.parquet")
+    pl.DataFrame(
+        {
+            "cik": ciks,
+            "annual_form": ["20-F", "10-K", "10-K", "10-K"],
+            "annual_filed": [date(2026, 3, 1)] * 4,
+            "annual_url": [f"https://www.sec.gov/{n}" for n in ciks],
+        }
+    ).write_parquet(tmp_path / "filers.parquet")
+    assert [row["cik"] for row in to_read(tmp_path)] == [1, 2]
+    pl.DataFrame({"cik": [3, 4], "adr": [True, False]}).write_parquet(
+        tmp_path / "share_counts.parquet"
+    )
+    rows = to_read(tmp_path)
+    assert [row["cik"] for row in rows] == [1, 2, 3]
+    assert [row["listed"] for row in rows] == [True, False, True]
 
 
 def test_a_date_is_never_earlier_than_the_filing():

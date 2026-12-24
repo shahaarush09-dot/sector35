@@ -224,6 +224,42 @@ def test_a_float_worth_thousands_of_dollars_a_share_is_a_typing_mistake():
     assert cover(37_800_000, 3.5e9)["public_float"]["value"] == 3.5e9
 
 
+def floats(shares, *values):
+    """One public float a year, the newest last."""
+    days = ("2022-06-30", "2023-06-30", "2024-06-28", "2025-06-30")
+    dei = {
+        "EntityCommonStockSharesOutstanding": {
+            "units": {"shares": [fact(shares, None, "2026-10-30", "z")]}
+        },
+        "EntityPublicFloat": {
+            "units": {"USD": [
+                fact(value, None, day, f"f{n}", "10-K", f"{int(day[:4]) + 1}-02-20")
+                for n, (day, value) in enumerate(zip(days, values, strict=True))
+            ]}
+        },
+    }  # fmt: skip
+    raw = {"cik": 1, "facts": {"dei": dei}}
+    return by_metric(company_figures(parse_facts(raw, {}, NOW), NOW))["public_float"]
+
+
+def test_a_float_typed_in_thousands_is_a_mistake():
+    """PTC Therapeutics' 2025 report says outsiders hold $3,350,589 of it, not $3.35 billion."""
+    got = floats(82_000_000, 2_129_532_394, 2_330_616_515, 1_733_690_074, 3_350_589)
+    assert got["value"] is None
+    assert "can't be right" in got["reason"]
+
+
+def test_a_good_float_is_kept_when_the_older_ones_were_the_mistake():
+    """Accuray's older reports say hundreds of billions. $87 million is 83 cents a share."""
+    got = floats(105_000_000, 163_066_791_000, 194_140_524_000, 194_140_524_000, 86_940_088)
+    assert got["value"] == 86_940_088
+
+
+def test_a_real_penny_stock_keeps_its_float():
+    got = floats(11_000_000_000, 2_000_000, 1_500_000, 1_200_000, 1_100_000)
+    assert got["value"] == 1_100_000
+
+
 def test_gross_profit_above_revenue_is_not_shown():
     """Healthcare Triangle filed $1,235 million of gross profit on $31 million of revenue."""
     got = by_metric(company_figures(facts(Revenues=sales(10), GrossProfit=sales(400)), NOW))

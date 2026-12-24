@@ -9,7 +9,7 @@ import polars as pl
 
 from s35.actions import SPLITS, share_factor
 from s35.archive import partition_days, read_dataset, write_partition
-from s35.calendar import new_york_time
+from s35.calendar import NEW_YORK, new_york_time
 
 PRICES, VALUES, SPLIT_EVENTS = "prices/daily", "market_value", "actions/splits"
 # A foreign filer counts ordinary shares, and one US-traded ADR can stand for a part of one or for
@@ -25,6 +25,8 @@ SCHEMA = {
 # Past this age, a count from before a reverse split is no use. The price sank first, and most of
 # these companies have sold many shares since.
 OLD_COUNT = timedelta(days=200)
+# One for two isn't a rescue. AstraZeneca shows up as one because it swapped two ADRs for a share.
+HARMLESS = 0.5
 
 
 def _why_not(
@@ -38,7 +40,8 @@ def _why_not(
     if not counted:
         return "no share count in its SEC data"
     if counted["value"] is None:
-        return f"share count {counted['reason']}"
+        old = counted["reason"].startswith("last reported")
+        return f"share count {counted['reason']}" if old else counted["reason"]
     if foreign and not ratio:
         return "a foreign company, and the number of shares behind its ticker hasn't been read"
     if foreign and ratio and ratio["value"] is None:
@@ -74,15 +77,18 @@ def market_values(
         factor = behind = 1.0
         if counted and not why:
             on = date.fromisoformat(counted["period"])
-            factor = share_factor(splits, symbol, on, session)
-            if factor < 1 and day - on > OLD_COUNT:
+            if share_factor(splits, symbol, on, session) < HARMLESS and day - on > OLD_COUNT:
                 why = f"it did a reverse split after its last share count, from {on}"
             if foreign and ratio:
                 behind = ratio["value"]
+            # A yearly report is filed months after the day it counts, and both its count and its
+            # ratio already include every change in between.
+            since = on
             if adr and ratio:
-                # The report's ratio already includes every change before it was filed.
-                stated = date.fromisoformat(ratio["period"])
-                factor = share_factor(splits, symbol, stated, session)
+                since = date.fromisoformat(ratio["period"])
+            elif foreign:
+                since = datetime.fromisoformat(counted["known_at"]).astimezone(NEW_YORK).date()
+            factor = share_factor(splits, symbol, since, session)
         row = dict.fromkeys(SCHEMA) | {
             "key": company["key"], "symbol": symbol, "reason": why, "source": "Massive and SEC",
             "period": day, "known_at": now, "fetched_at": now,

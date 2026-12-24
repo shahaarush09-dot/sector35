@@ -12,6 +12,7 @@ from s35.http import SourceFailed
 from s35.provenance import Provenance
 from s35.publish.schemas import FigureRow
 from s35.review import REVIEW, checked_by, read_answers
+from s35.sources.share_counts import limit_for
 from s35.universe.build import key_of
 from s35.universe.changes import CorporateEvent, exit_of, open_deal
 from s35.universe.gather import Company
@@ -160,6 +161,38 @@ def companies(universe: Path, day: date) -> Rows:
     return sorted(rows, key=lambda r: (r["ticker"], r["key"])), origin
 
 
+def _front_page_row(
+    read: dict[str, Any], metric: str, value: float | None, on: date | None, reason: str | None
+) -> dict[str, Any]:
+    """A figure read from a front page, in the same shape as the ones from the SEC's feed."""
+    return dict.fromkeys(FigureRow.model_fields) | {
+        "cik": read["cik"],
+        "metric": metric,
+        "value": value,
+        "unit": "shares",
+        "period": str(on) if on else None,
+        "worked_out": False,
+        "form": read["form"],
+        "known_at": read["known_at"],
+        "fetched_at": read["fetched_at"],
+        "url": read["source_url"],
+        "reason": reason,
+    }
+
+
+def _front_page_counts(universe: Path, day: date) -> list[dict[str, Any]]:
+    """Share counts for companies whose classes keep them out of the SEC's feed."""
+    path = universe / "share_counts.parquet"
+    rows = []
+    for read in pl.read_parquet(path).to_dicts() if path.exists() else []:
+        value, on, reason = read["value"], read["counted_on"], read["reason"]
+        if on and day - on > limit_for(read["form"]):
+            value, reason = None, f"last reported for {on}"
+        row = _front_page_row(read, "shares_outstanding", value, on, reason)
+        rows.append(row | {"basis": "balance", "worked_out": read["classes"] > 1})
+    return rows
+
+
 def figures(universe: Path, day: date) -> Rows:
     table, origin = _read(universe, "figures", day)
     # A figure a company never reports is absent here, and the page says so.
@@ -167,23 +200,21 @@ def figures(universe: Path, day: date) -> Rows:
         pl.col("value").is_not_null() | ~pl.col("reason").str.starts_with("not in this")
     )
     rows = kept.drop("source").rename({"source_url": "url"}).to_dicts()
-    for adr in _adrs(universe):
-        rows.append(
-            dict.fromkeys(FigureRow.model_fields)
-            | {
-                "cik": adr["cik"],
-                "metric": "shares_per_us_share",
-                "value": adr["value"],
-                "unit": "shares",
-                "period": str(adr["filed"]),
-                "worked_out": False,
-                "form": adr["form"],
-                "known_at": adr["known_at"],
-                "fetched_at": adr["fetched_at"],
-                "url": adr["source_url"],
-                "reason": adr["reason"],
-            }
-        )
+    counted = _front_page_counts(universe, day)
+    answered = {row["cik"] for row in counted}
+    rows = [
+        row
+        for row in rows
+        if row["metric"] != "shares_outstanding"
+        or row["value"] is not None
+        or row["cik"] not in answered
+    ]
+    have = {row["cik"] for row in rows if row["metric"] == "shares_outstanding"}
+    rows += [row for row in counted if row["cik"] not in have]
+    rows += [
+        _front_page_row(adr, "shares_per_us_share", adr["value"], adr["filed"], adr["reason"])
+        for adr in _adrs(universe)
+    ]
     rows.sort(key=lambda row: (row["cik"], row["metric"]))
     for row in rows:
         for name in ("known_at", "fetched_at"):

@@ -251,6 +251,41 @@ def test_the_shares_behind_one_adr_are_published_with_their_filing(universe):
     )
 
 
+def _count(universe, **more):
+    row = {
+        "cik": 1, "value": 103_447_859.0, "counted_on": date(2026, 10, 22), "reason": None,
+        "adr": False, "classes": 2, "form": "10-Q", "source_url": FILING, "known_at": NOW,
+        "fetched_at": NOW,
+    }  # fmt: skip
+    pl.DataFrame([row | more], schema_overrides={"value": pl.Float64, "reason": pl.String}
+                 ).write_parquet(universe / "share_counts.parquet")  # fmt: skip
+
+
+def _shares(universe):
+    rows = [r for r in figures(universe, DAY)[0] if r["metric"] == "shares_outstanding"]
+    assert len(rows) == 1  # Never two answers to the same question
+    return rows[0]
+
+
+def test_a_count_read_from_the_front_page_fills_the_gap_in_the_secs_feed(universe):
+    _count(universe)
+    row = _shares(universe)
+    assert (row["value"], row["period"], row["form"]) == (103_447_859, "2026-10-22", "10-Q")
+    assert (row["worked_out"], row["url"]) == (True, FILING)  # Two classes added up
+    assert FigureRow.model_validate(row)
+
+
+def test_a_front_page_that_does_not_help_leaves_its_reason(universe):
+    _count(universe, value=None, counted_on=None, reason="one of its share classes converts")
+    assert "converts" in _shares(universe)["reason"]
+
+
+def test_an_old_front_page_count_is_missing_too(universe):
+    _count(universe, counted_on=date(2024, 12, 31), form="20-F")
+    row = _shares(universe)
+    assert (row["value"], row["reason"]) == (None, "last reported for 2024-12-31")
+
+
 def test_a_filing_can_show_that_a_ticker_is_an_adr(universe):
     """Nasdaq's list cuts long titles short, and Novartis lost the word."""
     assert companies(universe, DAY)[0][0]["adr"] is False

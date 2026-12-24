@@ -215,6 +215,9 @@ def to_read(universe: Path) -> list[dict[str, Any]]:
         (pl.col("exchange").is_not_null() & (pl.col("exchange") != "OTC")).alias("listed"),
     )
     filers = pl.read_parquet(universe / "filers.parquet")
+    # Amarin files like an American company, and only its class list names its ADR.
+    counted = universe / "share_counts.parquet"
+    named = pl.read_parquet(counted).filter("adr")["cik"].to_list() if counted.exists() else []
     foreign = pl.col("annual_form").str.starts_with(FOREIGN[0]) | pl.col(
         "annual_form"
     ).str.starts_with(FOREIGN[1])
@@ -222,7 +225,9 @@ def to_read(universe: Path) -> list[dict[str, Any]]:
         placed.select(pl.col("key").str.slice(4).cast(pl.Int64).alias("cik"))
         .join(markets.unique("cik"), on="cik")
         .join(filers.select("cik", "annual_form", "annual_filed", "annual_url"), on="cik")
-        .filter(pl.col("annual_url").is_not_null(), foreign | pl.col("adr"))
+        .filter(
+            pl.col("annual_url").is_not_null(), foreign | pl.col("adr") | pl.col("cik").is_in(named)
+        )
         .sort("cik")
         .to_dicts()
     )
