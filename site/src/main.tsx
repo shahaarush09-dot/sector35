@@ -9,6 +9,8 @@ import { isQuote, tagOf, type NoQuote, type Quote } from "./prices/types.ts";
 
 const LISTED = [cases.etf, cases.nasdaq, cases.nyse, cases.nyse_american, cases.otc_adr, cases.unsupported];
 const SYMBOLS = LISTED.map((c) => c.symbol);
+// One row per symbol from the start, so nothing below a table moves when prices arrive.
+const LOADING: NoQuote[] = SYMBOLS.map((symbol) => ({ symbol, reason: "Loading" }));
 
 const WIDGET_ORIGIN: string =
   import.meta.env.VITE_WIDGET_ORIGIN ?? `http://localhost:${Number(location.port) + 1}`;
@@ -128,7 +130,7 @@ const STREAM_MESSAGES: Record<StreamState, string> = {
 
 function LiveMode() {
   const [creds, setCreds] = useState<Creds | null>(loadKey);
-  const [quotes, setQuotes] = useState<(Quote | NoQuote)[]>([]);
+  const [quotes, setQuotes] = useState<(Quote | NoQuote)[]>(LOADING);
   const [stream, setStream] = useState<StreamState>("connecting");
   const [message, setMessage] = useState("");
 
@@ -165,7 +167,7 @@ function LiveMode() {
   function forget() {
     clearKey();
     setCreds(null);
-    setQuotes([]);
+    setQuotes(LOADING);
     setMessage("Key forgotten.");
   }
 
@@ -174,10 +176,10 @@ function LiveMode() {
       <h2>Live Mode: a visitor's own Alpaca key</h2>
       {creds ? (
         <>
-          <p role="status">{STREAM_MESSAGES[stream]}</p>
+          <button type="button" onClick={forget}>Forget my key</button>
           <Quotes quotes={quotes} label="Live quotes" />
           <p>Prices come from IEX, one exchange with a small share of trading.</p>
-          <button type="button" onClick={forget}>Forget my key</button>
+          <p role="status">{STREAM_MESSAGES[stream]}</p>
         </>
       ) : (
         <form onSubmit={submit}>
@@ -198,7 +200,7 @@ const LOGIN_MESSAGES: Record<number, string> = {
 };
 
 function OwnerMode() {
-  const [quotes, setQuotes] = useState<(Quote | NoQuote)[]>([]);
+  const [quotes, setQuotes] = useState<(Quote | NoQuote)[]>(LOADING);
   const [message, setMessage] = useState("");
   const refresh = useCallback(() => ownerSource().quote(SYMBOLS).then(setQuotes), []);
   useEffect(() => void refresh(), [refresh]);
@@ -241,10 +243,11 @@ createRoot(document.getElementById("root")!).render(
     <main>
       <h1>Sector 35 Terminal: Phase 0 test bench</h1>
       <p>Proves that data, hosting and all three price modes work. This isn't the product's design.</p>
-      <PublicData />
       <OpenMode />
       <LiveMode />
       <OwnerMode />
+      {/* Last, because its height changes when it loads. */}
+      <PublicData />
     </main>
   </StrictMode>,
 );

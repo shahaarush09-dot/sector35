@@ -1,0 +1,198 @@
+"""Company financials, each with the moment it became public. Built from the SEC's XBRL facts."""
+
+import itertools
+import json
+from collections.abc import Mapping
+from datetime import date, datetime, timedelta
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+import polars as pl
+
+from s35.calendar import new_york_time
+from s35.http import SourceClient
+
+TAGS = Path(__file__).parents[2] / "config/financial_tags.json"
+SUBMISSIONS = "https://data.sec.gov/submissions"
+FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
+# EDGAR takes filings until 10 p.m. in New York, so a filing was public by then on its filing date.
+LATEST_FILING_HOUR = 22
+# Twelve to fifteen weeks. A 53-week year puts fourteen weeks in one quarter.
+QUARTER_DAYS = range(80, 106)
+YEAR_DAYS = range(350, 379)
+SCHEMA = {
+    "cik": pl.Int64, "metric": pl.String, "tag": pl.String, "rank": pl.Int64, "unit": pl.String,
+    "start": pl.Date, "end": pl.Date, "value": pl.Float64, "form": pl.String,
+    "accession": pl.String, "period": pl.String, "known_at": pl.Datetime("us", "UTC"),
+    "known_at_exact": pl.Boolean, "suspect": pl.Boolean, "source": pl.String, "source_url": pl.String,
+    "fetched_at": pl.Datetime("us", "UTC"),
+}  # fmt: skip
+QUARTER_SCHEMA = {
+    "cik": pl.Int64, "metric": pl.String, "tag": pl.String, "unit": pl.String, "start": pl.Date,
+    "end": pl.Date, "value": pl.Float64, "derived": pl.Boolean,
+    "known_at": pl.Datetime("us", "UTC"), "accession": pl.String,
+}  # fmt: skip
+SAME_FIGURE = ["metric", "tag", "unit", "start", "end"]
+
+
+@cache
+def metric_tags() -> dict[str, list[str]]:
+    raw = json.loads(TAGS.read_text("utf-8"))
+    return {name: tags for name, tags in raw.items() if not name.startswith("_")}
+
+
+def parse_facts(
+    raw: Mapping[str, Any], accepted: Mapping[str, datetime], fetched_at: datetime
+) -> pl.DataFrame:
+    """Every version of every figure. A later filing adds a row only if the value changed."""
+    by_tag = {tag: body["units"] for group in raw["facts"].values() for tag, body in group.items()}
+    rows = []
+    for metric, tags in metric_tags().items():
+        for rank, tag in enumerate(tags):
+            for unit, items in by_tag.get(tag, {}).items():
+                for item in items:
+                    exact = accepted.get(item["accn"])
+                    filed = date.fromisoformat(item["filed"])
+                    start = item.get("start")
+                    rows.append(
+                        {
+                            "cik": raw["cik"],
+                            "metric": metric,
+                            "tag": tag,
+                            "rank": rank,
+                            "unit": unit,
+                            "start": date.fromisoformat(start) if start else None,
+                            "end": date.fromisoformat(item["end"]),
+                            "value": float(item["val"]),
+                            "form": item["form"],
+                            "accession": item["accn"],
+                            "period": f"{start}/{item['end']}" if start else item["end"],
+                            "known_at": exact or new_york_time(filed, LATEST_FILING_HOUR),
+                            "known_at_exact": exact is not None,
+                            "suspect": False,
+                            "source": "SEC",
+                            "source_url": FACTS_URL.format(cik=raw["cik"]),
+                            "fetched_at": fetched_at,
+                        }
+                    )
+    ordered = pl.DataFrame(rows, schema=SCHEMA).sort(*SAME_FIGURE, "known_at", "accession")
+    before = pl.col("value").shift(1).over(SAME_FIGURE, order_by=["known_at", "accession"])
+    versions = ordered.filter(before.is_null() | (before != pl.col("value")))
+    return versions.with_columns(suspect=_wrong_period())
+
+
+def _wrong_period() -> pl.Expr:
+    """A revision that lands exactly on the total for another period was filed under wrong dates."""
+    revised = pl.col("known_at") > pl.col("known_at").min().over(SAME_FIGURE)
+    same_start = ["metric", "tag", "unit", "start", "value"]
+    shared = pl.col("end").n_unique().over(same_start) > 1
+    return pl.col("start").is_not_null() & (pl.col("value") != 0) & revised & shared
+
+
+def as_of(facts: pl.DataFrame, when: datetime) -> pl.DataFrame:
+    """What a reader could have known at that moment: the newest version of each figure by then."""
+    seen = facts.filter(~pl.col("suspect") & (pl.col("known_at") <= when)).sort(
+        "known_at", "accession"
+    )
+    return seen.unique(SAME_FIGURE, keep="last").sort("metric", "end", "rank")
+
+
+def _worked_out(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Splits year-to-date totals that share a start date into single quarters."""
+    out = []
+    ends = sorted({row["end"] for row in rows})
+    for shorter_end, longer_end in itertools.pairwise(ends):
+        if (longer_end - shorter_end).days not in QUARTER_DAYS:
+            continue
+        longer = max((r for r in rows if r["end"] == longer_end), key=lambda r: r["known_at"])
+        versions = sorted((r for r in rows if r["end"] == shorter_end), key=lambda r: r["known_at"])
+        # Subtract the version that stood when the longer total came out. Mixing a restated total
+        # with one that isn't would invent a quarter that never happened.
+        by_then = [r for r in versions if r["known_at"] <= longer["known_at"]]
+        shorter = by_then[-1] if by_then else versions[0]
+        out.append(
+            longer
+            | {
+                "start": shorter_end + timedelta(days=1),
+                "value": longer["value"] - shorter["value"],
+                "known_at": max(longer["known_at"], shorter["known_at"]),
+                "derived": True,
+            }
+        )
+    return out
+
+
+def quarters(facts: pl.DataFrame, metric: str, when: datetime | None = None) -> pl.DataFrame:
+    """Single quarters, oldest first. Gaps stay gaps."""
+    metric_tags()[metric]  # An unknown name is a mistake, not missing data
+    mine = facts.filter(
+        (pl.col("metric") == metric) & pl.col("start").is_not_null() & ~pl.col("suspect")
+    )
+    if when is not None:
+        mine = mine.filter(pl.col("known_at") <= when)
+    found: dict[tuple[str, date], tuple[tuple[int, bool], dict[str, Any]]] = {}
+    for _, group in mine.group_by("tag", "unit", "start", maintain_order=True):
+        rows = [row | {"derived": False} for row in group.iter_rows(named=True)]
+        newest = {row["end"]: row for row in sorted(rows, key=lambda r: r["known_at"])}
+        whole = [r for r in newest.values() if (r["end"] - r["start"]).days + 1 in QUARTER_DAYS]
+        for row in whole + _worked_out(rows):
+            order = (row["rank"], row["derived"])
+            slot = (row["unit"], row["end"])
+            if slot not in found or order < found[slot][0]:
+                found[slot] = (order, row)
+    chosen = [{name: row[name] for name in QUARTER_SCHEMA} for _, row in found.values()]
+    return pl.DataFrame(chosen, schema=QUARTER_SCHEMA).sort("unit", "end")
+
+
+def trailing_year(series: pl.DataFrame) -> dict[str, Any] | None:
+    """The last four quarters added up, or None if they aren't four in a row in one currency."""
+    if series.is_empty():
+        return None
+    last = series.sort("end").tail(1)["unit"].item()
+    rows = series.filter(pl.col("unit") == last).sort("end").tail(4).to_dicts()
+    joined = all((b["start"] - a["end"]).days == 1 for a, b in itertools.pairwise(rows))
+    if len(rows) < 4 or not joined:
+        return None
+    return {
+        "value": sum(row["value"] for row in rows),
+        "unit": last,
+        "start": rows[0]["start"],
+        "end": rows[-1]["end"],
+        "known_at": max(row["known_at"] for row in rows),
+        "derived": any(row["derived"] for row in rows),
+    }
+
+
+def years(facts: pl.DataFrame, metric: str, when: datetime | None = None) -> pl.DataFrame:
+    """Full years as reported. Many foreign companies file nothing shorter in this format."""
+    metric_tags()[metric]
+    mine = facts.filter(
+        (pl.col("metric") == metric) & pl.col("start").is_not_null() & ~pl.col("suspect")
+    )
+    if when is not None:
+        mine = mine.filter(pl.col("known_at") <= when)
+    length = (pl.col("end") - pl.col("start")).dt.total_days() + 1
+    return (
+        mine.filter(length.is_between(YEAR_DAYS.start, YEAR_DAYS.stop - 1))
+        .with_columns(derived=pl.lit(False))
+        .sort("rank", pl.col("known_at"), descending=[False, True])
+        .unique(["unit", "end"], keep="first", maintain_order=True)
+        .select(list(QUARTER_SCHEMA))
+        .sort("unit", "end")
+    )
+
+
+def acceptance_times(cik: int, client: SourceClient) -> dict[str, datetime]:
+    """When EDGAR accepted each filing, in UTC. Checked against 28 original filing headers."""
+    filings = client.get(f"{SUBMISSIONS}/CIK{cik:010d}.json", expect="json").json()["filings"]
+    blocks = [filings["recent"]]
+    for older in filings["files"]:
+        blocks.append(client.get(f"{SUBMISSIONS}/{older['name']}", expect="json").json())
+    return {
+        accession: datetime.fromisoformat(accepted)
+        for block in blocks
+        for accession, accepted in zip(
+            block["accessionNumber"], block["acceptanceDateTime"], strict=True
+        )
+    }

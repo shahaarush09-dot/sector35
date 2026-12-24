@@ -166,3 +166,34 @@ test("starting a second server says so in a sentence instead of crashing", ({ ba
   expect(second.stderr).toContain("Already running");
   expect(second.stderr).not.toContain("node:");
 });
+
+test("buttons stay put while data loads, so a click can't miss", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/^https:\/\//, async (route) => {
+    if (!route.request().url().startsWith("https://data.alpaca.markets/")) return route.abort();
+    await held;
+    await route.fulfill({
+      headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" },
+      json: { LLY: { latestTrade: { p: 77.7, t: new Date().toISOString() } } },
+    });
+  });
+  await page.routeWebSocket(/^wss:\/\//, () => {});
+  await page.route(/localhost:\d+\/(data|api)\//, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    if (window === window.top) sessionStorage.setItem("s35.alpaca", JSON.stringify({ id: "a", secret: "b" }));
+  });
+  await page.goto("/");
+  const top = (name: string) =>
+    page.getByRole("button", { name }).evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+  await page.getByRole("button", { name: "Forget my key" }).waitFor();
+  const before = [await top("Forget my key"), await top("Log in")];
+  release();
+  await expect(page.getByRole("table", { name: "Live quotes" })).toContainText("77.70");
+  await expect(page.getByTestId("run-date")).toBeVisible();
+  await expect(page.getByRole("table", { name: "Owner quotes" })).toContainText("Log in to see");
+  expect([await top("Forget my key"), await top("Log in")]).toEqual(before);
+});
