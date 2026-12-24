@@ -3,16 +3,26 @@ import { score } from "./score.ts";
 
 test("only answers on the random sample count", () => {
   const got = score([
-    { shown: "A5", answer: "A5", random: true },
-    { shown: "A5", answer: "C5", random: true },
-    { shown: "B1", answer: "B2", random: false },
+    { shown: "A5", answer: "A5", random: true, by: "Aarush" },
+    { shown: "A5", answer: "C5", random: true, by: "Aarush" },
+    { shown: "B1", answer: "B2", random: false, by: "Aarush" },
   ]);
   expect(got).toMatchObject({ right: 1, checked: 2 });
 });
 
+test("says who judged, so a model's answers never pass as a person's", () => {
+  const got = score([
+    { shown: "A5", answer: "A5", random: true, by: "Claude" },
+    { shown: "A5", answer: "C5", random: true, by: "Claude" },
+    { shown: "B1", answer: "B1", random: true, by: "Aarush" },
+    { shown: "B1", answer: "B2", random: false, by: "Aarush" },
+  ]);
+  expect(got).toMatchObject({ right: 2, checked: 3, byPerson: 1 });
+});
+
 test("the range matches a published Wilson interval", () => {
   // 95 right out of 100: 88.8% to 97.8%, the standard textbook value
-  const { low, high } = score(Array.from({ length: 100 }, (_, n) => ({ shown: "A5", answer: n < 95 ? "A5" : "B1", random: true })))!;
+  const { low, high } = score(Array.from({ length: 100 }, (_, n) => ({ shown: "A5", answer: n < 95 ? "A5" : "B1", random: true, by: "Aarush" })))!;
   expect(low).toBeCloseTo(0.888, 3);
   expect(high).toBeCloseTo(0.978, 3);
 });

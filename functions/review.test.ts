@@ -48,7 +48,7 @@ describe("saving", () => {
   test("a right answer is recorded and changes nothing else", async () => {
     const before = await readFile(files.overrides, "utf8");
     expect((await post({ key: "cik:1", answer: "A5", reason: "" })).status).toBe(204);
-    expect((await saved(files.answers))["cik:1"]).toEqual({ shown: "A5", answer: "A5", random: true, date: "2026-12-24" });
+    expect((await saved(files.answers))["cik:1"]).toEqual({ shown: "A5", answer: "A5", random: true, date: "2026-12-24", by: "Aarush" });
     expect(await readFile(files.overrides, "utf8")).toBe(before);
   });
 

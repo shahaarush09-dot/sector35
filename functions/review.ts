@@ -77,7 +77,7 @@ export async function handleReview(req: Request, { files, today }: ReviewDeps): 
     else if (item.key in answers) delete overrides[item.key];
     // The correction first: if the second write fails, the page still asks about this company.
     if (answer !== item.address || item.key in answers) await write(files.overrides, overrides);
-    answers[item.key] = { shown: item.address, answer, random: item.random, date };
+    answers[item.key] = { shown: item.address, answer, random: item.random, date, by: "Aarush" };
     await write(files.answers, answers);
     return empty(204);
   });

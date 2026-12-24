@@ -115,12 +115,13 @@ export function Review() {
       setMessage(`${item.name} was not saved. Try again.`);
       return false;
     }
-    setAnswers((all) => ({ ...all, [item.key]: { shown: item.address, answer, random: item.random } }));
+    setAnswers((all) => ({ ...all, [item.key]: { shown: item.address, answer, random: item.random, by: "Aarush" } }));
     setAgain(null);
     setMessage(`Saved ${item.name} as ${say(answer)}.`);
     return true;
   }
 
+  const byModel = got ? got.checked - got.byPerson : 0;
   const done = queue.filter((item) => item.key in answers);
   return (
     <>
@@ -131,7 +132,8 @@ export function Review() {
       </p>
       <p data-testid="score">
         {got
-          ? `On the random sample, the rules were right ${got.right} of ${got.checked} times. The true rate is likely between ${percent(got.low)} and ${percent(got.high)}.`
+          ? `On the random sample, the rules were right ${got.right} of ${got.checked} times. The true rate is likely between ${percent(got.low)} and ${percent(got.high)}.` +
+            (byModel ? ` Claude judged ${byModel} of these and no person has checked them.` : "")
           : "The score appears once you check a company from the random 100."}
       </p>
       <p role="status">{message}</p>
@@ -145,7 +147,7 @@ export function Review() {
         <summary>{done.length} answered</summary>
         <ul>{done.map((item) => (
           <li key={item.key}>
-            {item.name}: {say(answers[item.key]!.answer)}{" "}
+            {item.name}: {say(answers[item.key]!.answer)}{answers[item.key]!.by === "Claude" && " (judged by Claude)"}{" "}
             <button type="button" onClick={() => setAgain(item.key)}>Change</button>
           </li>
         ))}</ul>
