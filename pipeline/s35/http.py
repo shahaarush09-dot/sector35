@@ -61,7 +61,8 @@ def _check(body: bytes, expect: Expect, where: str) -> None:
         raise BadPayload(f"empty answer from {where}")
     is_page = head.startswith((b"<!doctype html", b"<html"))
     if expect == "html":
-        if not is_page:
+        # SEC filings put an XML line and comments before the page itself.
+        if not is_page and not (head.startswith(b"<") and b"<html" in body[:5000].lower()):
             raise BadPayload(f"not a web page from {where}")
         return
     if is_page:

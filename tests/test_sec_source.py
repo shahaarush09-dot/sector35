@@ -1,7 +1,7 @@
 import json
 import zipfile
 
-from s35.sources.sec import bulk_companies, name_index
+from s35.sources.sec import _row, bulk_companies, name_index
 
 
 def write_zip(path, members):
@@ -59,3 +59,40 @@ def test_name_index_groups_every_number_under_one_plain_name():
     index = name_index(text)
     assert index["roche holdings"] == {1, 2}
     assert index["a b"] == {3}
+
+
+def filings(*rows):
+    """(form, date, document) rows, newest first, as the SEC lists them."""
+    forms, dates, documents = zip(*rows, strict=True)
+    recent = {"form": forms, "filingDate": dates, "primaryDocument": documents}
+    recent = {name: list(values) for name, values in recent.items()}
+    recent["accessionNumber"] = [f"a-{i}" for i in range(len(rows))]
+    return {"name": "Acme", "filings": {"recent": recent}}
+
+
+def test_new_listing_uses_its_final_prospectus_and_never_a_fee_table():
+    body = filings(
+        ("424B4", "2026-10-30", "final.htm"),
+        ("S-1/A", "2026-10-26", "na-exfiling_fees.htm"),
+        ("S-1/A", "2026-10-22", "amended.htm"),
+        ("S-1", "2026-10-09", "ex107.htm"),
+    )
+    row = _row(1, body)
+    assert (row["annual_form"], row["annual_url"].split("/")[-1]) == ("424B4", "final.htm")
+    assert (row["backup_form"], row["backup_url"].split("/")[-1]) == ("S-1/A", "amended.htm")
+
+
+def test_backup_is_a_prospectus_filed_after_the_yearly_report():
+    body = filings(
+        ("S-1", "2026-08-18", "resale.htm"),
+        ("10-K", "2026-03-12", "shell.htm"),
+        ("424B4", "2024-06-01", "shell-ipo.htm"),
+    )
+    row = _row(1, body)
+    assert row["annual_form"] == "10-K"
+    assert row["backup_url"].endswith("resale.htm")
+    del body["filings"]["recent"]["form"][0]
+    for values in body["filings"]["recent"].values():
+        if len(values) == 3:
+            values.pop(0)
+    assert _row(1, body)["backup_url"] is None

@@ -1,6 +1,7 @@
 """The SEC's list of tickers and its bulk file of every company's filings."""
 
 import json
+import re
 import zipfile
 from collections import defaultdict
 from collections.abc import Iterable
@@ -19,11 +20,17 @@ TICKERS = "https://www.sec.gov/files/company_tickers_exchange.json"
 BULK = "https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip"
 NAMES = "https://www.sec.gov/Archives/edgar/cik-lookup-data.txt"
 ARCHIVE = "https://www.sec.gov/Archives/edgar/data"
-ANNUAL = ("10-K", "20-F", "40-F", "10-KT", "20-FR12B", "10-12G", "10-12B", "S-1", "F-1", "424B4")
+YEARLY = ("10-K", "20-F", "40-F", "10-KT")
+# Best first: a final prospectus, then its drafts, then a registration without an offering.
+PROSPECTUS = (
+    "424B4", "S-1/A", "F-1/A", "S-1", "F-1", "20-FR12B", "10-12G/A", "10-12B/A", "10-12G", "10-12B",
+)  # fmt: skip
+FEE_TABLE = re.compile(r"fee|ex[-_]?107", re.I)  # An amendment can hold nothing else
 COMPANY = {
     "cik": pl.Int64, "name": pl.String, "sic": pl.String, "sic_name": pl.String,
     "former_names": pl.List(pl.String), "annual_form": pl.String, "annual_filed": pl.Date,
-    "annual_url": pl.String, "last_filed": pl.Date, "recent_forms": pl.List(pl.String),
+    "annual_url": pl.String, "backup_form": pl.String, "backup_filed": pl.Date,
+    "backup_url": pl.String, "last_filed": pl.Date, "recent_forms": pl.List(pl.String),
 }  # fmt: skip
 
 
@@ -53,23 +60,33 @@ def name_index(text: str) -> dict[str, set[int]]:
 def _row(cik: int, body: dict[str, Any]) -> dict[str, Any]:
     recent = body["filings"]["recent"]
     forms: list[str] = recent["form"]
-    # The best description of the business: a yearly report, or else a registration statement.
-    order = [(ANNUAL.index(form), i) for i, form in enumerate(forms) if form in ANNUAL]
-    yearly = [pair for pair in order if pair[0] <= 3]
-    at = min(yearly, key=lambda pair: pair[1])[1] if yearly else min(order)[1] if order else None
-    url = None
-    if at is not None:
+    documents: list[str] = recent["primaryDocument"]
+    real = [i for i in range(len(forms)) if not FEE_TABLE.search(documents[i])]
+    yearly = next((i for i in real if forms[i] in YEARLY), None)
+    offers = [i for i in real if forms[i] in PROSPECTUS]
+    if yearly is None:
+        ranked = sorted(offers, key=lambda i: (PROSPECTUS.index(forms[i]), i))
+    else:  # A prospectus from after a merger describes the new business
+        ranked = [yearly, *(i for i in offers if i < yearly)]
+
+    def filing(name: str, at: int | None) -> dict[str, Any]:
+        if at is None:
+            return {f"{name}_form": None, f"{name}_filed": None, f"{name}_url": None}
         folder = recent["accessionNumber"][at].replace("-", "")
-        url = f"{ARCHIVE}/{cik}/{folder}/{recent['primaryDocument'][at]}"
+        return {
+            f"{name}_form": forms[at],
+            f"{name}_filed": date.fromisoformat(recent["filingDate"][at]),
+            f"{name}_url": f"{ARCHIVE}/{cik}/{folder}/{documents[at]}",
+        }
+
     return {
         "cik": cik,
         "name": body["name"],
         "sic": body.get("sic") or None,
         "sic_name": body.get("sicDescription") or None,
         "former_names": [old["name"] for old in body.get("formerNames") or []],
-        "annual_form": forms[at] if at is not None else None,
-        "annual_filed": date.fromisoformat(recent["filingDate"][at]) if at is not None else None,
-        "annual_url": url,
+        **filing("annual", ranked[0] if ranked else None),
+        **filing("backup", ranked[1] if len(ranked) > 1 else None),
         "last_filed": date.fromisoformat(max(recent["filingDate"])) if forms else None,
         "recent_forms": sorted(set(forms)),
     }

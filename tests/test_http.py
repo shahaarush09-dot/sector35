@@ -150,3 +150,11 @@ def test_json_requests_ask_for_json():
     client, sent, _ = make([httpx.Response(200, json=[1])])
     client.get("https://x.test/a", expect="json")
     assert sent[0].headers["accept"] == "application/json"
+
+
+def test_a_filing_with_an_xml_line_before_the_page_is_still_a_web_page():
+    page = b"<?xml version='1.0'?>\n<!-- by a tool -->\n<html><body>Item 1</body></html>"
+    client = SourceClient(
+        "t", 0, transport=httpx.MockTransport(lambda _: httpx.Response(200, content=page))
+    )
+    assert "Item 1" in client.get("https://x.test/a", expect="html").text()
