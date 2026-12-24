@@ -51,6 +51,8 @@ Healthcare-sounding was a word match on names, so those two counts are rough.
 | Line between A4 and A5 biotech | Commercial (A4) when product sales are the largest revenue line and above $25 million over 12 months. Otherwise clinical-stage (A5) |
 | Company that fits A6 or A7 as well as A5 | A6 or A7 wins, because the method drives the risk |
 
+Still open: where cannabis companies go. The plan's 36 subsectors don't mention them.
+
 Still open: Aarush reviews the 300 largest placements plus 100 random ones, on a page that shows the
 reason and filing link for each.
 
@@ -91,6 +93,7 @@ needs 2. Task 8 needs everything.
 - Sponsor names are matched through subsidiaries listed in Exhibit 21, since trials are often run by one.
 - Tests: `test_healthcare_company_under_an_odd_code_is_found`,
   `test_healthcare_code_with_unrelated_business_is_excluded`, `test_subsidiary_sponsor_maps_to_parent`.
+- The subsidiary part isn't built yet.
 
 ### Task 4: Place each one
 - `place(company, signals) -> Placement(address, confidence, reasons)`. Rules live in
@@ -99,6 +102,9 @@ needs 2. Task 8 needs everything.
   as one.
 - Tests: one worked example for each of the 36 addresses, `test_override_beats_rule`,
   `test_broad_company_under_20_percent_is_exposure_only`, `test_missing_segments_show_primary_only`.
+
+**Built 2026-12-23**, results in `docs/methods/placing-companies.md`. Still to do: revenue by segment, so
+broad companies can be moved to "exposure only".
 
 ### Task 5: Prove nothing is missing
 - Compare against at least six healthcare funds' holdings and every active Phase 2 and 3 sponsor.

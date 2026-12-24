@@ -131,6 +131,20 @@ def test_the_same_company_written_two_ways(one, other):
     assert plain_name(one) == plain_name(other)
 
 
+@pytest.mark.parametrize(
+    ("fda", "sec"),
+    [
+        ("CORCEPT THERAP", "Corcept Therapeutics Inc"),
+        ("ACADIA PHARMS INC", "ACADIA PHARMACEUTICALS INC"),
+        ("ANI PHARMS", "ANI Pharmaceuticals, Inc."),
+        ("BAXTER HLTHCARE CORP", "Baxter Healthcare Corp"),
+        ("AMPHASTAR PHARM", "Amphastar Pharmaceuticals, Inc."),
+    ],
+)
+def test_fda_short_forms_match_the_full_name(fda, sec):
+    assert plain_name(fda) == plain_name(sec)
+
+
 def test_two_share_classes_are_one_company():
     assert set(found()["Dual Class Health Corp"].symbols) == {"DUAL-A", "DUAL-B", "DCHFF"}
 

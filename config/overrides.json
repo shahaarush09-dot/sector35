@@ -1,0 +1,3 @@
+{
+  "_note": "Aarush's corrections. An override beats every rule. Key: cik:<number>, or name:<plain name> for a company the SEC doesn't number. Each needs address (or null to take it out), reason, date and by. Each one also becomes a test case."
+}

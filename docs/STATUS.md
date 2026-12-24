@@ -19,7 +19,9 @@
 ## Started on the `phase-1` branch, not on `main`
 - Price backfill, dated financials, and the step that finds healthcare companies
   (`docs/methods/`). Run it with `uv run python -m s35.universe.build`
-- Left in finding companies: subsidiary lists, business descriptions, placement in the 36 subsectors
+- Placement in the 36 subsectors: 1,491 companies placed, 537 with high confidence. Blind accuracy 81%, or
+  88% where confidence is high. The 95% target isn't met (`docs/methods/placing-companies.md`)
+- Left: subsidiary lists, revenue by segment, and Aarush's review of the placements
 
 ## Not proven yet
 - The LIVE tag during market hours. Aarush added his key and logged in after the close on 2026-12-23
@@ -34,4 +36,4 @@
 ## Next
 - Aarush: GitHub spending limit check
 - One unattended night, then the gate demo
-- Aarush reviews the Phase 1 draft in `docs/plans/phase-1.md`
+- Aarush decides where cannabis companies go, and reviews the answer key and placements

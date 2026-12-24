@@ -24,6 +24,10 @@ SAME_WORD = {
     "hldgs": "holdings", "hldg": "holdings", "holding": "holdings", "grp": "group",
     "intl": "international",
     "cos": "companies", "sys": "systems", "svcs": "services", "labs": "laboratories",
+    # The FDA cuts names short
+    "pharms": "pharmaceuticals", "pharm": "pharmaceuticals", "therap": "therapeutics",
+    "theraps": "therapeutics", "hlthcare": "healthcare", "medcl": "medical", "prods": "products",
+    "biopharms": "biopharmaceuticals",
 }  # fmt: skip
 
 

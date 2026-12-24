@@ -37,6 +37,10 @@ COMPANIES = {
     "symbols": pl.List(pl.String), "exchange": pl.String, "sic": pl.String, "status": pl.String,
     "first_seen": pl.Date, "last_seen": pl.Date,
 }  # fmt: skip
+EVERYONE = {
+    "name": pl.String, "cik": pl.Int64, "primary": pl.String, "symbols": pl.List(pl.String),
+    "exchange": pl.String,
+}  # fmt: skip
 SIGNALS = {
     "key": pl.String, "kind": pl.String, "detail": pl.String, "source_url": pl.String,
     "seen_on": pl.Date,
@@ -197,6 +201,12 @@ def build(cache: Path, trials: Path, out: Path, day: date) -> list[dict[str, Any
     stored = out / "companies.parquet"
     table = carry_dates(pl.read_parquet(stored) if stored.exists() else None, table)
     table.write_parquet(stored)
+    pl.DataFrame(
+        [(c.name, c.cik, c.primary, list(c.symbols), c.exchange) for c in companies],
+        schema=EVERYONE,
+        orient="row",
+    ).write_parquet(out / "everyone.parquet")
+    filers.unique("cik").sort("cik").write_parquet(out / "filers.parquet")
     signals.write_parquet(out / "signals.parquet")
     print(f"{len(companies):,} companies with a US ticker")
     for status, count in sorted(table["status"].value_counts().iter_rows()):

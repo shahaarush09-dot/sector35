@@ -9,7 +9,7 @@ import pytest
 from s35.http import SourceClient, SourceFailed
 from s35.sources import fda
 from s35.sources.bulk import download
-from s35.sources.fda import applicants
+from s35.sources.fda import applicants, grouped
 from s35.sources.finra import latest_short_interest, parse_short_interest
 from s35.sources.funds import parse_holdings
 
@@ -94,3 +94,23 @@ def test_download_never_leaves_a_half_file(tmp_path):
 
     download("t", "https://x.test/a.zip", target, transport=httpx.MockTransport(whole))
     assert target.read_bytes() == body
+
+
+def test_groups_fda_records_by_specialty(tmp_path):
+    path = tmp_path / "f.zip"
+    rows = [
+        {"committee": "Dental", "applicant": "Acme"},
+        {"committee": "Dental", "applicant": "Acme"},
+        {"committee": "Radiology", "applicant": "Bolt"},
+    ]
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("f.json", json.dumps({"results": rows}, indent=2))
+    assert grouped(path, "applicant", "committee") == {
+        "Acme": {"Dental": 2},
+        "Bolt": {"Radiology": 1},
+    }
+    rows.append({"applicant": "No committee"})
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("f.json", json.dumps({"results": rows}, indent=2))
+    with pytest.raises(ValueError, match="layout"):
+        grouped(path, "applicant", "committee")
