@@ -1,0 +1,27 @@
+# Companies that change, and companies that are missing
+
+**Answers:** did a company list, get bought, go bankrupt or leave? And is any healthcare company missing?
+
+**Inputs:** SEC filings only: form types, 8-K item numbers and the merger text.
+
+## Changes
+1. **Listed:** Form 8-A12B, which registers shares on an exchange.
+2. **Deal announced:** a merger filing, or an 8-K about an agreement that names this company as the one
+   being bought. With no merger filing after 120 days, it lapses.
+3. **Left its exchange:** Form 25 for common stock. A Form 25 for one note doesn't count.
+4. **Left the market:** Form 15, or a completed deal.
+5. **Bankruptcy, name changes and spin-offs** come from their own 8-K items and the SEC's name history.
+
+A company that leaves stays on the list, marked gone, with a date and reason.
+
+## Nothing missing without a reason
+Two lists are checked every night: what 12 healthcare funds hold, and who sponsors an active Phase 2 or 3
+trial. Each name must be on our list or have a reason from the records, such as "left the market" or "no
+US ticker". One blank reason fails the check.
+
+*Result, 2026-12-24: 2,156 names aren't on the list, and all of them have a reason.*
+
+## How it fails
+- "No public reports under this name" can hide a public parent whose subsidiary list we couldn't match.
+- Deal prices aren't read from the filings yet, so events have no terms.
+- Only companies listed since December 2026 are here. A backtest needs the ones that died earlier.

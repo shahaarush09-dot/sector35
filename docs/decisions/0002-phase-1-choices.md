@@ -8,3 +8,21 @@ Small decisions made while building, with the reason. Aarush can reverse any of 
 | 2026-12-24 | The second public start stops if tonight's log exists and every source was fresh. If one failed, it tries again | A second start should repair a bad night and leave a good one alone |
 | 2026-12-24 | Both jobs read the newest commit, not the one from when the run was queued | If GitHub releases both starts together, the second would otherwise repeat the first |
 | 2026-12-24 | The private job's first start raises no issue when it fails | Massive may not have the day's prices by 1:13 a.m. The 4:13 start still raises one |
+| 2026-12-24 | FINRA, Massive and Alpaca are recorded as cleared by Aarush. The raw price archive stays private | Publishing it can't be undone, and the site doesn't need it. He can ask for that step on its own |
+| 2026-12-24 | A company is exposure only when under 20% of its segment revenue is healthcare. If segments don't add up to 90% to 110% of revenue, or their names say nothing, the share is missing | A guess would move Ecolab or Ametek on no evidence |
+| 2026-12-24 | A subsidiary's trials and FDA records count for its parent, unless two filers list the same subsidiary | A joint venture would otherwise be counted twice |
+| 2026-12-24 | A Form 15 counts as leaving the market if no Form 25 came in the 60 days before. A deal with no merger filing after 120 days lapses | Aptose left with only a Form 15. Many "agreements" aren't sales of the company |
+| 2026-12-24 | The nightly list is held back if the number of companies jumps by more than 2% | A broken source would otherwise empty the list overnight |
+| 2026-12-24 | A figure is too old to show after its next report is overdue. Public float gets 680 days | Companies report it once a year, as of six months earlier |
+| 2026-12-24 | Size bands use the public float, not market value | The public job never touches a licensed price |
+| 2026-12-24 | A subsector with fewer than 5 companies is marked thin | Averages of three or four companies mean little |
+| 2026-12-24 | Only annual, quarterly and current reports and prospectuses count. Proxy statements don't | Medtronic's proxy tagged net income as 4,801, not 4,801 million, after its 10-K. Omega, Aveanna and Edgewise did the same |
+| 2026-12-24 | A total smaller than its own part in the same filing is set aside | J&J tagged $109 million as total research spending. The real figure is $14,665 million |
+| 2026-12-24 | A share count about 1,000 times off the last three is set aside until later counts agree | Armata's May 2026 report says 36,710 shares. It has 36.7 million |
+| 2026-12-24 | Net income leaves out minority owners whenever the filing separates it. Cash falls back to a total that includes restricted cash, and equity to one that includes minority owners | About 125 companies had no cash or equity figure. The tag used is always stored |
+| 2026-12-24 | A foreign filer has no market value yet | Its ADR can stand for part of a share or several, so the value could be ten times wrong |
+| 2026-12-24 | A split counts from the day it took effect. Stored prices are never changed | Massive gives no announcement date, so an earlier date would be a guess |
+| 2026-12-24 | After a name change, the ticker on the SEC's list today comes first | FINRA's file can be two weeks old. Treeline still showed as LAB |
+| 2026-12-24 | The review list is 100 random companies picked by a fixed lottery, the 300 largest, and every company with no subsector | The same 100 come up each time, so the score can't drift toward easy ones |
+| 2026-12-24 | Claude's suggested answers for unplaced companies are in `config/suggestions.json`, shown as suggestions only | They come from general knowledge, not a filing. The pipeline never reads them |
+| 2026-12-24 | The golden set is LLY, JNJ, TAK, BIO, MMED, ISRG, HCA, UNH, MOH, VEEV, HSIC and WELL | All seven pillars, plus a foreign filer, two share classes, restated years, 53-week years and a new listing |

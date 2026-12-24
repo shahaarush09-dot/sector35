@@ -19,6 +19,16 @@ can be late but not early.
 
 **Restatements:** every version is kept. Looking at a past date shows the version that stood then.
 
+**What is left out**
+- Proxy statements. Their pay tables tag net income too, often in the wrong units or sign.
+- A total smaller than its own part in the same filing. J&J tagged $109 million as research spending. The
+  income statement says $14,665 million.
+- A share count about 1,000 times off the last three, until later counts agree. A real 1-for-1,000
+  reverse split is therefore shown one or two reports late.
+
+**Tested against 12 annual reports, 2026-12-24:** 83 figures match the printed ones
+(`docs/golden-worksheet.md`). Aarush hasn't hand-checked them yet.
+
 **Tested on real filings, 2026-12-23:** for 18 companies, 2,470 of 2,534 derived quarters matched the
 quarter the company reported. The mismatches opened so far came from spin-offs and accounting changes,
 plus one filing with wrong dates.
@@ -32,4 +42,6 @@ plus one filing with wrong dates.
   really $1.43 billion). Other filing mistakes can get through.
 - Earnings press releases usually come out before the 10-Q. These times are for the 10-Q, so they must
   not be used as the earnings announcement.
+- When a company tags only one profit figure, it can include minority owners. The tag is stored.
+- Cash can include restricted cash, and equity can include minority owners, when nothing narrower is tagged.
 - Company-specific tags aren't in this source.
