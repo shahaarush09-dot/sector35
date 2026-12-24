@@ -106,3 +106,14 @@ def test_the_public_float_is_only_reported_once_a_year():
     body = {"dei": {"EntityPublicFloat": {"units": {"USD": [row]}}}}
     got = by_metric(company_figures(parse_facts({"cik": 1, "facts": body}, {}, NOW), NOW))
     assert got["public_float"]["value"] == 900
+
+
+def test_a_share_count_set_aside_is_not_shown():
+    rows = [fact(36_000_000 + n, None, f"2026-0{n}-01", f"a{n}") for n in (3, 5, 8)]
+    rows.append(fact(36_710, None, "2026-10-30", "z", filed="2026-11-10"))
+    rows = [row | {"filed": row["end"]} for row in rows]
+    dei = {"EntityCommonStockSharesOutstanding": {"units": {"shares": rows}}}
+    got = by_metric(company_figures(parse_facts({"cik": 1, "facts": {"dei": dei}}, {}, NOW), NOW))
+    assert (got["shares_outstanding"]["value"], got["shares_outstanding"]["period"]) == (
+        36_000_008, "2026-08-01",
+    )  # fmt: skip

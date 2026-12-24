@@ -1,6 +1,7 @@
 from datetime import UTC, date, datetime
 
 import httpx
+import polars as pl
 import pytest
 
 from s35.financials import (
@@ -299,3 +300,139 @@ def test_a_company_number_sent_as_text_still_works():
              "filed": "2026-05-01"}]}}}}
     }  # fmt: skip
     assert parse_facts(raw, {}, datetime(2026, 5, 2, tzinfo=UTC))["cik"].to_list() == [2062583]
+
+
+def said(val, start, end, accn, form, filed):
+    return {"val": val, "start": start, "end": end, "accn": accn, "form": form, "filed": filed}
+
+
+def filer(**tags):
+    units = {tag: {"units": {"USD": rows}} for tag, rows in tags.items()}
+    body = {"cik": 1, "facts": {"us-gaap": units}}
+    return parse_facts(body, {}, datetime(2026, 12, 24, tzinfo=UTC))
+
+
+YEAR = ("2025-04-26", "2026-04-24")
+
+
+@pytest.mark.parametrize("form", ["DEF 14A", "PRE 14A", "DEFM14A", "DEF 14C", "ARS"])
+def test_a_proxy_statement_never_changes_a_financial_figure(form):
+    """Medtronic's proxy tags net income as 4,801 in its pay table, meaning millions, two months
+    after the 10-K said 4,801,000,000."""
+    facts = filer(NetIncomeLoss=[
+        said(4_801_000_000, *YEAR, "k", "10-K", "2026-06-18"),
+        said(4_801, *YEAR, "p", form, "2026-08-20"),
+    ])  # fmt: skip
+    assert years(facts, "net_income")["value"].to_list() == [4_801_000_000]
+
+
+def test_a_small_piece_tagged_as_the_total_is_set_aside():
+    """J&J tags $109 million in a note as research spending. The income statement says $14,665
+    million, under a tag that by definition can't be larger than the total."""
+    facts = filer(
+        ResearchAndDevelopmentExpense=[said(109, *YEAR, "k", "10-K", "2026-06-18")],
+        ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost=[
+            said(14_665, *YEAR, "k", "10-K", "2026-06-18")
+        ],
+    )
+    assert years(facts, "research_and_development")["value"].to_list() == [14_665]
+
+
+def test_a_real_total_still_wins_over_its_part():
+    facts = filer(
+        ResearchAndDevelopmentExpense=[said(120, *YEAR, "k", "10-K", "2026-06-18")],
+        ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost=[
+            said(100, *YEAR, "k", "10-K", "2026-06-18")
+        ],
+        Revenues=[said(500, *YEAR, "k", "10-K", "2026-06-18")],
+        RevenueFromContractWithCustomerExcludingAssessedTax=[
+            said(450, *YEAR, "k", "10-K", "2026-06-18")
+        ],
+    )
+    assert years(facts, "research_and_development")["value"].to_list() == [120]
+    assert years(facts, "revenue")["value"].to_list() == [500]
+
+
+def test_net_revenue_after_excise_tax_is_not_mistaken_for_a_piece():
+    """Cronos reports 147 net of cannabis excise tax and 193 before it. The net one is revenue."""
+    facts = filer(
+        RevenueFromContractWithCustomerExcludingAssessedTax=[
+            said(147, *YEAR, "k", "10-K", "2026-06-18")
+        ],
+        RevenueFromContractWithCustomerIncludingAssessedTax=[
+            said(193, *YEAR, "k", "10-K", "2026-06-18")
+        ],
+    )
+    assert years(facts, "revenue")["value"].to_list() == [147]
+
+
+def test_the_piece_rule_doesnt_look_ahead():
+    """A part that became public later can't change what an earlier reader saw."""
+    facts = filer(
+        Revenues=[said(5, *YEAR, "a", "10-K", "2026-06-18")],
+        RevenueFromContractWithCustomerExcludingAssessedTax=[
+            said(9, *YEAR, "b", "10-K/A", "2026-09-18")
+        ],
+    )
+    july = datetime(2026, 7, 1, tzinfo=UTC)
+    assert years(facts, "revenue", july)["value"].to_list() == [5]
+
+
+def counts(*rows):
+    """(date, shares, filed) rows from the front page of each report."""
+    items = [
+        {"val": val, "end": end, "accn": f"a{n}", "form": "10-Q", "filed": filed}
+        for n, (end, val, filed) in enumerate(rows)
+    ]
+    dei = {"EntityCommonStockSharesOutstanding": {"units": {"shares": items}}}
+    now = datetime(2026, 12, 24, tzinfo=UTC)
+    return parse_facts({"cik": 1, "facts": {"dei": dei}}, {}, now)
+
+
+HISTORY = [
+    ("2025-08-01", 36_200_000, "2025-08-10"), ("2025-11-01", 36_300_000, "2025-11-10"),
+    ("2026-03-01", 36_400_000, "2026-03-10"),
+]  # fmt: skip
+
+
+def good(facts):
+    return facts.filter(~pl.col("suspect")).sort("end")["value"].to_list()
+
+
+def test_a_share_count_typed_in_thousands_is_set_aside():
+    """Armata's May 2026 report says 36,710 shares. It has 36.7 million."""
+    facts = counts(*HISTORY, ("2026-05-08", 36_710, "2026-05-12"))
+    assert good(facts) == [36_200_000, 36_300_000, 36_400_000]
+
+
+def test_a_real_share_sale_or_reverse_split_is_kept():
+    facts = counts(*HISTORY, ("2026-05-08", 150_000_000, "2026-05-12"),
+                   ("2026-08-08", 1_500_000, "2026-08-12"))  # fmt: skip
+    assert good(facts)[-2:] == [150_000_000, 1_500_000]
+
+
+def test_an_old_figure_repeated_in_the_wrong_units_is_not_a_restatement():
+    """Zura's 2026 report repeats 2025's nine-month loss as 51,475 instead of 51,475,000."""
+    nine = ("2025-01-01", "2025-09-30")
+    facts = filer(NetIncomeLoss=[
+        said(-40_000_000, "2024-01-01", "2024-09-30", "a", "10-Q", "2024-11-01"),
+        said(-52_000_000, "2024-01-01", "2024-12-31", "b", "10-K", "2025-03-01"),
+        said(-16_000_000, "2025-01-01", "2025-03-31", "c", "10-Q", "2025-05-01"),
+        said(-51_475_000, *nine, "d", "10-Q", "2025-11-01"),
+        said(-51_475, *nine, "e", "10-Q", "2026-11-01"),
+        said(-68_650_000, "2025-01-01", "2025-12-31", "f", "10-K", "2026-03-01"),
+    ])  # fmt: skip
+    [last] = quarters(facts, "net_income").filter(pl.col("end") == date(2025, 12, 31)).to_dicts()
+    assert last["value"] == -17_175_000
+
+
+def test_a_small_real_quarter_is_not_called_a_mistake():
+    """Healthcare Realty lost only 56,000 in one quarter. With no second version saying otherwise,
+    a small number is just a small number."""
+    facts = filer(NetIncomeLoss=[
+        said(-50_000_000, "2025-01-01", "2025-03-31", "a", "10-Q", "2025-05-01"),
+        said(-60_000_000, "2025-04-01", "2025-06-30", "b", "10-Q", "2025-08-01"),
+        said(-55_000_000, "2025-07-01", "2025-09-30", "c", "10-Q", "2025-11-01"),
+        said(-56_000, "2026-01-01", "2026-03-31", "d", "10-Q", "2026-05-01"),
+    ])  # fmt: skip
+    assert quarters(facts, "net_income")["value"].to_list()[-1] == -56_000

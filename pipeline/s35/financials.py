@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from datetime import date, datetime, timedelta
 from functools import cache
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 import polars as pl
@@ -34,6 +35,33 @@ QUARTER_SCHEMA = {
     "known_at": pl.Datetime("us", "UTC"), "accession": pl.String, "form": pl.String,
 }  # fmt: skip
 SAME_FIGURE = ["metric", "tag", "unit", "start", "end"]
+# Audited or reviewed reports, and prospectuses. Never a proxy statement: its pay table tags net
+# income too, often in the wrong scale or sign, and it is filed after the annual report.
+REPORTS = (
+    "10-K",
+    "10-Q",
+    "10-KT",
+    "10-QT",
+    "20-F",
+    "40-F",
+    "6-K",
+    "8-K",
+    "10-12",
+    "S-",
+    "F-",
+    "424B",
+)
+# (total, part, share). The total is wrong if it is below this share of the part. The gap allows for
+# small differences, and for excise tax, which can take a third of a cannabis company's sales.
+PARTS = (
+    (
+        "ResearchAndDevelopmentExpense",
+        "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost",
+        0.9,
+    ),
+    ("Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", 0.9),
+    ("Revenues", "RevenueFromContractWithCustomerIncludingAssessedTax", 0.5),
+)
 
 
 @cache
@@ -53,6 +81,8 @@ def parse_facts(
         for rank, tag in enumerate(tags):
             for unit, items in by_tag.get(tag, {}).items():
                 for item in items:
+                    if not item["form"].startswith(REPORTS):
+                        continue
                     exact = accepted.get(item["accn"])
                     filed = date.fromisoformat(item["filed"])
                     start = item.get("start")
@@ -80,7 +110,46 @@ def parse_facts(
     ordered = pl.DataFrame(rows, schema=SCHEMA).sort(*SAME_FIGURE, "known_at", "accession")
     before = pl.col("value").shift(1).over(SAME_FIGURE, order_by=["known_at", "accession"])
     versions = ordered.filter(before.is_null() | (before != pl.col("value")))
-    return versions.with_columns(suspect=_wrong_period())
+    return _set_aside_wrong_units(_set_aside_pieces(versions.with_columns(suspect=_wrong_period())))
+
+
+def _set_aside_pieces(facts: pl.DataFrame) -> pl.DataFrame:
+    """A total can't be smaller than its part. When one filing says it is, the total's tag was put
+    on some smaller line, such as one customer or one project."""
+    same = ["metric", "unit", "start", "end"]
+    parts = pl.concat(
+        facts.filter(pl.col("tag") == part, ~pl.col("suspect")).select(
+            *same, "accession", least=pl.col("value") * share, total=pl.lit(total)
+        )
+        for total, part, share in PARTS
+    )
+    small = (
+        facts.join(parts, left_on=[*same, "accession", "tag"],
+                   right_on=[*same, "accession", "total"], nulls_equal=True)
+        .filter(pl.col("value") < pl.col("least"))
+        .select(*SAME_FIGURE, "accession")
+        .unique()
+        .with_columns(piece=pl.lit(True))
+    )  # fmt: skip
+    found = facts.join(small, on=[*SAME_FIGURE, "accession"], how="left", nulls_equal=True,
+                       maintain_order="left")  # fmt: skip
+    piece = pl.col("piece").fill_null(False)
+    return found.with_columns(suspect=pl.col("suspect") | piece).drop("piece")
+
+
+def _set_aside_wrong_units(facts: pl.DataFrame) -> pl.DataFrame:
+    """A share count about 1,000 times off the company's own last few counts was typed in the wrong
+    units. Only earlier filings are used, and a real change is accepted once later counts agree."""
+    counts = facts.with_row_index("row").filter(pl.col("metric") == "shares_outstanding")
+    seen: list[float] = []
+    wrong = []
+    for row, value in counts.sort("known_at", "end").select("row", "value").iter_rows():
+        usual = median(seen[-3:]) if len(seen) >= 3 else 0
+        if usual and value and 500 <= max(value / usual, usual / value) <= 2000:
+            wrong.append(row)
+        seen.append(value)
+    numbers = pl.int_range(pl.len())
+    return facts.with_columns(suspect=pl.col("suspect") | numbers.is_in(wrong))
 
 
 def _wrong_period() -> pl.Expr:

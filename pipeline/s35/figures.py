@@ -43,7 +43,7 @@ def _filing(cik: int, accession: str) -> str:
 
 def _newest(facts: pl.DataFrame, metric: str) -> tuple[dict[str, Any], str] | None:
     """The best current candidate for one metric, and how it was made."""
-    mine = facts.filter(pl.col("metric") == metric)
+    mine = facts.filter(pl.col("metric") == metric, ~pl.col("suspect"))
     if mine["start"].is_null().all():
         # Within one date, the preferred tag. Within one tag, the latest version.
         order = mine.sort("end", "rank", "known_at", descending=[True, False, True])
