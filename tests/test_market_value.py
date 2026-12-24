@@ -4,8 +4,9 @@ import polars as pl
 import pytest
 
 from s35.actions import SPLITS
-from s35.archive import partition_days, write_partition
+from s35.archive import partition_days, read_dataset, write_partition
 from s35.market_value import market_values, store_values
+from s35.tickers import ANSWERS, DATASET
 
 DAY = date(2026, 12, 23)
 NOW = datetime(2026, 12, 24, 6, tzinfo=UTC)
@@ -161,6 +162,26 @@ def test_a_night_is_stored_once_even_if_the_figures_change_later(tmp_path):
     assert store_values(tmp_path, [company()], [shares(value=5.0)], NOW) == "already stored"
     assert path.read_bytes() == before
     assert partition_days(tmp_path, "market_value") == {DAY}
+
+
+def test_a_split_under_the_old_ticker_still_counts(tmp_path):
+    """Small companies often do a reverse split and change their name in the same month."""
+    changed, days = date(2026, 12, 14), [date(2026, 12, n) for n in (9, 10, 11, 14, 15, 16)]
+    for day in days:
+        frame = closes(**{"OLD" if day < changed else "ACME": 2.0}).with_columns(period=pl.lit(day))
+        write_partition(tmp_path, "prices/daily", day, frame, key="symbol")
+    write_partition(tmp_path, "prices/daily", DAY, closes(ACME=2.0), key="symbol")
+    known = datetime(2026, 12, 10, tzinfo=UTC)
+    split = split_on(date(2026, 12, 10), known).with_columns(symbol=pl.lit("OLD"))
+    write_partition(tmp_path, "actions/splits", DAY, split, key="id")
+    told = [
+        dict.fromkeys(ANSWERS)
+        | {"id": ticker, "symbol": "ACME", "ticker": ticker, "on": on, "fetched_at": NOW}
+        for ticker, on in (("OLD", date(2020, 1, 2)), ("ACME", changed))
+    ]
+    write_partition(tmp_path, DATASET, DAY, pl.DataFrame(told, schema=ANSWERS), key="id")
+    store_values(tmp_path, [company()], [shares()], NOW)
+    assert read_dataset(tmp_path, "market_value")["value"].to_list() == [20_000.0]
 
 
 def split_on(day, known):
