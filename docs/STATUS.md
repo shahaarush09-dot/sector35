@@ -1,6 +1,6 @@
 # Status
 
-**Phase:** 1, The universe. Built. Not at its gate yet: two unattended nights and Aarush's checks are left.
+**Phase:** 1, The universe. Built. Not at its gate yet: two unattended nights and Aarush's approval are left.
 **Updated:** 2026-12-24
 
 ## Works, with proof
@@ -11,15 +11,15 @@
 - **New gate for placements, set by Aarush on 2026-12-24:** each one is checked or says it isn't. None
   is waiting today. New companies join the list on `/review` after `npm run data:pull`. The rules alone got 78 of
   100 right, by Claude's judgment
-- **Nothing missing without a reason.** 12 healthcare funds and 2,682 trial sponsors checked. 2,117 names
+- **Nothing missing without a reason.** 12 healthcare funds and 2,682 trial sponsors checked. 2,118 names
   aren't on the list, and each has a reason from the records
 - **Financials for 1,411 companies.** 83 figures match 12 printed annual reports (`tests/test_golden.py`).
   Aarush said on 2026-12-24 that the 12 companies are good. He didn't mark single lines
 - **ADR ratios** for all 82 placed companies that trade as an ADR, read from their annual reports
 - **Share counts by class** for 88 companies the SEC's data feed has none for, such as Regeneron, AstraZeneca
   and Novo Nordisk, read from the front page of their latest report
-- **Market value works for 1,105 of 1,459 companies**, up from about 930. Tested on the close of 2026-12-23.
-  The nightly job stores the first ones tonight. No page shows them yet
+- **Market value works for 1,104 of 1,459 companies**, up from about 930. Tested on the close of 2026-12-23
+  with the files on the live site. The nightly job stores the first ones tonight. No page shows them yet
 - **The full public job runs on GitHub.** Two hand-started runs on 2026-12-24 took 28 minutes, then 3 with
   saved files. The corrections are live
 - **Two years of splits and dividends** are in `sector35-data`: 414,156 dividends to 2026-12-23
@@ -33,6 +33,9 @@
 - Two unattended nights in a row
 
 ## Known weak spots
+- **Prices are stored by ticker, so a ticker change cuts a company's history in two,** and a reused ticker
+  brings in another company's prices. The fix is built and tested on `phase-1`. It stays off `main` until the
+  two unattended nights are done, so it can't disturb them. No page uses price history yet
 - About 1 in 5 new companies will be in the wrong subsector until checked, and nothing checks them
   automatically. `docs/methods/placing-companies.md` lists the usual mistakes
 - A check made on `/review` reaches the public site only after `config/` is committed and pushed
@@ -52,4 +55,5 @@
 
 ## Next
 - Two unattended nights: the scheduled runs of Friday 2026-12-25 and Saturday 2026-12-26
-- Phase 2 only after he approves the gate
+- Then merge the ticker fix into `main` and store the answers Massive gave in `sector35-data`
+- Phase 2 only after he approves the gate. A draft plan is in `docs/plans/phase-2.md`

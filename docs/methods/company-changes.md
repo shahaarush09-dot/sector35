@@ -25,3 +25,25 @@ US ticker". One blank reason fails the check.
 - "No public reports under this name" can hide a public parent whose subsidiary list we couldn't match.
 - A deal price is shown only when the filing states one clearly. A choice of cash or shares shows none.
 - Only companies listed since December 2026 are here. A backtest needs the ones that died earlier.
+
+## Ticker changes
+
+**Question it answers:** which prices belong to this company?
+
+Prices are stored under the ticker used that day. When Aadi Bioscience (AADI) became Whitehawk Therapeutics
+(WHWK) on 2025-03-19, its history split in two. The opposite happens too. RNA was Avidity until Novartis
+bought it, and is now Atrium, a much smaller spin-off.
+
+**Who gets checked:** a company whose prices start late, have a gap of over two weeks, or began before it
+was listed. Massive is asked about each one once.
+
+**What counts as proof:** Massive's list has mistakes. It says Teva took its ticker in September 2026, but
+Teva has traded as TEVA every day we have. So a change is used only when:
+
+- the old ticker stops within 10 days before the change, and the new one starts within 10 days after it, or
+- a reused ticker's change falls within 60 days of a listing or spin-off filed with the SEC.
+
+Anything else is ignored, and the company keeps the prices under its own ticker.
+
+**Where it can fail:** a stock that rarely trades can miss both windows. A change Massive doesn't list isn't
+found. A company that never looked odd is never checked.
