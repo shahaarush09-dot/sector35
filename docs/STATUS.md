@@ -22,8 +22,6 @@
 - Either nightly job started by its schedule
 
 ## Known weak spots
-- One browser test ("Forget my key") failed once in a cold run and never again in more than 35 repeats.
-  Cause unknown. A trace is saved if it returns.
 - Widgets need their own origin at launch. The plan is a static page on GitHub Pages.
 - Login lockout is shared by everyone, so a stranger could lock Aarush out. Fix before launch.
 - Alpaca has no OTC stocks, so Live Mode needs the TradingView widget for those.

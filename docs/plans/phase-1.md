@@ -1,7 +1,8 @@
 # Phase 1 plan: The data spine
 
-**DRAFT, written 2026-12-23. Not approved. No Phase 1 code starts until Phase 0 passes its gate and
-Aarush approves this.**
+**DRAFT, written 2026-12-23. Not approved.** On 2026-12-23 Aarush asked for a head start, so the price
+backfill (part of Task 1) and the financials core (part of Task 6) are built on the `phase-1` branch.
+Nothing from it reaches `main` until Phase 0 passes its gate and this plan is approved.
 
 **Goal:** every US-tickered healthcare company found by rule, placed in one of 36 subsectors, with
 prices and financials that record when each number became public.
@@ -23,20 +24,22 @@ Healthcare-sounding was a word match on names, so those two counts are rough.
 
 ## Problems in the spec to settle first
 
-1. **Price history is slipping away.** Massive serves a rolling two years, so each day of waiting may
-   lose the oldest day. Backfill first. About 500 sessions at 5 calls a minute is under two hours.
-2. **Segment revenue isn't in the SEC's main financials feed.** That feed only holds whole-company
+1. **Price history is slipping away.** On 2026-12-23 the oldest day Massive served was 2024-12-23, so
+   each day of waiting loses one. Backfill first. About 500 sessions at 5 calls a minute is under two hours.
+2. **Filed data contains mistakes.** CVS once filed a full year of revenue labeled as six months. The
+   financials core sets such figures aside. See `docs/methods/quarterly-figures.md`.
+3. **Segment revenue isn't in the SEC's main financials feed.** That feed only holds whole-company
    figures. Exposure vectors, and the 20% rule for broad companies, need the SEC's separate Financial
    Statement and Notes files, which include segment detail.
-3. **Insurers' key numbers often use company-specific tags,** which that feed also leaves out. Medical
+4. **Insurers' key numbers often use company-specific tags,** which that feed also leaves out. Medical
    loss ratio must be computed from medical costs and premiums, and shown as missing where it can't be.
-4. **A quarterly report isn't when the market learned the numbers.** Earnings usually arrive earlier in
+5. **A quarterly report isn't when the market learned the numbers.** Earnings usually arrive earlier in
    an 8-K press release. Store both times, or later event studies will react to old news.
-5. **Fund holdings are old news.** N-PORT filings become public about 60 days after the quarter ends, so the check
+6. **Fund holdings are old news.** N-PORT filings become public about 60 days after the quarter ends, so the check
    can't catch a recent IPO. New listings need their own check.
-6. **Company size comes from prices.** The public site can use the public float each company reports in
+7. **Company size comes from prices.** The public site can use the public float each company reports in
    its 10-K instead. Owner Mode can use real market value.
-7. **The 95% test is less certain than it looks.** 95 right out of 100 random placements means the true rate is
+8. **The 95% test is less certain than it looks.** 95 right out of 100 random placements means the true rate is
    likely between about 89% and 98%. The page should show that range.
 
 ## Decisions for Aarush

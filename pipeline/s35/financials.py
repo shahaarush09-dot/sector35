@@ -25,8 +25,8 @@ SCHEMA = {
     "cik": pl.Int64, "metric": pl.String, "tag": pl.String, "rank": pl.Int64, "unit": pl.String,
     "start": pl.Date, "end": pl.Date, "value": pl.Float64, "form": pl.String,
     "accession": pl.String, "period": pl.String, "known_at": pl.Datetime("us", "UTC"),
-    "known_at_exact": pl.Boolean, "suspect": pl.Boolean, "source": pl.String, "source_url": pl.String,
-    "fetched_at": pl.Datetime("us", "UTC"),
+    "known_at_exact": pl.Boolean, "suspect": pl.Boolean, "source": pl.String,
+    "source_url": pl.String, "fetched_at": pl.Datetime("us", "UTC"),
 }  # fmt: skip
 QUARTER_SCHEMA = {
     "cik": pl.Int64, "metric": pl.String, "tag": pl.String, "unit": pl.String, "start": pl.Date,
