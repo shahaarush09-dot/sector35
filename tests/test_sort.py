@@ -4,12 +4,15 @@ from pathlib import Path
 
 import httpx
 import polars as pl
+import pytest
 
 from s35.http import SourceClient
 from s35.universe.gather import Company
+from s35.universe.place import Placement
 from s35.universe.sort import (
     REVENUE_TAGS,
     annual_totals,
+    belongs,
     candidates,
     device_owners,
     drug_filings,
@@ -93,3 +96,20 @@ def test_a_subsidiarys_devices_do_not_turn_a_drugmaker_or_clinic_into_a_device_c
     owned = {"dental arm": 1, "scanner arm": 2, "stent arm": 3, "unknown arm": 4}
     sics = {1: "2834", 2: "8071", 3: "3841", 4: None}
     assert device_owners(owned, sics) == {"stent arm": 3}
+
+
+@pytest.mark.parametrize(
+    ("how", "address", "confidence", "expected"),
+    [
+        ("business text", None, "not healthcare", False),
+        ("business text", None, "corrected", True),
+        ("business text", None, "exposure only", True),
+        ("business text", "A5", "review", True),
+        ("confirmed", None, "not healthcare", True),
+    ],
+)
+def test_a_company_taken_out_by_hand_stays_listed_with_its_reason(
+    how, address, confidence, expected
+):
+    """Afya, a medical school, would otherwise vanish without a word."""
+    assert belongs(how, Placement(address, confidence, ("why",))) is expected

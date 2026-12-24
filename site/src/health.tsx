@@ -170,6 +170,7 @@ export function Health() {
   const now = companies?.filter((c) => !c.left_on) ?? [];
   const placed = now.filter((c) => c.address);
   const count = (status: Company["status"]) => now.filter((c) => c.status === status).length;
+  const takenOut = now.filter((c) => c.status === "corrected" && !c.address).length;
   const sized = countBy(placed, (c) => c.size);
   return (
     <>
@@ -188,6 +189,7 @@ export function Health() {
               <strong data-testid="placed">{placed.length.toLocaleString()}</strong> healthcare companies have a subsector.{" "}
               {count("no subsector yet")} more are healthcare but file no report the rules can read, so they have none yet.{" "}
               {count("one weak clue")} have a single weak clue, such as one device record, and are probably not healthcare.
+              {takenOut > 0 && ` ${takenOut.toLocaleString()} ${takenOut === 1 ? "was taken out by hand, because healthcare isn't its main business." : "were taken out by hand, because healthcare isn't their main business."}`}
             </p>
             <Subsectors placed={placed} />
           </section>

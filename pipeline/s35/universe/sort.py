@@ -89,6 +89,12 @@ def candidates(
     return out
 
 
+def belongs(how: str, result: Placement) -> bool:
+    """A company found only by its own words needs a subsector, or a stated reason for none."""
+    explained = result.confidence in ("exposure only", "corrected")
+    return how != "business text" or result.address is not None or explained
+
+
 def key_of(company: Company) -> str:
     return f"cik:{company.cik}" if company.cik else f"name:{plain_name(company.name)}"
 
@@ -210,8 +216,7 @@ def sort(universe: Path, cache: Path, trials: Path, client: SourceClient) -> pl.
             foreign=(forms.get(company.cik) or "").startswith(("20-F", "40-F")),
         )
         result: Placement = place(facts, fixes.get(key_of(company)))
-        exposed = result.confidence == "exposure only"
-        if how == "business text" and result.address is None and not exposed:
+        if not belongs(how, result):
             continue
         rows.append(
             {

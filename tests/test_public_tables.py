@@ -259,3 +259,19 @@ def test_a_price_cannot_ride_along():
         CompanyRow.model_validate(row)
     with pytest.raises(ValidationError):
         FigureRow.model_validate({"cik": 1, "metric": "market_value", "value": 5.0})
+
+
+def test_a_corrected_company_says_so_whether_it_was_moved_or_taken_out(universe):
+    """A supplement maker taken out by hand must not read as healthcare with no filing."""
+    note = ["corrected by Claude on 2026-12-24: Sells supplements."]
+    placed = pl.read_parquet(universe / "placements.parquet").to_dicts()
+    moved = placed[0] | {"confidence": "corrected", "reasons": note, "address": "C7"}
+    out = placed[3] | {"confidence": "corrected", "reasons": note}
+    pl.DataFrame([moved, out], schema_overrides={"address": pl.String}).write_parquet(
+        universe / "placements.parquet"
+    )
+    rows = [CompanyRow.model_validate(row) for row in companies(universe, DAY)[0]]
+    assert [(r.ticker, r.address, r.status) for r in rows if r.status != "gone"] == [
+        ("BGHT", "C7", "corrected"),
+        ("DHLGY", None, "corrected"),
+    ]

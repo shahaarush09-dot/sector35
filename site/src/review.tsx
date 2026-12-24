@@ -142,7 +142,7 @@ export function Review() {
           <Card key={next.key} item={next} save={(answer, reason) => save(next, answer, reason)} />
           <button type="button" onClick={() => { setAgain(null); setSkipped((all) => [...all.filter((k) => k !== next.key), next.key]); }}>Skip for now</button>
         </>
-      ) : <p>Everything is checked.</p>}
+      ) : <p>Every one has an answer.</p>}
       <details>
         <summary>{done.length} answered</summary>
         <ul>{done.map((item) => (

@@ -11,7 +11,7 @@ import time
 from collections.abc import Callable
 from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import polars as pl
 
@@ -62,7 +62,13 @@ def remember(published: Path, universe: Path) -> None:
     body = json.loads(published.read_bytes())
     if not body["provenance"]:
         return  # The site has never had a list
-    kinds = {"gone": "gone", "one weak clue": "review"}
+
+    def kind(row: dict[str, Any]) -> str:
+        if row["status"] == "gone":
+            return "gone"
+        taken_out = row["status"] == "corrected" and not row["address"]
+        return "review" if taken_out or row["status"] == "one weak clue" else "published"
+
     rows = [
         {
             "key": row["key"],
@@ -70,7 +76,7 @@ def remember(published: Path, universe: Path) -> None:
             "primary": row["ticker"],
             "symbols": [row["ticker"], *row["other_tickers"]],
             "exchange": row["exchange"],
-            "status": kinds.get(row["status"], "published"),
+            "status": kind(row),
             "first_seen": date.fromisoformat(row["first_seen"]),
             "last_seen": date.fromisoformat(row["left_on"] or body["provenance"]["period"]),
         }

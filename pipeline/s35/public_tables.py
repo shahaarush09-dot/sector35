@@ -91,7 +91,7 @@ def _gone(row: dict[str, Any]) -> dict[str, Any]:
 
 
 def _status(row: dict[str, Any]) -> str:
-    if row["address"] or row["confidence"] == "exposure only":
+    if row["address"] or row["confidence"] in ("exposure only", "corrected"):
         return str(row["confidence"])
     # One weak clue, such as a single device record, puts Fujitsu here. It isn't proof.
     return "one weak clue" if row["found_by"] == "review" else "no subsector yet"

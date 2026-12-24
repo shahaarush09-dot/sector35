@@ -60,7 +60,7 @@ def test_a_saved_list_is_never_replaced_by_the_published_one(tmp_path):
 def published(tmp_path, *rows):
     live = tmp_path / "companies.json"
     base = {"ticker": "OLD", "other_tickers": [], "exchange": "NYSE", "left_on": None,
-            "first_seen": "2026-12-23", "name": "Old Co"}  # fmt: skip
+            "first_seen": "2026-12-23", "name": "Old Co", "address": None}  # fmt: skip
     body = {"provenance": {"period": "2026-12-23"}, "rows": [base | row for row in rows]}
     live.write_text(json.dumps(body))
     remember(live, tmp_path / "universe")
@@ -73,13 +73,17 @@ def test_companies_that_left_survive_a_lost_cache(tmp_path):
         {"key": "cik:1", "status": "gone", "left_on": "2026-12-20"},
         {"key": "cik:2", "status": "high", "ticker": "STAY"},
         {"key": "cik:3", "status": "one weak clue", "ticker": "WEAK"},
+        {"key": "cik:4", "status": "corrected", "address": None, "ticker": "OUT"},
+        {"key": "cik:5", "status": "corrected", "address": "C7", "ticker": "MOVED"},
     )
     assert before.select("key", "status", "last_seen").rows() == [
         ("cik:1", "gone", date(2026, 12, 20)),
         ("cik:2", "published", date(2026, 12, 23)),
         ("cik:3", "review", date(2026, 12, 23)),
+        ("cik:4", "review", date(2026, 12, 23)),
+        ("cik:5", "published", date(2026, 12, 23)),
     ]
-    after = carry_dates(before, pl.DataFrame(schema=COMPANIES), {"STAY", "WEAK"})
+    after = carry_dates(before, pl.DataFrame(schema=COMPANIES), {"STAY", "WEAK", "OUT", "MOVED"})
     assert after.select("key", "status", "last_seen").rows() == [
         ("cik:1", "gone", date(2026, 12, 20))
     ]

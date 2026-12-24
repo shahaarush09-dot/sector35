@@ -20,7 +20,7 @@ export type Company = {
   ticker: string;
   exchange: string | null;
   address: string | null;
-  status: "high" | "review" | "no subsector yet" | "one weak clue" | "exposure only" | "gone";
+  status: "high" | "review" | "corrected" | "no subsector yet" | "one weak clue" | "exposure only" | "gone";
   size: string | null;
   first_seen: string | null;
   deal_pending: boolean;

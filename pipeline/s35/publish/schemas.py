@@ -48,7 +48,9 @@ class CompanyRow(Public):
     finra_tickers: list[str]
     finra_exchange: bool
     address: Address | None
-    status: Literal["high", "review", "no subsector yet", "one weak clue", "exposure only", "gone"]
+    status: Literal[
+        "high", "review", "corrected", "no subsector yet", "one weak clue", "exposure only", "gone"
+    ]
     reasons: list[str]
     runner_up: str | None
     theme: str | None

@@ -5,6 +5,7 @@ test.beforeEach(({ page }) => page.route(/^https:\/\//, (route) => route.abort()
 test("Data Health counts, changes and missing names match the published tables", async ({ page }) => {
   await page.goto("/health");
   await expect(page.getByTestId("placed")).toHaveText("3"); // The one that left isn't counted
+  await expect(page.getByText("1 was taken out by hand, because healthcare isn't its main business.")).toBeVisible();
   const subsectors = page.getByRole("table", { name: "Companies by subsector" });
   await expect(subsectors.getByRole("row", { name: /^A5/ })).toContainText("Clinical-stage biotech21Thin");
   await expect(subsectors.getByRole("row", { name: /^G3/ })).toContainText("Empty");
@@ -33,7 +34,7 @@ test("a review answer is saved and still there after a reload", async ({ page })
   await page.getByRole("button", { name: "Right" }).click();
   await expect(page.getByTestId("score")).toContainText("right 1 of 1 times");
   await page.reload();
-  await expect(page.getByText("Everything is checked.")).toBeVisible();
+  await expect(page.getByText("Every one has an answer.")).toBeVisible();
 });
 
 test("an address that doesn't exist says so", async ({ page }) => {
