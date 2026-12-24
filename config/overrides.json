@@ -2105,5 +2105,335 @@
     "reason": "Runs or supports a set of specialty clinics.",
     "date": "2026-12-24",
     "by": "Claude"
+  },
+  "cik:2112457": {
+    "address": null,
+    "reason": "A blank check company that hasn't bought a business yet.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1840563": {
+    "address": null,
+    "reason": "A holding company for unrelated businesses, not mainly healthcare.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1840706": {
+    "address": "B4",
+    "reason": "Its software reads genetic tests for hospital labs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1907223": {
+    "address": null,
+    "reason": "Its main business is now mineral exploration.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2010788": {
+    "address": null,
+    "reason": "Sells supplements, food or wellness products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:101295": {
+    "address": "A2",
+    "reason": "Its urology drug and medical lubricants together outsell its cosmetic ingredients.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1847345": {
+    "address": null,
+    "reason": "Nearly all revenue comes from driver systems it bought in 2026, not medicine.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:839087": {
+    "address": "C4",
+    "reason": "Sells GE imaging equipment, its largest healthcare business.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:924515": {
+    "address": "C7",
+    "reason": "Its device doesn't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1382574": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:25743": {
+    "address": "A4",
+    "reason": "Lives on royalties from approved drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1847846": {
+    "address": null,
+    "reason": "Sells supplements, food or wellness products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1635077": {
+    "address": "C4",
+    "reason": "Its software reads spine scans.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1716621": {
+    "address": null,
+    "reason": "Its main business is now private flights and aviation.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1842939": {
+    "address": null,
+    "reason": "Sells supplements, food or wellness products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1631487": {
+    "address": null,
+    "reason": "Renamed for its new main business, computing with light.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1885680": {
+    "address": null,
+    "reason": "Sells supplements, food or wellness products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1119643": {
+    "address": null,
+    "reason": "Sells supplements, food or wellness products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1695473": {
+    "address": "A5",
+    "reason": "Tests a cannabis-based drug. It doesn't grow or sell cannabis.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1837493": {
+    "address": null,
+    "reason": "Its news is now all about quantum computing hardware.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1896212": {
+    "address": "A5",
+    "reason": "Its value is a set of licensed trial drugs. Computers help choose them.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1729944": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1622996": {
+    "address": null,
+    "reason": "Sells supplements, food or wellness products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1978111": {
+    "address": null,
+    "reason": "An online advertising startup. It isn't in healthcare.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2025774": {
+    "address": "D4",
+    "reason": "Runs specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1969766": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2004489": {
+    "address": "D4",
+    "reason": "Runs specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2108359": {
+    "address": "B3",
+    "reason": "Makes drugs and capsules for other companies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:cstone pharmaceuticals": {
+    "address": "A4",
+    "reason": "Its own approved cancer drugs bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2039072": {
+    "address": "C7",
+    "reason": "Its device doesn't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1528172": {
+    "address": "C7",
+    "reason": "Its device doesn't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:hamamatsu photonics kk america": {
+    "address": null,
+    "reason": "Makes scientific and industrial equipment. Healthcare is a smaller part.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1597892": {
+    "address": "C7",
+    "reason": "Its device doesn't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1091223": {
+    "address": "C2",
+    "reason": "Medical is its largest business: surgical guides and implants shaped to each patient.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2001249": {
+    "address": "D2",
+    "reason": "Franchises supervised medical exercise centers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1404593": {
+    "address": "D4",
+    "reason": "Runs specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1854078": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:nikkiso": {
+    "address": null,
+    "reason": "Makes scientific and industrial equipment. Healthcare is a smaller part.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1621210": {
+    "address": null,
+    "reason": "Makes scientific and industrial equipment. Healthcare is a smaller part.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1689084": {
+    "address": null,
+    "reason": "Sells supplements, food or wellness products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1016708": {
+    "address": "A6",
+    "reason": "Its product sprays a patient's own skin cells on burns.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1863362": {
+    "address": "B3",
+    "reason": "Makes drugs and capsules for other companies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1697884": {
+    "address": null,
+    "reason": "Sells supplements, food or wellness products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1885827": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1058307": {
+    "address": "G2",
+    "reason": "Its retail pharmacies bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1812360": {
+    "address": "D1",
+    "reason": "Its rural hospital is its largest operation.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1739174": {
+    "address": null,
+    "reason": "Renamed for its new main business, defense. Its drug work has mostly stopped.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1785566": {
+    "address": "F3",
+    "reason": "Runs websites and training for doctors, paid for mostly by drugmakers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1014763": {
+    "address": null,
+    "reason": "Its main focus is now electronic smell sensors, mostly for industry.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1916558": {
+    "address": null,
+    "reason": "Sells supplements, food or wellness products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1653606": {
+    "address": "D6",
+    "reason": "Digital treatments and care delivered at home.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:725394": {
+    "address": null,
+    "reason": "A holding company for unrelated businesses, not mainly healthcare.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1027662": {
+    "address": null,
+    "reason": "A holding company for unrelated businesses, not mainly healthcare.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1734005": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1471727": {
+    "address": null,
+    "reason": "Its main business is pet food, not medicine.",
+    "date": "2026-12-24",
+    "by": "Claude"
   }
 }

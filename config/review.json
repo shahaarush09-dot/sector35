@@ -10583,5 +10583,593 @@
     "random": false,
     "date": "2026-12-24",
     "by": "Claude"
+  },
+  "cik:2112457": {
+    "shown": null,
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1333493": {
+    "shown": "E2",
+    "answer": "E2",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2098": {
+    "shown": "C7",
+    "answer": "C7",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1846253": {
+    "shown": "B2",
+    "answer": "B2",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1337013": {
+    "shown": "D3",
+    "answer": "D3",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1840563": {
+    "shown": "A5",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1840706": {
+    "shown": "B1",
+    "answer": "B4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1907223": {
+    "shown": "A6",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2010788": {
+    "shown": "A5",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:101295": {
+    "shown": "C7",
+    "answer": "A2",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1847345": {
+    "shown": "A5",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1981662": {
+    "shown": "D4",
+    "answer": "D4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1836295": {
+    "shown": "C6",
+    "answer": "C6",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:868278": {
+    "shown": "B4",
+    "answer": "B4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:839087": {
+    "shown": "C1",
+    "answer": "C4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:924515": {
+    "shown": "B4",
+    "answer": "C7",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1382574": {
+    "shown": "A5",
+    "answer": "A2",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:25743": {
+    "shown": "A5",
+    "answer": "A4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1533743": {
+    "shown": "A5",
+    "answer": "A5",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1840425": {
+    "shown": "A5",
+    "answer": "A5",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1847846": {
+    "shown": "D1",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1789192": {
+    "shown": "A5",
+    "answer": "A5",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1635077": {
+    "shown": "B4",
+    "answer": "C4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1716621": {
+    "shown": "C1",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1842939": {
+    "shown": "A5",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1837774": {
+    "shown": "A8",
+    "answer": "A8",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1493712": {
+    "shown": "C5",
+    "answer": "C5",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1631487": {
+    "shown": "C2",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1815903": {
+    "shown": "F3",
+    "answer": "F3",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1763329": {
+    "shown": "A5",
+    "answer": "A5",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1603345": {
+    "shown": "A5",
+    "answer": "A5",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1885680": {
+    "shown": "A5",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1119643": {
+    "shown": "A5",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1695473": {
+    "shown": "G4",
+    "answer": "A5",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1970544": {
+    "shown": "C4",
+    "answer": "C4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1837493": {
+    "shown": "C7",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1896212": {
+    "shown": "A7",
+    "answer": "A5",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1729944": {
+    "shown": "B1",
+    "answer": "B4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1622996": {
+    "shown": "C2",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1978111": {
+    "shown": "F3",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2025774": {
+    "shown": "B4",
+    "answer": "D4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1969766": {
+    "shown": "A5",
+    "answer": "B4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1780097": {
+    "shown": "A5",
+    "answer": "A5",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2004489": {
+    "shown": "D2",
+    "answer": "D4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1851651": {
+    "shown": "A6",
+    "answer": "A6",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2108359": {
+    "shown": "A5",
+    "answer": "B3",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:895665": {
+    "shown": "D3",
+    "answer": "D3",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:cstone pharmaceuticals": {
+    "shown": "A5",
+    "answer": "A4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1411057": {
+    "shown": "G4",
+    "answer": "G4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2039072": {
+    "shown": "C1",
+    "answer": "C7",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1528172": {
+    "shown": "C1",
+    "answer": "C7",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1595353": {
+    "shown": "A5",
+    "answer": "A5",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:hamamatsu photonics kk america": {
+    "shown": "B4",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1531477": {
+    "shown": "G1",
+    "answer": "G1",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1597892": {
+    "shown": "G1",
+    "answer": "C7",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2135148": {
+    "shown": "A5",
+    "answer": "A5",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1556377": {
+    "shown": "A6",
+    "answer": "A6",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1091223": {
+    "shown": "C4",
+    "answer": "C2",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2001249": {
+    "shown": "D6",
+    "answer": "D2",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1404593": {
+    "shown": "G1",
+    "answer": "D4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1854078": {
+    "shown": "A5",
+    "answer": "A2",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:nikkiso": {
+    "shown": "C7",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1621210": {
+    "shown": "C7",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1689084": {
+    "shown": "A5",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1016708": {
+    "shown": "B2",
+    "answer": "A6",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1863362": {
+    "shown": "A5",
+    "answer": "B3",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1697884": {
+    "shown": "B2",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1468639": {
+    "shown": "A5",
+    "answer": "A5",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1885827": {
+    "shown": "B1",
+    "answer": "B4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1138586": {
+    "shown": "D6",
+    "answer": "D6",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1058307": {
+    "shown": "E3",
+    "answer": "G2",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1812360": {
+    "shown": "D4",
+    "answer": "D1",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1739174": {
+    "shown": "A5",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1785566": {
+    "shown": "C7",
+    "answer": "F3",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1014763": {
+    "shown": "A7",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1360442": {
+    "shown": "D6",
+    "answer": "D6",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1558569": {
+    "shown": "B1",
+    "answer": "B1",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1916558": {
+    "shown": "A8",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1653606": {
+    "shown": "F3",
+    "answer": "D6",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:725394": {
+    "shown": "B4",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1027662": {
+    "shown": "A6",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1734005": {
+    "shown": "A5",
+    "answer": "B4",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1592560": {
+    "shown": "C7",
+    "answer": "C7",
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1471727": {
+    "shown": "A8",
+    "answer": null,
+    "random": false,
+    "date": "2026-12-24",
+    "by": "Claude"
   }
 }

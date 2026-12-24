@@ -64,9 +64,9 @@ words, the revenue figures and general knowledge.
 
 **The target was 95 of 100, so the rules missed it,** and Aarush changed the gate: every placement is
 checked, or shown as not checked yet. Claude then judged 1,058 more placed companies and
-found 220 wrong. In all, 351 corrections are applied. 83 it couldn't judge fairly stay as the rules left
-them, and the site says they aren't checked. A company that joins the list later waits on `/review` and
-says "not checked yet" until someone looks. Expect about 1 in 5 of those to be wrong before that.
+found 220 wrong. The last 84, the hardest, came after that, and Claude corrected 55.
+In all, 406 corrections are applied. A company that joins the list later waits on `/review` and says
+"not checked yet" until someone looks. Expect about 1 in 5 of those to be wrong before that.
 
 What the rules get wrong most:
 - Partner or license money read as product sales, which puts a trial-stage company in A4.

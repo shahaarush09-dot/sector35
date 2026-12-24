@@ -9,7 +9,9 @@ filing. Only a person can say it is the right line.
 
 | Checked by | Date |
 |---|---|
-| | |
+| Aarush, who said "12 companies are good" | 2026-12-24 |
+
+The lines below weren't marked one by one.
 
 ## LLY, ELI LILLY & Co (A1)
 
