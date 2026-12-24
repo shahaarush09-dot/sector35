@@ -289,3 +289,13 @@ def test_a_company_with_no_sales_all_year_is_not_suspect():
         fact(0, "2025-01-01", "2025-12-31", "c", "10-K", filed="2026-02-01"),
     ]
     assert not parse(company({"Revenues": rows}))["suspect"].any()
+
+
+def test_a_company_number_sent_as_text_still_works():
+    """The SEC sends some newer companies' numbers as "0002062583"."""
+    raw = {"cik": "0002062583", "facts": {}} | {
+        "facts": {"us-gaap": {"Assets": {"units": {}}, "Revenues": {"units": {"USD": [
+            {"start": "2026-01-01", "end": "2026-03-31", "val": 5, "accn": "a", "form": "10-Q",
+             "filed": "2026-05-01"}]}}}}
+    }  # fmt: skip
+    assert parse_facts(raw, {}, datetime(2026, 5, 2, tzinfo=UTC))["cik"].to_list() == [2062583]

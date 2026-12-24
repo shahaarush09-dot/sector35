@@ -46,6 +46,7 @@ def parse_facts(
     raw: Mapping[str, Any], accepted: Mapping[str, datetime], fetched_at: datetime
 ) -> pl.DataFrame:
     """Every version of every figure. A later filing adds a row only if the value changed."""
+    cik = int(raw["cik"])
     by_tag = {tag: body["units"] for group in raw["facts"].values() for tag, body in group.items()}
     rows = []
     for metric, tags in metric_tags().items():
@@ -57,7 +58,7 @@ def parse_facts(
                     start = item.get("start")
                     rows.append(
                         {
-                            "cik": raw["cik"],
+                            "cik": cik,
                             "metric": metric,
                             "tag": tag,
                             "rank": rank,
@@ -72,7 +73,7 @@ def parse_facts(
                             "known_at_exact": exact is not None,
                             "suspect": False,
                             "source": "SEC",
-                            "source_url": FACTS_URL.format(cik=raw["cik"]),
+                            "source_url": FACTS_URL.format(cik=cik),
                             "fetched_at": fetched_at,
                         }
                     )
