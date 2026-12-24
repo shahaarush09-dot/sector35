@@ -52,8 +52,8 @@ Healthcare-sounding was a word match on names, so those two counts are rough.
 | Cannabis growers and retailers | Their own subsector, G4, because cannabis law and retail sales drive them |
 | Psychedelics developers | Stay with the drugmakers, with a theme label that groups them |
 
-Still open: Aarush reviews the 300 largest placements plus 100 random ones, on a page that shows the
-reason and filing link for each.
+Closed on 2026-12-24: Claude checked the placements at Aarush's request, with its name on each. A company
+that joins later waits on `/review`, with the reason and filing link, until someone checks it.
 
 ## Rules every task follows
 
@@ -143,7 +143,7 @@ broad companies can be moved to "exposure only".
 |---|---|
 | All 37 addresses filled or marked thin | Count per address on the Data Health page |
 | Nothing missing without a reason | The gap list, with zero blank reasons |
-| 95% of 100 random placements right | His own review, with the range shown |
+| Every placement checked, or shown as not checked yet. New companies wait for a check. **Changed by Aarush on 2026-12-24**, from "95% of 100 random placements right". The rules got 78 | Who checked what, on the Data Health page, and the waiting list on `/review` |
 | 12 golden companies match | His hand-checked numbers against ours, covering all seven pillars |
 | Two unattended nights in a row | Two scheduled runs in each Actions tab |
 | Running a day twice changes nothing | Same files, byte for byte |

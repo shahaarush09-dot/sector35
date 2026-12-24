@@ -46,3 +46,7 @@ Small decisions made while building, with the reason. Aarush can reverse any of 
 | 2026-12-24 | The review differs from the blind test key on GILD (A1), BTSG (E3), EMBC (C5), MMSI (C1), AXSM (A2), ANIP (A2) and PETS (A8). The key was not changed | Changing the key to match later answers would make the blind score meaningless |
 | 2026-12-24 | A filing whose amounts are exactly 1,000 or 1,000,000 times off what the company had already said twice, on two kinds of figure, is set aside whole | Universe Pharmaceuticals' 2025 report tags $17.9 million of revenue as $17.9 billion |
 | 2026-12-24 | A company taken out by hand stays on the public list with the status "corrected" and the reason | It would otherwise vanish, or read as healthcare with no filing |
+| 2026-12-24 | **Aarush changed the gate.** Every placement must be checked or shown as not checked yet. It no longer needs the rules to get 95 of 100 right | The rules got 78, and many of the misses need judgment, not another rule |
+| 2026-12-24 | The public list says who checked each subsector: Claude, Aarush or nobody | A model's check must never pass as a person's |
+| 2026-12-24 | A "right" answer lapses if the rules later move the company. A correction doesn't | Otherwise a check would vouch for a subsector nobody looked at |
+| 2026-12-24 | The review list is made from the published company list each time `npm run data:pull` runs | Made from local files, it never saw companies the nightly job added |

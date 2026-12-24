@@ -811,7 +811,7 @@ Test every source with small scripts. Read the price terms and draft the permiss
 
 Full universe discovery and placement, corporate changes, prices, fundamentals, `known_at` storage, provenance, validation, nightly job. **Start trial snapshots now.**
 
-**Gate:** all 37 addresses populated or marked thin. Every completeness check in 2.6 passes with zero unexplained gaps. Aarush reviews the 300 largest placements plus 100 random ones, and at least 95% of the random ones are right. Golden set matches. Two unattended nights in a row. Running a day twice changes nothing.
+**Gate:** all 37 addresses populated or marked thin. Every completeness check in 2.6 passes with zero unexplained gaps. Every placement has been checked, with the checker's name on it, or is shown as not checked yet, and every company that joins the list waits for a check (Aarush changed this on 2026-12-24. It was 95% of 100 random placements right, and the rules got 78). Golden set matches. Two unattended nights in a row. Running a day twice changes nothing.
 
 ### Phase 2: First real product
 

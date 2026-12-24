@@ -8,6 +8,9 @@
   thin, with fewer than 5: E1 and G2
 - **Placements reviewed by Claude, at Aarush's request.** 1,512 judged, 351 corrected, each with a reason
   and "by Claude". No person has checked them
+- **New gate for placements, set by Aarush on 2026-12-24:** each one is checked or says it isn't. 83 are
+  waiting. New companies join the list on `/review` after `npm run data:pull`. The rules alone got 78 of
+  100 right, by Claude's judgment
 - **Nothing missing without a reason.** 12 healthcare funds and 2,682 trial sponsors checked. 2,117 names
   aren't on the list, and each has a reason from the records
 - **Financials for 1,411 companies.** 83 figures match 12 printed annual reports (`tests/test_golden.py`)
@@ -21,15 +24,13 @@
 - From Phase 0: live quotes, owner login, 25 rules, real yields, daily closes since 2024-12-23
 
 ## Not proven yet
-- **95% of random placements right: missed.** The rules got 78 of 100, by Claude's judgment. Corrections fix
-  the companies already checked, not the rules
 - The 12 golden companies, checked by a person (`docs/golden-worksheet.md`)
 - Two unattended nights in a row
 
 ## Known weak spots
-- A company that joins the list later gets only the rules, so about 1 in 5 will be in the wrong subsector
-  until checked. `docs/methods/placing-companies.md` lists the usual mistakes
-- 83 placements were too unclear for Claude to judge and stay as the rules left them
+- About 1 in 5 new companies will be in the wrong subsector until checked, and nothing checks them
+  automatically. `docs/methods/placing-companies.md` lists the usual mistakes
+- A check made on `/review` reaches the public site only after `config/` is committed and pushed
 - No subsector fits staffing, ambulances, organ transport or royalty companies
 - ADRs and foreign filers have no market value until ADR ratios are read
 - Running the public job by hand twice in a day changes only the fetch times. The scheduled second start
@@ -43,5 +44,5 @@
 
 ## Next
 - Two unattended nights: the scheduled runs of Friday 2026-12-25 and Saturday 2026-12-26
-- Aarush: the golden worksheet, and a decision on the missed 95% (`docs/plans/phase-1.md`, Gate)
+- Aarush: the golden worksheet
 - Phase 2 only after he approves the gate
