@@ -40,7 +40,7 @@ describe("reading", () => {
     files.queue += ".missing";
     const res = await handleReview(new Request(`${HOST}/api/review`), deps());
     expect(res.status).toBe(404);
-    expect(await res.text()).toContain("s35.review");
+    expect(await res.text()).toContain("npm run data:pull");
   });
 });
 

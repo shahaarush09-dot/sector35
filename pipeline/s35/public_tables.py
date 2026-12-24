@@ -10,6 +10,7 @@ import polars as pl
 from s35.calendar import NEW_YORK
 from s35.http import SourceFailed
 from s35.provenance import Provenance
+from s35.review import REVIEW, checked_by, read_answers
 from s35.universe.build import key_of
 from s35.universe.changes import CorporateEvent, exit_of, open_deal
 from s35.universe.gather import Company
@@ -81,6 +82,7 @@ def _gone(row: dict[str, Any]) -> dict[str, Any]:
         "finra_tickers": [],
         "finra_exchange": False,
         "status": "gone",
+        "checked_by": None,
         "reasons": ["no longer has a US ticker on any list we read"],
         "first_seen": str(row["first_seen"]),
         "deal_pending": False,
@@ -104,6 +106,7 @@ def companies(universe: Path, day: date) -> Rows:
     markets = _markets(universe)
     history = _history(universe)
     sizes = _sizes(universe)
+    answers = read_answers(REVIEW)
     rows = [
         _gone(row)
         for row in listed.filter(pl.col("status") == "gone").iter_rows(named=True)
@@ -131,6 +134,7 @@ def companies(universe: Path, day: date) -> Rows:
                 "finra_exchange": bool(market.get("finra_exchange")),
                 "address": row["address"],
                 "status": _status(row),
+                "checked_by": checked_by(answers.get(row["key"]), row["address"]),
                 "reasons": row["reasons"],
                 "runner_up": row["runner_up"],
                 "theme": row["theme"],

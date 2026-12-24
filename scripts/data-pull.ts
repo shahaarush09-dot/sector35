@@ -41,6 +41,10 @@ await step("public data", async () => {
   return `research through ${manifest.run_date}`;
 });
 
+await step("review list", () =>
+  execFileSync("uv", ["run", "python", "-m", "s35.review"], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim(),
+);
+
 await step("private archive", () => {
   const git = (...cmd: string[]) => execFileSync("git", cmd, { cwd: ROOT, stdio: ["ignore", "ignore", "inherit"] });
   if (existsSync(join(ARCHIVE, ".git"))) git("-C", ARCHIVE, "pull", "--ff-only", "--quiet");

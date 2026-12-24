@@ -275,3 +275,15 @@ def test_a_corrected_company_says_so_whether_it_was_moved_or_taken_out(universe)
         ("BGHT", "C7", "corrected"),
         ("DHLGY", None, "corrected"),
     ]
+
+
+def test_each_company_says_who_checked_its_subsector(universe, tmp_path, monkeypatch):
+    saved = tmp_path / "review.json"
+    saved.write_text('{"_note": "x", "cik:1": {"shown": "A5", "answer": "A5", "by": "Claude"}}')
+    monkeypatch.setattr("s35.public_tables.REVIEW", saved)
+    rows = [CompanyRow.model_validate(row) for row in companies(universe, DAY)[0]]
+    assert {r.ticker: r.checked_by for r in rows if r.status != "gone"} == {
+        "BGHT": "Claude",
+        "CSLLY": None,
+        "DHLGY": None,
+    }

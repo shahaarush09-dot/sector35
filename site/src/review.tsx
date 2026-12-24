@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import rules from "../../config/placement_rules.json";
-import { score, type Answer } from "./score.ts";
+import { needsCheck, score, type Answer } from "./score.ts";
 
 /** Aarush checks subsectors here. Answers are saved into config/ on this computer. */
 
@@ -17,7 +17,6 @@ type Item = {
   runner_up: string | null;
   filing_url: string | null;
   random: boolean;
-  largest: boolean;
   suggestion: { address: string | null; why: string } | null;
 };
 type Answers = Record<string, Answer>;
@@ -25,7 +24,7 @@ type Answers = Record<string, Answer>;
 const say = (address: string | null) => (address ? `${address} ${NAMES[address]}` : "Not healthcare");
 const percent = (x: number) => `${(100 * x).toFixed(0)}%`;
 
-function Card({ item, save }: { item: Item; save: (answer: string | null, reason: string) => Promise<boolean> }) {
+function Card({ item, before, save }: { item: Item; before: Answer | undefined; save: (answer: string | null, reason: string) => Promise<boolean> }) {
   const [busy, setBusy] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   // Moves a keyboard or screen reader user to the next company after each answer.
@@ -46,6 +45,9 @@ function Card({ item, save }: { item: Item; save: (answer: string | null, reason
   return (
     <article className="card" aria-label="Company to check">
       <h2 ref={title} tabIndex={-1}>{item.name} ({item.ticker})</h2>
+      {before && before.shown !== item.address && (
+        <p>{before.by} checked this as {say(before.answer)}. The rules have changed their answer since.</p>
+      )}
       {item.address ? (
         <>
           <p>The rules say <strong>{say(item.address)}</strong>, with {item.confidence === "high" ? "high confidence" : "low confidence"}.</p>
@@ -98,12 +100,13 @@ export function Review() {
 
   if (!queue) return <><h1>Review subsectors</h1><p role="status">{message}</p></>;
 
-  const waiting = queue.filter((item) => !(item.key in answers));
+  const waiting = queue.filter((item) => needsCheck(item, answers));
   // Skipped ones come back last, the longest-skipped first.
   const later = skipped.flatMap((key) => waiting.filter((item) => item.key === key));
   const next = queue.find((item) => item.key === again) ?? waiting.find((item) => !skipped.includes(item.key)) ?? later[0];
   const got = score(Object.values(answers));
-  const left = (test: (item: Item) => boolean) => waiting.filter(test).length;
+  const none = waiting.filter((item) => !item.address).length;
+  const rest = waiting.length - none;
 
   async function save(item: Item, answer: string | null, reason: string): Promise<boolean> {
     const res = await fetch("/api/review", {
@@ -122,13 +125,12 @@ export function Review() {
   }
 
   const byModel = got ? got.checked - got.byPerson : 0;
-  const done = queue.filter((item) => item.key in answers);
+  const done = queue.filter((item) => !needsCheck(item, answers));
   return (
     <>
       <h1>Review subsectors</h1>
-      <p>
-        {left((i) => !i.address)} with no subsector, {left((i) => i.random)} from the random 100 and{" "}
-        {left((i) => i.largest && !i.random)} more from the 300 largest are left to check.
+      <p data-testid="left">
+        {none} with no subsector and {rest} {rest === 1 ? "other" : "others"} are waiting for a check.
       </p>
       <p data-testid="score">
         {got
@@ -139,7 +141,7 @@ export function Review() {
       <p role="status">{message}</p>
       {next ? (
         <>
-          <Card key={next.key} item={next} save={(answer, reason) => save(next, answer, reason)} />
+          <Card key={next.key} item={next} before={answers[next.key]} save={(answer, reason) => save(next, answer, reason)} />
           <button type="button" onClick={() => { setAgain(null); setSkipped((all) => [...all.filter((k) => k !== next.key), next.key]); }}>Skip for now</button>
         </>
       ) : <p>Every one has an answer.</p>}

@@ -51,6 +51,8 @@ class CompanyRow(Public):
     status: Literal[
         "high", "review", "corrected", "no subsector yet", "one weak clue", "exposure only", "gone"
     ]
+    # Optional, because the list may be last night's, from before this field existed.
+    checked_by: Literal["Claude", "Aarush"] | None = None
     reasons: list[str]
     runner_up: str | None
     theme: str | None

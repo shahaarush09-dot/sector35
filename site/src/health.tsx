@@ -78,7 +78,7 @@ function Changes({ companies, night }: { companies: Company[]; night: string }) 
       <h2>What changed in 30 days</h2>
       <p>The list began on {start}.</p>
       <div className="split">
-        <div><h3>Added ({added.length})</h3>{list(added, (c) => c.first_seen)}</div>
+        <div><h3>Added ({added.length})</h3>{list(added, (c) => `${c.first_seen}${c.checked_by ? "" : ", not checked yet"}`)}</div>
         <div><h3>Left the market ({left.length})</h3>{list(left, (c) => c.left_on)}</div>
         <div><h3>Being bought now ({pending.length})</h3>
           {pending.length === 0 ? <p>None.</p> : (
@@ -169,6 +169,8 @@ export function Health() {
   const { manifest, companies, gaps, coverage } = data;
   const now = companies?.filter((c) => !c.left_on) ?? [];
   const placed = now.filter((c) => c.address);
+  const checked = (who: string | null) => placed.filter((c) => (c.checked_by ?? null) === who).length;
+  const unchecked = checked(null);
   const count = (status: Company["status"]) => now.filter((c) => c.status === status).length;
   const takenOut = now.filter((c) => c.status === "corrected" && !c.address).length;
   const sized = countBy(placed, (c) => c.size);
@@ -190,6 +192,11 @@ export function Health() {
               {count("no subsector yet")} more are healthcare but file no report the rules can read, so they have none yet.{" "}
               {count("one weak clue")} have a single weak clue, such as one device record, and are probably not healthcare.
               {takenOut > 0 && ` ${takenOut.toLocaleString()} ${takenOut === 1 ? "was taken out by hand, because healthcare isn't its main business." : "were taken out by hand, because healthcare isn't their main business."}`}
+            </p>
+            <p data-testid="checked">
+              Claude checked {checked("Claude").toLocaleString()} of them and Aarush checked {checked("Aarush").toLocaleString()}.{" "}
+              {unchecked === 1 ? "1 hasn't been checked, so its subsector isn't final."
+                : unchecked > 0 && `${unchecked.toLocaleString()} haven't been checked, so their subsectors aren't final.`}
             </p>
             <Subsectors placed={placed} />
           </section>

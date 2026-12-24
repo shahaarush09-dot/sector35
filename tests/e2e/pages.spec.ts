@@ -9,7 +9,9 @@ test("Data Health counts, changes and missing names match the published tables",
   const subsectors = page.getByRole("table", { name: "Companies by subsector" });
   await expect(subsectors.getByRole("row", { name: /^A5/ })).toContainText("Clinical-stage biotech21Thin");
   await expect(subsectors.getByRole("row", { name: /^G3/ })).toContainText("Empty");
+  await expect(page.getByTestId("checked")).toHaveText("Claude checked 1 of them and Aarush checked 1. 1 hasn't been checked, so its subsector isn't final.");
   await expect(page.getByRole("heading", { name: "Added (1)" })).toBeVisible();
+  await expect(page.getByText("Test New (TSTC), 2026-01-01, not checked yet")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Left the market (1)" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Being bought now (1)" })).toBeVisible();
   await expect(page.getByRole("link", { name: "$23.50 in cash per share" })).toHaveAttribute("href", "https://www.sec.gov/deal");
@@ -27,6 +29,7 @@ test("without data, Data Health says so and shows no zeros", async ({ page }) =>
 test("a review answer is saved and still there after a reload", async ({ page }) => {
   await page.goto("/review");
   await expect(page.getByRole("heading", { name: "Test Waiting (TSTE)" })).toBeFocused();
+  await expect(page.getByTestId("left")).toHaveText("1 with no subsector and 1 other are waiting for a check.");
   await expect(page.getByText("This is from general knowledge, not a filing")).toBeVisible();
   await page.getByLabel("Why").fill("Read its annual report");
   await page.getByRole("button", { name: "Save" }).click();

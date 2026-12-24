@@ -19,7 +19,7 @@ export interface ReviewDeps {
 type Table = Record<string, unknown>;
 type Item = { key: string; address: string | null; random: boolean };
 
-const SETUP = "There is nothing to review yet. Run: uv run python -m s35.review";
+const SETUP = "There is nothing to review yet. Run: npm run data:pull";
 const empty = (status: number) => new Response(null, { status, headers: { "cache-control": "no-store" } });
 
 async function read<T>(path: string): Promise<T | null> {

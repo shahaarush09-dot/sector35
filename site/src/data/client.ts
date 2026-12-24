@@ -21,6 +21,7 @@ export type Company = {
   exchange: string | null;
   address: string | null;
   status: "high" | "review" | "corrected" | "no subsector yet" | "one weak clue" | "exposure only" | "gone";
+  checked_by?: "Claude" | "Aarush" | null;
   size: string | null;
   first_seen: string | null;
   deal_pending: boolean;

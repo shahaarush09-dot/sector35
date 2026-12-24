@@ -1,52 +1,82 @@
-from s35.review import build_queue
+from s35.review import build_queue, checked_by
 
 
 def company(key, address, **more):
     return {
-        "key": key, "name": key, "primary": key[-4:], "address": address, "confidence": "review",
-        "found_by": "likely", "reasons": ["because"], "runner_up": None, "source_url": None,
+        "key": key, "name": key, "ticker": key[-4:], "address": address, "status": "review",
+        "reasons": ["because"], "runner_up": None, "filing_url": None,
+        "first_seen": "2026-12-23", "left_on": None,
     } | more  # fmt: skip
 
 
-PLACED = [company(f"cik:{n}", "A5") for n in range(1000)]
-LOST = company("name:csl", None)
-WEAK = company("name:dhl", None, found_by="review")
-STEEL = company("cik:5000", None, confidence="not healthcare")
-SIZES = {f"cik:{n}": 1000.0 - n for n in range(500)}
+def right(address, by="Claude", random=False):
+    return {"shown": address, "answer": address, "random": random, "by": by}
 
 
-def queue(placed=(*PLACED, LOST, WEAK, STEEL), answers=None, suggestions=None):
-    return build_queue(list(placed), SIZES, suggestions or {}, answers or {})
+def moved(shown, answer, by="Claude"):
+    return {"shown": shown, "answer": answer, "random": False, "by": by}
 
 
-def test_the_ones_with_no_subsector_come_first_and_weak_clues_stay_out():
-    rows = queue(suggestions={"name:csl": {"address": "A1", "why": "plasma medicines"}})
-    assert rows[0]["key"] == "name:csl"
-    assert rows[0]["suggestion"] == {"address": "A1", "why": "plasma medicines"}
-    assert not {"name:dhl", "cik:5000"} & {row["key"] for row in rows}
+def queue(companies, answers=None, suggestions=None, sizes=None):
+    return build_queue(companies, sizes or {}, suggestions or {}, answers or {})
 
 
-def test_there_are_100_random_ones_and_the_300_largest():
-    rows = queue()
-    assert sum(row["random"] for row in rows) == 100
-    largest = {row["key"] for row in rows if row["largest"]}
-    assert largest == {f"cik:{n}" for n in range(300)}
-    assert len({row["key"] for row in rows}) == len(rows)
+def test_a_check_counts_only_while_the_company_stays_where_it_was_checked():
+    assert checked_by(None, "A5") is None
+    assert checked_by(right("A5"), "A5") == "Claude"
+    assert checked_by(right("A5", "Aarush"), "A5") == "Aarush"
+    assert checked_by(right("A5"), "A4") is None  # The rules changed their mind since
 
 
-def test_the_random_ones_dont_change_from_night_to_night():
-    """A new company can take one place. It can't reshuffle the sample."""
-    before = {row["key"] for row in queue() if row["random"]}
-    after = {row["key"] for row in queue((*PLACED, company("cik:7777", "C5"))) if row["random"]}
-    assert len(before & after) >= 99
+def test_a_correction_beats_the_rules_even_before_it_is_published():
+    assert checked_by(moved("A5", "B3", "Aarush"), "A5") == "Aarush"
+    assert checked_by(moved("A5", "B3", "Aarush"), "B3") == "Aarush"
 
 
-def test_a_company_answered_as_not_healthcare_stays_in_the_count():
-    """Otherwise every mistake he finds would leave the sample and flatter the score."""
-    key = next(row["key"] for row in queue() if row["random"])
-    placed = [row for row in PLACED if row["key"] != key]
-    placed.append(company(key, None, confidence="not healthcare"))
-    answers = {key: {"shown": "A5", "answer": None, "random": True}}
-    [row] = [row for row in queue(placed, answers) if row["key"] == key]
-    assert row["random"]
+def test_a_company_that_joins_the_list_waits_for_a_check():
+    rows = queue([company("cik:1", "A5"), company("cik:2", "C5")], {"cik:1": right("A5")})
+    waiting = [row["key"] for row in rows if row["key"] != "cik:1"]
+    assert waiting == ["cik:2"]
+
+
+def test_a_company_the_rules_moved_after_its_check_is_asked_about_again():
+    [row] = queue([company("cik:1", "A4")], {"cik:1": right("A5")})
+    assert row["address"] == "A4"  # The page sees this differs from what was checked
+
+
+def test_an_answered_company_keeps_what_the_rules_said_then():
+    """His own correction must not count as the rules' answer."""
+    [row] = queue([company("cik:1", "B3", status="corrected")], {"cik:1": moved("A5", "B3")})
     assert row["address"] == "A5"
+
+
+def test_the_ones_with_no_subsector_come_first_then_the_newest_then_the_largest():
+    rows = queue(
+        [
+            company("cik:1", "A5"),
+            company("cik:2", "A5"),
+            company("cik:3", "A5", first_seen="2027-01-05"),
+            company("name:csl", None, status="no subsector yet"),
+        ],
+        suggestions={"name:csl": {"address": "A1", "why": "plasma medicines"}},
+        sizes={"cik:2": 9e9},
+    )
+    assert [row["key"] for row in rows] == ["name:csl", "cik:3", "cik:2", "cik:1"]
+    assert rows[0]["suggestion"] == {"address": "A1", "why": "plasma medicines"}
+
+
+def test_weak_clues_and_companies_that_left_are_not_asked_about():
+    rows = queue(
+        [
+            company("name:dhl", None, status="one weak clue"),
+            company("cik:4", None, status="exposure only"),
+            company("cik:5", "A5", left_on="2026-12-20"),
+            company("cik:6", None, status="gone", left_on="2026-12-20"),
+        ]
+    )
+    assert rows == []
+
+
+def test_the_random_sample_stays_marked():
+    [row] = queue([company("cik:1", "A5")], {"cik:1": right("A5", random=True)})
+    assert row["random"]
