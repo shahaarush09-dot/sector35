@@ -200,3 +200,37 @@ def test_a_name_cut_inside_its_legal_ending_joins_its_company():
 
 def test_order_of_input_does_not_change_the_result():
     assert gather(SEC, FINRA) == gather(SEC[::-1], FINRA[::-1])
+
+
+def test_after_a_name_change_the_ticker_the_sec_lists_today_comes_first():
+    """FINRA's file is up to two weeks old, so it still carries the ticker the company left."""
+    filer = [SecRow(9, "Trillium Labs Inc", "TRLN", "Nasdaq")]
+    old = [FinraRow("LAB", "Standard BioTools Inc. Common", "NNM")]
+    [one] = gather(filer, old, {9: ["Standard BioTools Inc."]})
+    assert (one.primary, one.exchange) == ("TRLN", "Nasdaq")
+
+
+@pytest.mark.parametrize(
+    ("code", "shown"),
+    [("NNM", "Nasdaq"), ("SC", "Nasdaq"), ("AMEX", "NYSE American"), ("OTC", "OTC")],
+)
+def test_exchanges_are_named_the_same_way_whichever_file_they_came_from(code, shown):
+    [one] = gather([], [FinraRow("QQQB", "Quiet Bio Inc. Common Stock", code)])
+    assert one.exchange == shown
+
+
+def test_when_the_sec_gives_no_exchange_finras_is_used_and_otherwise_it_is_missing():
+    rows = [SecRow(1, "Quiet Bio Inc", "QQQB", None), SecRow(2, "Hushed Bio Inc", "HSHB", None)]
+    quiet, hushed = sorted(
+        gather(rows, [FinraRow("QQQB", "Quiet Bio Inc. Common Stock", "SC")]), key=lambda c: c.cik
+    )
+    assert (quiet.exchange, hushed.exchange) == ("Nasdaq", None)
+
+
+def test_a_fund_is_not_a_company_whichever_file_says_so():
+    sec = [SecRow(1, "Some Healthcare Opportunities Fund", "THQX", "NYSE")]
+    finra = [
+        FinraRow("THQX", "Some Healthcare Opportunities", "NYSE"),
+        FinraRow("GNMX", "Global Z Funds Global Z Genomi", "NNM"),
+    ]
+    assert gather(sec, finra) == []

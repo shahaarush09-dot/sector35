@@ -18,7 +18,7 @@ ADR_WORDS = r"(?:\bamerican depositary\b|\bamerican d[a-z]*$|\bamerican?$(?<!ame
 TITLE_RULES: list[tuple[Kind, str]] = [
     (
         "fund",
-        r"\bETFs?\b|\bETNs?\b|exchange.traded|\bfund\b|microsectors|\bishares\b"
+        r"\bETFs?\b|\bETNs?\b|exchange.traded|\bfunds?\b|microsectors|\bishares\b"
         r"|leverage shar|\bdaily\b|\b-?[1-5]x\b|\bgraniteshares\b|\bproshares\b|\bdirexion\b",
     ),
     ("warrant", _cut("warrant", 4) + r"|\bwts?\b"),

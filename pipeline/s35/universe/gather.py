@@ -12,6 +12,8 @@ from s35.universe.titles import CUT_AT, issuer, kind_of, without_fragment
 
 # These two venues list funds. A real company there still arrives through the SEC's list.
 FUND_VENUES = {"ARCA", "BZX"}
+# FINRA's codes, in the SEC's words
+EXCHANGES = {"NNM": "Nasdaq", "SC": "Nasdaq", "AMEX": "NYSE American"}
 
 
 class SecRow(NamedTuple):
@@ -33,17 +35,30 @@ class Company:
     cik: int | None
     primary: str
     symbols: tuple[str, ...]
-    exchange: str
+    exchange: str | None
 
 
 def _plain(symbol: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", symbol.upper())
 
 
-def _rank(item: tuple[str, str, str]) -> tuple[bool, bool, int, str]:
+class Line(NamedTuple):
+    symbol: str
+    exchange: str | None
+    kind: str
+    current: bool  # On the SEC's list today. FINRA's file can be two weeks old.
+
+
+def _rank(item: Line) -> tuple[bool, bool, bool, int, str]:
     """Listed before over the counter, then the ADR, which trades more here than foreign shares."""
-    symbol, exchange, kind = item
-    return (exchange == "OTC", kind != "adr" and exchange == "OTC", len(symbol), symbol)
+    over_the_counter = item.exchange == "OTC"
+    foreign = item.kind != "adr" and over_the_counter
+    stale = not item.current and not over_the_counter
+    return (over_the_counter, foreign, stale, len(item.symbol), item.symbol)
+
+
+def _exchange(row: FinraRow) -> str:
+    return EXCHANGES.get(row.market, row.market)
 
 
 def gather(
@@ -57,13 +72,16 @@ def gather(
     sec = sorted(sec, key=lambda row: (row.cik, row.symbol))
     market = set(titles) | {_plain(row.symbol) for row in sec}
 
-    by_cik: dict[int, list[tuple[str, str, str]]] = defaultdict(list)
+    by_cik: dict[int, list[Line]] = defaultdict(list)
     names: dict[int, str] = {}
     for row in sec:
-        title = titles[_plain(row.symbol)].title if _plain(row.symbol) in titles else ""
-        kind = kind_of(row.symbol, title, market)
+        other = titles.get(_plain(row.symbol))
+        kind = kind_of(row.symbol, other.title if other else "", market)
+        if kind_of("", row.name) == "fund":
+            kind = "fund"
         if kind in ("share", "adr"):
-            by_cik[row.cik].append((row.symbol, row.exchange or "unknown", kind))
+            exchange = row.exchange or (_exchange(other) if other else None)
+            by_cik[row.cik].append(Line(row.symbol, exchange, kind, True))
             names[row.cik] = row.name
 
     owners: dict[str, set[int]] = defaultdict(set)
@@ -72,7 +90,7 @@ def gather(
             owners[plain_name(each)].add(cik)
 
     known = {_plain(row.symbol) for row in sec}
-    unfiled: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
+    unfiled: dict[str, list[Line]] = defaultdict(list)
     shown: dict[str, set[str]] = defaultdict(set)
     for symbol, row in sorted(titles.items()):
         if symbol in known or row.market in FUND_VENUES:
@@ -82,7 +100,7 @@ def gather(
         key = plain_name(name)
         if kind not in ("share", "adr") or not key:
             continue
-        exchange = "OTC" if row.market == "OTC" else row.market
+        line = Line(row.symbol, _exchange(row), kind, False)
         # A name decides only when exactly one company has it.
         same = owners.get(key) or set()
         shorter = without_fragment(name)
@@ -93,10 +111,10 @@ def gather(
             same = (name_index or {}).get(key) or set()
         if len(same) == 1:
             cik = next(iter(same))
-            by_cik[cik].append((row.symbol, exchange, kind))
+            by_cik[cik].append(line)
             names.setdefault(cik, name)
         else:
-            unfiled[key].append((row.symbol, exchange, kind))
+            unfiled[key].append(line)
             shown[key].add(name)
 
     companies = []
