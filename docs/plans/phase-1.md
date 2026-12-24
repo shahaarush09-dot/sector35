@@ -42,15 +42,17 @@ Healthcare-sounding was a word match on names, so those two counts are rough.
 8. **The 95% test is less certain than it looks.** 95 right out of 100 random placements means the true rate is
    likely between about 89% and 98%. The page should show that range.
 
-## Decisions for Aarush
+## Decisions, approved by Aarush on 2026-12-23
 
-| Decision | Recommendation |
+| Question | Decision |
 |---|---|
-| Replace Nasdaq's symbol files with the SEC list | Yes |
-| Foreign stocks found only through FINRA, whose terms are personal use | Keep them in Owner Mode, and ask FINRA for permission. Test SEC Form F-6, which registers ADRs, as a public source |
-| Line between A4 and A5 biotech | Commercial when product sales are the largest revenue line and above $25 million over 12 months. Otherwise clinical-stage |
+| Nasdaq's symbol files | Replaced by the SEC list |
+| Foreign stocks found only through FINRA | Public. Aarush has FINRA's permission |
+| Line between A4 and A5 biotech | Commercial (A4) when product sales are the largest revenue line and above $25 million over 12 months. Otherwise clinical-stage (A5) |
 | Company that fits A6 or A7 as well as A5 | A6 or A7 wins, because the method drives the risk |
-| Who reviews placements | Aarush reviews the 300 largest plus 100 random, on a page that shows the reason and filing link for each |
+
+Still open: Aarush reviews the 300 largest placements plus 100 random ones, on a page that shows the
+reason and filing link for each.
 
 ## Rules every task follows
 
@@ -126,7 +128,7 @@ needs 2. Task 8 needs everything.
 
 ### Task 8: Join the nightly jobs, then the gate
 - Public job: universe, placements, financials and Data Health, each with an allowlisted schema.
-- Private job: prices, market value, FINRA-only names.
+- Private job: prices and market value.
 - Review page on localhost for the 400 placements, saving corrections as overrides.
 - One fresh independent review, one round of fixes, then two unattended nights.
 

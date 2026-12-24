@@ -1,0 +1,11 @@
+{
+  "_note": "SEC industry codes from PLAN 2.6, checked against the SEC's list on 2026-12-23. A code alone never proves a company belongs, and a missing code never excludes it.",
+  "core_codes": ["2833", "2834", "2835", "2836", "3841", "3842", "3843", "3844", "3845", "3851", "5047", "5122", "5912", "6324", "8000", "8011", "8050", "8051", "8060", "8062", "8071", "8082", "8090", "8093"],
+  "check_codes": ["3821", "3826", "3829", "6321", "6798", "7372", "7373", "7374", "7389", "8731", "8734", "8742"],
+  "reference_funds": ["XLV", "VHT", "IBB", "XBI", "IHI", "XHE", "IHF", "XHS", "PSCH", "FHLC", "IXJ", "KURE"],
+  "no_business_codes": ["8880", "8888"],
+  "many_trials": 10,
+  "many_fda_records": 20,
+  "blank_check_code": "6770",
+  "name_words": ["pharm", "therap", "medic", "health", "biotech", "bioscience", "biolog", "biopharm", "genom", "genetic", "oncolog", "surgic", "diagnos", "clinic", "vaccin", "immun", "dental", "hospital", "cardio", "neuro", "ophthal", "orthop"]
+}

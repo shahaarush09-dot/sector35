@@ -33,7 +33,8 @@ After a fresh clone, run `git config core.hooksPath .githooks` once.
 5. The site may show prices from Massive, Alpaca, Tiingo and TradingView, and figures calculated from
    them, once that has its own reviewed publishing step (`docs/decisions/sources.md`). Until then, and
    always for any other licensed source, none go public: not in this repo, the site bundle, public
-   data, logs, artifacts or error messages. The raw price archive always stays private.
+   data, logs, artifacts or error messages. The raw price archive always stays private. FINRA data may
+   be public (Aarush, 2026-12-23).
 6. No secrets in code, commits, logs or chat. Aarush types every key himself.
 7. Respect every source. Identify, throttle, cache. If a site blocks automation, stop using it.
 8. A failed source never blanks the site. Keep the last good data and mark it stale.

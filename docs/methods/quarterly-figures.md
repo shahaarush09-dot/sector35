@@ -27,7 +27,9 @@ plus one filing with wrong dates.
 - After a spin-off, new totals can leave out the sold business while older ones include it. A
   reported quarter avoids this. Cash flow is never reported by quarter, so it can't.
 - A figure filed under the wrong dates is set aside when it exactly equals another period's total, as in
-  CVS's August 2019 filing. Other filing mistakes can get through.
+  CVS's August 2019 filing. Across 25 companies this set aside 11 figures: 2 at CVS and 9 at LabCorp,
+  whose annual report labeled full-year totals as one quarter (first-quarter 2014 revenue of $6.0 billion;
+  really $1.43 billion). Other filing mistakes can get through.
 - Earnings press releases usually come out before the 10-Q. These times are for the 10-Q, so they must
   not be used as the earnings announcement.
 - Company-specific tags aren't in this source.

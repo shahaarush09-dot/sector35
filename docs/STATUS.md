@@ -16,6 +16,11 @@
 - Independent review: nothing leaks. Four important bugs and the smaller data-loss risks are fixed
 - Open Mode shows real delayed quotes for Nasdaq, NYSE, NYSE American and OTC
 
+## Started on the `phase-1` branch, not on `main`
+- Price backfill, dated financials, and the step that finds healthcare companies
+  (`docs/methods/`). Run it with `uv run python -m s35.universe.build`
+- Left in finding companies: subsidiary lists, business descriptions, placement in the 36 subsectors
+
 ## Not proven yet
 - The LIVE tag during market hours. Aarush added his key and logged in after the close on 2026-12-23
 

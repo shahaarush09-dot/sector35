@@ -65,7 +65,7 @@ provider's published terms. The section below it records permission beyond them.
 | Alpaca | Not settled | Approved, see below. Published terms: **No** | "You cannot redistribute Alpaca API data." [Support page](https://alpaca.markets/support/redistribute-alpaca-api). The full customer agreement still has to be read by Aarush, including its age rule |
 | Tiingo | Not settled | Approved, see below. Published terms: not read | The terms link we had is dead. Read them at signup before using the source |
 | TradingView widgets | **Never** | Yes, as widgets, with their branding. More approved, see below | Stock data in widgets is delayed. No non-display use, which includes "price referencing". So no number may be read from a widget, by code or by hand, into the Ledger. [Policies](https://www.tradingview.com/policies/), [data FAQ](https://www.tradingview.com/widget-docs/faq/data/) |
-| FINRA short interest and volume | Private only | **Not yet** | Website terms allow personal, non-commercial use and bar derivative works. The API's own terms page wasn't found. Owner Mode only until this is settled. [Terms](https://www.finra.org/terms-of-use) |
+| FINRA short interest and volume | Yes | Approved, see below. Published terms: **No** | Website terms allow personal, non-commercial use and bar derivative works. [Terms](https://www.finra.org/terms-of-use) |
 | Ken French library | Private only | Statistics and charts we make from it, not the data | "We do not allow redistribution of the data in any form." [Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) |
 | openFDA | Yes | Yes | Public domain (CC0) unless a record is marked otherwise. [Terms](https://open.fda.gov/terms/) |
 | New York Fed | Yes | Yes, with their attribution line | Copying, storing and derivative works allowed with credit and no implied endorsement. [Terms](https://www.newyorkfed.org/privacy/termsofuse) |
@@ -90,6 +90,7 @@ Recorded 2026-12-23.
 | Alpaca | Approved, per Aarush; written agreement held by the school |
 | Tiingo | Approved, per Aarush; written agreement held by the school |
 | TradingView | Approved, per Aarush; written agreement held by the school |
+| FINRA | Approved for public use, per Aarush, 2026-12-23. Claude hasn't seen the permission or its terms |
 
 Claude hasn't seen these agreements. Before any price is published, Aarush gets copies and checks:
 
@@ -113,5 +114,5 @@ No price is public yet. Publishing them is a later step with its own checks. The
 
 1. Subsector baskets and the Explained Move wait until we know the Massive agreement covers indexes.
 2. The raise-risk model can't be trained on Massive prices unless the agreement allows it.
-3. Factor data and short interest live in Owner Mode only.
+3. Factor data lives in Owner Mode only. FINRA data may be public.
 4. Public Ledger entries carry no price until the agreements are checked and the publishing step exists.
