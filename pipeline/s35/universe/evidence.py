@@ -45,6 +45,7 @@ class Records:
     drugs: Mapping[str, int] = field(default_factory=dict)
     devices: Mapping[str, int] = field(default_factory=dict)
     funds: Mapping[str, AbstractSet[str]] = field(default_factory=dict)
+    owned: Mapping[str, int] = field(default_factory=dict)  # Subsidiary name -> its parent
 
 
 class Match(NamedTuple):
@@ -56,8 +57,11 @@ def match_names(
     names: Iterable[str],
     companies: Iterable[Company],
     former: Mapping[int | None, list[str]],
+    owned: Mapping[str, int] | None = None,
 ) -> dict[str, Match]:
-    """A name counts only if it can mean one company."""
+    """A name counts only if it can mean one company, or a subsidiary that one company lists."""
+    companies = list(companies)
+    parents = {c.cik: c for c in companies if c.cik}
     present: dict[str, set[Company]] = defaultdict(set)
     known: dict[str, set[Company]] = defaultdict(set)
     core: dict[str, set[Company]] = defaultdict(set)
@@ -78,6 +82,9 @@ def match_names(
         short = core_name(name)
         if not same and len(short) >= SHORTEST_CORE and short not in GENERIC:
             same = core.get(short, set())
+        parent = parents.get((owned or {}).get(plain_name(name)))
+        if not same and parent:
+            same = {parent}
         if len(same) == 1:
             found[name] = Match(next(iter(same)), exact)
     return found
@@ -116,7 +123,7 @@ def judge(
 
     def matches(names: Iterable[str]) -> dict[str, Company]:
         """'IMPAX' in an FDA file is not Impax the fund manager, so a loose match needs support."""
-        found = match_names(names, companies, former).items()
+        found = match_names(names, companies, former, records.owned).items()
         return {name: m.company for name, m in found if m.exact or m.company in healthcare}
 
     signals: dict[Company, list[Signal]] = defaultdict(list)

@@ -21,6 +21,7 @@ from s35.sources.fda import DATASETS, applicants
 from s35.sources.finra import latest_short_interest
 from s35.sources.funds import fund_holdings
 from s35.sources.sec import BULK, NAMES, bulk_companies, name_index, sec_client, ticker_list
+from s35.sources.subsidiaries import owners, read_lists
 from s35.universe.evidence import Records, Signal, Verdict, judge, match_names, rules
 from s35.universe.gather import Company, gather
 from s35.universe.names import plain_name
@@ -188,7 +189,8 @@ def build(cache: Path, trials: Path, out: Path, day: date) -> list[dict[str, Any
     devices = dict(fda["510k"])
     for name, count in fda["pma"].items():
         devices[name] = devices.get(name, 0) + count
-    records = Records(trial_sponsors(trials), fda["drugs"], devices, funds)
+    owned = owners(read_lists(cache / "subsidiaries"))
+    records = Records(trial_sponsors(trials), fda["drugs"], devices, funds, owned)
     verdicts = judge(companies, sics, past, records)
     links = {
         "trial sponsor": TRIALS,
