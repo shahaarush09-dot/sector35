@@ -1,4 +1,7 @@
 import { randomBytes } from "node:crypto";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
 import { hashPassword } from "./functions/auth.ts";
 
@@ -16,6 +19,9 @@ const server = (port: number, flags = "", before = "") => ({
     SESSION_SECRET: process.env.E2E_SECRET!,
     S35_PRIVATE_DIR: "tests/e2e/fixtures/private",
     S35_PUBLIC_DIR: "tests/e2e/fixtures/public",
+    S35_REVIEW_QUEUE: "tests/e2e/fixtures/review/queue.json",
+    // Never the real config: these tests save answers.
+    S35_REVIEW_DIR: mkdtempSync(join(tmpdir(), "s35-review-")),
   },
 });
 

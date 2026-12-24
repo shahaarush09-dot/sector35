@@ -1,10 +1,12 @@
-import { StrictMode, useCallback, useEffect, useState, type FormEvent } from "react";
+import { StrictMode, useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import cases from "../../config/probe_cases.json";
 import { loadManifest, loadRealYields, type Manifest, type YieldFile } from "./data/client.ts";
+import { Health } from "./health.tsx";
 import { alpacaSource, openStream, testKey, type Creds, type StreamState } from "./prices/alpaca.ts";
 import { clearKey, loadKey, saveKey } from "./prices/key-store.ts";
 import { ownerSource } from "./prices/owner.ts";
+import { Review } from "./review.tsx";
 import { isQuote, tagOf, type NoQuote, type Quote } from "./prices/types.ts";
 
 const LISTED = [cases.etf, cases.nasdaq, cases.nyse, cases.nyse_american, cases.otc_adr, cases.unsupported];
@@ -238,9 +240,9 @@ function OwnerMode() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <main>
+function Bench() {
+  return (
+    <>
       <h1>Sector 35 Terminal: Phase 0 test bench</h1>
       <p>Proves that data, hosting and all three price modes work. This isn't the product's design.</p>
       <OpenMode />
@@ -248,6 +250,27 @@ createRoot(document.getElementById("root")!).render(
       <OwnerMode />
       {/* Last, because its height changes when it loads. */}
       <PublicData />
-    </main>
+    </>
+  );
+}
+
+const PAGES: Record<string, { title: string; page: () => ReactNode }> = {
+  "/": { title: "Test bench", page: () => <Bench /> },
+  "/health": { title: "Data Health", page: () => <Health /> },
+};
+// Saving answers changes files on this computer, so the page only exists here.
+if (location.hostname === "localhost") PAGES["/review"] = { title: "Review subsectors", page: () => <Review /> };
+
+const here = PAGES[location.pathname];
+document.title = here ? `${here.title} | Sector 35 Terminal` : "Page not found | Sector 35 Terminal";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <nav aria-label="Pages">
+      {Object.entries(PAGES).map(([path, { title }]) => (
+        <a key={path} href={path} aria-current={path === location.pathname ? "page" : undefined}>{title}</a>
+      ))}
+    </nav>
+    <main>{here ? here.page() : <h1>There is no page here</h1>}</main>
   </StrictMode>,
 );

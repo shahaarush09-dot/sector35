@@ -9,6 +9,7 @@ import { siteHeaders } from "./headers.ts";
 import { localUrl } from "./local-url.ts";
 import { handleLogin, handleLogout } from "./login.ts";
 import { folderStore, handlePrivate } from "./private.ts";
+import { handleReview } from "./review.ts";
 import { handleWidget } from "./widget.ts";
 
 /** Runs the whole product on this computer: site, public data, owner login and private data. */
@@ -33,6 +34,14 @@ const sessionSecret = setting("SESSION_SECRET");
 const now = Date.now;
 const login = { passwordHash: setting("OWNER_PASSWORD_HASH"), sessionSecret, now, attempts: new MemoryAttempts() };
 const owner = { sessionSecret, now, store: folderStore(process.env.S35_PRIVATE_DIR ?? join(ROOT, "private/owner")) };
+const review = {
+  files: {
+    queue: process.env.S35_REVIEW_QUEUE ?? join(ROOT, "data/review/queue.json"),
+    answers: join(process.env.S35_REVIEW_DIR ?? join(ROOT, "config"), "review.json"),
+    overrides: join(process.env.S35_REVIEW_DIR ?? join(ROOT, "config"), "overrides.json"),
+  },
+  today: () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }),
+};
 const publicData = folderStore(process.env.S35_PUBLIC_DIR ?? join(ROOT, "data/public"));
 
 async function handlePublicData(pathname: string): Promise<Response> {
@@ -46,6 +55,7 @@ async function route(req: Request): Promise<Response | null> {
   const { pathname } = new URL(req.url);
   if (pathname === "/api/login") return handleLogin(req, login);
   if (pathname === "/api/logout") return handleLogout(req);
+  if (pathname === "/api/review") return handleReview(req, review);
   if (pathname.startsWith("/api/private/")) return handlePrivate(req, owner);
   if (pathname.startsWith("/data/")) return handlePublicData(pathname);
   if (pathname.startsWith("/api/")) return new Response(null, { status: 404 });
