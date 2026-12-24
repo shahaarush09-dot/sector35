@@ -31,6 +31,7 @@ FLOAT_LIMIT = timedelta(days=680)
 FIGURES = {
     "cik": pl.Int64, "metric": pl.String, "value": pl.Float64, "unit": pl.String,
     "period": pl.String, "basis": pl.String, "worked_out": pl.Boolean, "tag": pl.String,
+    "form": pl.String,
     "known_at": pl.Datetime("us", "UTC"), "source": pl.String, "source_url": pl.String,
     "fetched_at": pl.Datetime("us", "UTC"), "reason": pl.String,
 }  # fmt: skip
@@ -88,6 +89,7 @@ def company_figures(facts: pl.DataFrame, now: datetime) -> list[dict[str, Any]]:
                 "basis": basis,
                 "worked_out": best["derived"],
                 "tag": best["tag"],
+                "form": best["form"],
                 "known_at": best["known_at"],
                 "source_url": _filing(cik, best["accession"]),
                 "fetched_at": facts["fetched_at"][0],

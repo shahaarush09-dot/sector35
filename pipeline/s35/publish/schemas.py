@@ -72,6 +72,7 @@ class FigureRow(Public):
     basis: Literal["last four quarters", "last full year", "balance"] | None
     worked_out: bool | None
     tag: str | None
+    form: str | None
     known_at: AwareDatetime | None
     fetched_at: AwareDatetime | None
     url: SecUrl

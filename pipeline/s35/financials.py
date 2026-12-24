@@ -31,7 +31,7 @@ SCHEMA = {
 QUARTER_SCHEMA = {
     "cik": pl.Int64, "metric": pl.String, "tag": pl.String, "unit": pl.String, "start": pl.Date,
     "end": pl.Date, "value": pl.Float64, "derived": pl.Boolean,
-    "known_at": pl.Datetime("us", "UTC"), "accession": pl.String,
+    "known_at": pl.Datetime("us", "UTC"), "accession": pl.String, "form": pl.String,
 }  # fmt: skip
 SAME_FIGURE = ["metric", "tag", "unit", "start", "end"]
 
