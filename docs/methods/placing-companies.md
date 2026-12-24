@@ -32,7 +32,8 @@ filing. A fund only shows the field, not the group, so it needs a lead of 2 to 1
 
 **Review** is everything else. A company nobody can place shows no subsector and says why.
 
-A correction by Aarush goes in `config/overrides.json` with a reason and date, and beats every rule.
+A correction goes in `config/overrides.json` with a reason, a date and who made it, and beats every rule.
+Every answer is in `config/review.json`, right or wrong.
 
 ## How accurate it is, 2026-12-23
 
@@ -48,7 +49,29 @@ The answer key is 296 well-known companies, written before the rules by Claude f
 Random high-confidence placements, read one by one by Claude: 39 of 40 looked right, so the true rate is
 likely between 87% and 99%. Most were clinical-stage biotechs, which are the easiest to place.
 
-The target is 95% of 100 random placements in Aarush's own review. **That isn't met yet.**
+## The review, 2026-12-24
+
+Aarush asked Claude to judge the placements. **No person has checked them.** Claude used each filing's own
+words, the revenue figures and general knowledge.
+
+| Group | Rules right |
+|---|---|
+| **100 random companies** | **78, so the true rate is likely 69% to 85%** |
+| Of those, marked high | 41 of 44 |
+| Of those, marked review | 37 of 56 |
+| Of those, right field (A to G) | 87 of 100 |
+| 300 largest companies | 262 of 300 |
+
+**The target was 95 of 100, so the rules miss it.** Claude then judged 1,058 more placed companies and
+found 220 wrong. In all, 351 corrections are applied. 83 it couldn't judge fairly stay as the rules left
+them. A company that joins the list later gets only the rules, so expect about 1 in 5 of those to be wrong
+until someone checks it.
+
+What the rules get wrong most:
+- Partner or license money read as product sales, which puts a trial-stage company in A4.
+- A foreign name matched to a small US company's FDA records, such as Otsuka Corp, an IT company.
+- Supplement makers and industrial groups let in by one kind of evidence.
+- A drug company that became something else, such as a crypto holder, read from its older filing.
 
 ## Weak spots
 
@@ -56,14 +79,13 @@ The target is 95% of 100 random placements in Aarush's own review. **That isn't 
   Axsome could go either way. Close calls go to review.
 - **High confidence is mostly drug companies.** Labs, software, insurers, distributors and property
   companies have no public record that names their group, so nearly all of them wait in review.
-- **Known wrong and marked high:** LivaNova, Solventum, Merit Medical, Stereotaxis.
+- **No subsector fits** staffing, ambulances, organ transport or royalty companies. They sit in the closest.
 - **Broad companies** such as Ecolab and Ametek are marked for review. The rule that sends a company under
   20% healthcare to "exposure only" is built and tested, but needs revenue by segment to run.
-- **Cannabis (G4)** has 50 companies, all in review, because no record outside the filing confirms them.
+- **Cannabis (G4)** has 51 companies, none marked high, because no record outside the filing confirms them.
   It was added after the answer key, so its accuracy hasn't been tested. A few are tiny or inactive.
 - **The psychedelics theme** has 15 companies and misses any whose filing couldn't be read.
-- **About 330 companies have no subsector.** Most are foreign companies that file nothing with the SEC,
-  including CSL, Lonza, WuXi Biologics, Sartorius and EssilorLuxottica.
+- **251 companies with one weak clue have no subsector.** Most aren't healthcare.
 - **Records filed by a subsidiary** aren't linked to the parent. That hides ImmunityBio's approval.
 - **Revenue here only picks a side of the $25 million line.** It comes straight from the SEC's data,
   which includes filers' own unit mistakes, so it isn't shown anywhere.

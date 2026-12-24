@@ -4,27 +4,31 @@
 **Updated:** 2026-12-24
 
 ## Works, with proof
-- **1,850 companies listed, 1,519 in one of the 37 subsectors.** All 37 have at least one company. Six are
-  thin, with fewer than 5: B3, B5, C3, E1, E4 and G2
-- **Nothing missing without a reason.** 12 healthcare funds and 2,682 trial sponsors checked. 2,156 names
+- **1,850 companies listed, 1,483 in one of the 37 subsectors.** All 37 have at least one company. Two are
+  thin, with fewer than 5: E1 and G2
+- **Placements reviewed by Claude, at Aarush's request.** 1,512 judged, 351 corrected, each with a reason
+  and "by Claude". No person has checked them
+- **Nothing missing without a reason.** 12 healthcare funds and 2,682 trial sponsors checked. 2,117 names
   aren't on the list, and each has a reason from the records
-- **Financials for 1,439 companies.** 83 figures match 12 printed annual reports (`tests/test_golden.py`)
+- **Financials for 1,411 companies.** 83 figures match 12 printed annual reports (`tests/test_golden.py`)
+- **The full public job ran on GitHub** on 2026-12-24 in 28 minutes and built the same 1,850 companies
 - **An independent review** found 14 problems. 13 are fixed, each with a test. The last is under weak spots
 - **Provider switches:** `config/providers.json` can pull any provider from the public site in minutes
-- **Company changes:** 2,854 listings, deals, bankruptcies, name changes and exits, each linked to its filing
-- **Pages on localhost:** `/health` (Data Health) and `/review` (454 placements to check)
-- **Nightly jobs** now build all of it. The company list has only been built on this computer so far
+- **Company changes:** 2,752 listings, deals, bankruptcies, name changes and exits, each linked to its filing
+- **Pages on localhost:** `/health` (Data Health) and `/review` (every answer, with a Change button)
 - From Phase 0: live quotes, owner login, 25 rules, real yields, daily closes since 2024-12-23
 
 ## Not proven yet
-- **The full public job has never run on GitHub.** It needs the `SEC_CONTACT_EMAIL` secret
-- **95% of placements right.** Blind score: 81% exact, 96% in the right field. Aarush's review decides it
+- **95% of random placements right: missed.** The rules got 78 of 100, by Claude's judgment. Corrections fix
+  the companies already checked, not the rules
 - The 12 golden companies, checked by a person (`docs/golden-worksheet.md`)
 - Two unattended nights in a row
 
 ## Known weak spots
-- 974 placements are marked "review", because nothing outside the filing confirms them
-- 76 likely healthcare companies have no subsector, mostly foreign ones that file nothing with the SEC
+- A company that joins the list later gets only the rules, so about 1 in 5 will be in the wrong subsector
+  until checked. `docs/methods/placing-companies.md` lists the usual mistakes
+- 83 placements were too unclear for Claude to judge and stay as the rules left them
+- No subsector fits staffing, ambulances, organ transport or royalty companies
 - ADRs and foreign filers have no market value until ADR ratios are read
 - Running the public job by hand twice in a day changes only the fetch times. The scheduled second start
   stops early and changes nothing
@@ -36,6 +40,6 @@
 - Widgets need their own origin at launch. The plan is a static page on GitHub Pages
 
 ## Next
-- Aarush: add `SEC_CONTACT_EMAIL` to the public repo's secrets, then the review and the golden worksheet
-- Two unattended nights, then the Phase 1 gate
-- Phase 2 only after he approves it
+- Two unattended nights: the scheduled runs of Friday 2026-12-25 and Saturday 2026-12-26
+- Aarush: the golden worksheet, and a decision on the missed 95% (`docs/plans/phase-1.md`, Gate)
+- Phase 2 only after he approves the gate

@@ -36,3 +36,13 @@ Small decisions made while building, with the reason. Aarush can reverse any of 
 | 2026-12-24 | A company is marked gone only when its ticker is on no list, and only if it had real evidence | A faded clue isn't an exit, and a shell was never a healthcare company |
 | 2026-12-24 | An SC 14D9 confirms a deal. The price is shown only when the filing gives one clear price | Only the company being bought files it. When holders choose cash or shares, there is no single price |
 | 2026-12-24 | If the trial registry is down, the last snapshot is used and the run is marked failed | One outage shouldn't stop the SEC data |
+| 2026-12-24 | Claude judged the placements, because Aarush asked it to. Every answer and correction says `"by": "Claude"`, and the review page says no person has checked them | A score from Claude must never pass as Aarush's own check |
+| 2026-12-24 | The rules scored 78 of 100 on the random sample. The plan asks for 95, so that part of the gate is not met | Corrections fix the companies, not the rules. The 78 stays as the rules' score |
+| 2026-12-24 | After that score, Claude judged the other placed companies too. 83 it couldn't judge fairly are left unanswered | A 78% score means many wrong subsectors among the ones nobody had looked at |
+| 2026-12-24 | The largest line of revenue decides the subsector | Opko sells drugs, but its lab is bigger |
+| 2026-12-24 | Royalty companies on approved drugs go in A4. Medical transport goes in D2, organ transport in C7, staffing in F1 | None of the 37 fits exactly. These are the closest |
+| 2026-12-24 | Supplement makers, consumer brands, crypto holders and industrial groups with a small medical arm have no subsector | Their stock doesn't move on healthcare |
+| 2026-12-24 | Cancer-killing viruses stay in A5. DNA, RNA, cell and gene treatments go in A6 at any stage | The science drives the stock more than the stage does |
+| 2026-12-24 | The review differs from the blind test key on GILD (A1), BTSG (E3), EMBC (C5), MMSI (C1), AXSM (A2), ANIP (A2) and PETS (A8). The key was not changed | Changing the key to match later answers would make the blind score meaningless |
+| 2026-12-24 | A filing whose amounts are exactly 1,000 or 1,000,000 times off what the company had already said twice, on two kinds of figure, is set aside whole | Universe Pharmaceuticals' 2025 report tags $17.9 million of revenue as $17.9 billion |
+| 2026-12-24 | A company taken out by hand stays on the public list with the status "corrected" and the reason | It would otherwise vanish, or read as healthcare with no filing |

@@ -30,6 +30,9 @@ can be late but not early.
   income statement says $14,665 million.
 - A share count about 1,000 times off the last three, until later counts agree. A real 1-for-1,000
   reverse split is therefore shown one or two reports late.
+- A whole filing whose amounts are exactly 1,000 or 1,000,000 times off what the company had already said
+  twice, on at least two kinds of figure. Universe Pharmaceuticals' 2025 report turns $17.9 million of
+  revenue into $17.9 billion. Its figures show as missing until a report in the right scale arrives.
 
 **Tested against 12 annual reports, 2026-12-24:** 83 figures match the printed ones
 (`docs/golden-worksheet.md`). Aarush hasn't hand-checked them yet.
