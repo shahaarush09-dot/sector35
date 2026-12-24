@@ -82,3 +82,24 @@ def test_a_night_is_stored_once_even_if_the_figures_change_later(tmp_path):
     assert store_values(tmp_path, [company()], [shares(value=5.0)], NOW) == "already stored"
     assert path.read_bytes() == before
     assert partition_days(tmp_path, "market_value") == {DAY}
+
+
+def split_on(day, known):
+    return pl.DataFrame(
+        [{"id": "s", "symbol": "ACME", "effective_on": day, "split_from": 1.0, "split_to": 10.0,
+          "source": "Massive", "source_url": "x", "period": day, "known_at": known,
+          "fetched_at": known}], schema=SPLITS,
+    )  # fmt: skip
+
+
+def test_a_split_that_starts_tomorrow_is_not_applied_to_last_nights_close():
+    """The job runs after midnight on the split's own day, with the close from before it."""
+    split = split_on(date(2026, 12, 24), datetime(2026, 12, 1, tzinfo=UTC))
+    assert one([company()], [shares()], closes(ACME=12.5), split)["value"] == 12_500.0
+
+
+def test_an_adr_that_files_like_an_american_company_still_needs_its_ratio():
+    """BeOne files 10-Qs and counts ordinary shares, but one ADR stands for several of them."""
+    row = one([company(adr=True)], [shares()], closes(ACME=12.5))
+    assert row["value"] is None
+    assert "ADR ratio" in row["reason"]

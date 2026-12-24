@@ -114,9 +114,9 @@ def unexplained(gaps: Iterable[Gap]) -> list[Gap]:
     return [gap for gap in gaps if not gap.reason]
 
 
-def count_moved(before: int, after: int) -> str | None:
+def count_moved(before: int, after: int, limit: float = MOST_MOVED) -> str | None:
     """A jump this large is far more often a broken source than real news."""
-    if not before or abs(after - before) / before <= MOST_MOVED:
+    if not before or abs(after - before) / before <= limit:
         return None
     moved = abs(after - before) / before
     return f"the company count moved {moved:.1%} in one night, {before:,} to {after:,}"

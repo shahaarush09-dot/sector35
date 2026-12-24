@@ -11,6 +11,7 @@ test("Data Health counts, changes and missing names match the published tables",
   await expect(page.getByRole("heading", { name: "Added (1)" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Left the market (1)" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Being bought now (1)" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "$23.50 in cash per share" })).toHaveAttribute("href", "https://www.sec.gov/deal");
   await expect(page.getByTestId("unexplained")).toHaveText("1 with no reason.");
   await expect(page.getByText("Test Mystery")).toBeVisible();
 });

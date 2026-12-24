@@ -11,7 +11,7 @@ from s35.calendar import NEW_YORK
 from s35.http import SourceFailed
 from s35.provenance import Provenance
 from s35.universe.build import key_of
-from s35.universe.changes import CorporateEvent, deal_pending, exit_of
+from s35.universe.changes import CorporateEvent, exit_of, open_deal
 from s35.universe.gather import Company
 
 SEC = "https://www.sec.gov/search-filings/edgar-application-programming-interfaces"
@@ -77,10 +77,13 @@ def _gone(row: dict[str, Any]) -> dict[str, Any]:
         "ticker": row["primary"],
         "other_tickers": [s for s in row["symbols"] if s != row["primary"]],
         "exchange": row["exchange"],
+        "adr": False,
         "status": "gone",
         "reasons": ["no longer has a US ticker on any list we read"],
         "first_seen": str(row["first_seen"]),
         "deal_pending": False,
+        "deal_terms": None,
+        "deal_url": None,
         "left_on": str(row["last_seen"]),
     }
 
@@ -111,6 +114,7 @@ def companies(universe: Path, day: date) -> Rows:
         cik = int(row["key"][4:]) if row["key"].startswith("cik:") else 0
         past = history.get(cik, [])
         gone = exit_of(past)
+        deal = open_deal(past, datetime.now(UTC))
         first = more.get("first_seen")
         rows.append(
             {
@@ -119,6 +123,7 @@ def companies(universe: Path, day: date) -> Rows:
                 "ticker": row["primary"],
                 "other_tickers": [s for s in more.get("symbols", []) if s != row["primary"]],
                 "exchange": more.get("exchange"),
+                "adr": bool(markets.get(row["key"], {}).get("adr")),
                 "address": row["address"],
                 "status": _status(row),
                 "reasons": row["reasons"],
@@ -129,7 +134,9 @@ def companies(universe: Path, day: date) -> Rows:
                 "filed": row["filed"],
                 "first_seen": str(first) if first else None,
                 "size": sizes.get(cik),
-                "deal_pending": deal_pending(past, datetime.now(UTC)),
+                "deal_pending": deal is not None,
+                "deal_terms": (deal.detail or None) if deal else None,
+                "deal_url": deal.source_url if deal else None,
                 "left_on": str(gone.effective_on) if gone else None,
             }
         )

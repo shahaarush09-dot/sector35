@@ -16,7 +16,7 @@ from typing import NamedTuple
 import polars as pl
 
 from s35.calendar import today_in_new_york
-from s35.http import SourceClient
+from s35.http import SourceClient, SourceFailed
 from s35.nightly_public import download_last_good
 from s35.trials import fetch_trials
 from s35.universe.build import COMPANIES
@@ -55,17 +55,43 @@ def run(call: Callable[[str], int]) -> list[str]:
 
 
 def remember(published: Path, universe: Path) -> None:
-    """Takes first-seen dates from the live site when the saved list is gone."""
+    """Takes the list, with its dates and exits, from the live site when the saved one is lost."""
     saved = universe / "companies.parquet"
     if saved.exists() or not published.exists():
         return
+    body = json.loads(published.read_bytes())
+    if not body["provenance"]:
+        return  # The site has never had a list
+    kinds = {"gone": "gone", "one weak clue": "review"}
     rows = [
-        {"key": row["key"], "name": row["name"], "first_seen": date.fromisoformat(first)}
-        for row in json.loads(published.read_bytes())["rows"]
-        if (first := row["first_seen"])
+        {
+            "key": row["key"],
+            "name": row["name"],
+            "primary": row["ticker"],
+            "symbols": [row["ticker"], *row["other_tickers"]],
+            "exchange": row["exchange"],
+            "status": kinds.get(row["status"], "published"),
+            "first_seen": date.fromisoformat(row["first_seen"]),
+            "last_seen": date.fromisoformat(row["left_on"] or body["provenance"]["period"]),
+        }
+        for row in body["rows"]
+        if row["first_seen"]
     ]
     universe.mkdir(parents=True, exist_ok=True)
     pl.DataFrame(rows, schema=COMPANIES).write_parquet(saved)
+
+
+def refresh_trials(root: Path, day: date, fetch: Callable[[date], pl.DataFrame]) -> bool:
+    """Saves tonight's sponsors. If the registry is down, the last snapshot still serves."""
+    try:
+        table = fetch(day)
+    except SourceFailed as error:
+        print(f"trials: FAILED, using the last snapshot. {error}")
+        return False
+    folder = root / f"trials/date={day}"
+    folder.mkdir(parents=True, exist_ok=True)
+    table.write_parquet(folder / "part.parquet")
+    return True
 
 
 def main() -> int:
@@ -79,12 +105,11 @@ def main() -> int:
     if args.last_good_url:
         download_last_good(args.last_good_url, args.last_good)
     remember(args.last_good / "v0/sources/companies.json", Path("data/universe"))
+    read = True
     if args.fetch_trials:
-        day = today_in_new_york()
-        folder = args.trials / f"trials/date={day}"
-        folder.mkdir(parents=True, exist_ok=True)
-        fetch_trials(day, SourceClient("ClinicalTrials.gov", 1)).write_parquet(
-            folder / "part.parquet"
+        registry = SourceClient("ClinicalTrials.gov", 1)
+        read = refresh_trials(
+            args.trials, today_in_new_york(), lambda day: fetch_trials(day, registry)
         )
 
     def call(module: str) -> int:
@@ -94,7 +119,7 @@ def main() -> int:
         return subprocess.run([sys.executable, "-u", "-m", module, *extra]).returncode  # noqa: S603
 
     began = datetime.now(UTC)
-    failed = run(call)
+    failed = run(call) + ([] if read else ["trials"])
     print(f"Finished in {(datetime.now(UTC) - began).total_seconds() / 60:.1f} minutes")
     if failed:
         print(f"Failed: {', '.join(failed)}")

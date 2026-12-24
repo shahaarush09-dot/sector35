@@ -81,7 +81,7 @@ def candidates(
         if known in ("confirmed", "likely", "review"):
             out.append((company, known))
         elif (
-            known is None
+            known in (None, "gone")  # One that left can come back
             and company.cik
             and (density.get(company.cik, 0) >= enough or company.cik in growers)
         ):
@@ -134,7 +134,9 @@ def fda_records(cache: Path) -> dict[str, dict[str, Counter[str]]]:
 
 def load_everyone(path: Path) -> list[Company]:
     return [
-        Company(r["name"], r["cik"], r["primary"], tuple(r["symbols"]), r["exchange"])
+        Company(
+            r["name"], r["cik"], r["primary"], tuple(r["symbols"]), r["exchange"], bool(r["adr"])
+        )
         for r in pl.read_parquet(path).iter_rows(named=True)
     ]
 

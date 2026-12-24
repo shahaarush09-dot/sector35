@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any, Literal
 
+from s35.universe.deals import deal_terms
 from s35.universe.names import plain_name
 
 ARCHIVE = "https://www.sec.gov/Archives/edgar/data"
@@ -82,9 +83,10 @@ def _near(
     return [f for f in filings if day - before <= f.filed <= day + after]
 
 
-def _deals(filings: list[Filing]) -> list[tuple[Filing, bool]]:
-    """Each first sign that the company is being bought, and whether merger papers followed."""
-    out: list[tuple[Filing, bool]] = []
+def _deals(filings: list[Filing]) -> list[tuple[Filing, bool, bool]]:
+    """Each first sign that the company is being bought, whether merger papers followed, and whether
+    it answered a tender offer, which only the company being bought does."""
+    out: list[tuple[Filing, bool, bool]] = []
     for f in filings:
         if out and (out[-1][1] or f.accepted <= out[-1][0].accepted + LAPSES):
             continue  # Part of a deal already known
@@ -94,7 +96,8 @@ def _deals(filings: list[Filing]) -> list[tuple[Filing, bool]]:
         )
         if notice or f.form in MERGER_PAPERS:
             later = _near(filings, f.filed, timedelta(0), LAPSES)
-            out.append((f, any(p.form in MERGER_PAPERS for p in later)))
+            papers = {p.form for p in later}
+            out.append((f, bool(papers & set(MERGER_PAPERS)), "SC 14D9" in papers))
     return out
 
 
@@ -118,8 +121,10 @@ def changes(
         add(kind, f, detail)
     left = [f.filed for kind, f, _ in exits if kind == "left the market"]
 
-    for first, followed in _deals(filings):
+    for first, followed, answered in _deals(filings):
         add("deal announced", first, until=first.accepted + (LONGEST_DEAL if followed else LAPSES))
+        if answered:
+            out[-1] = replace(out[-1], confirmed=True)
         for f in filings:
             closing = "2.01" in f.items or any(abs(day - f.filed) <= NEAR for day in left)
             during = first.accepted < f.accepted <= first.accepted + LONGEST_DEAL
@@ -182,18 +187,22 @@ def exit_of(events: Iterable[CorporateEvent]) -> CorporateEvent | None:
     return out
 
 
-def deal_pending(events: Iterable[CorporateEvent], when: datetime) -> bool:
-    """Whether a reader at that moment knew the company was being bought."""
-    pending = False
+def open_deal(events: Iterable[CorporateEvent], when: datetime) -> CorporateEvent | None:
+    """The deal a reader at that moment knew was buying the company, if there was one."""
+    pending = None
     for event in events:
         if event.announced_at > when:
             continue
         if event.kind == "deal announced":
             open_still = event.until is None or when <= event.until
-            pending = open_still and event.confirmed is not False
+            pending = event if open_still and event.confirmed is not False else None
         elif event.kind in ("deal ended", "left the market"):
-            pending = False
+            pending = None
     return pending
+
+
+def deal_pending(events: Iterable[CorporateEvent], when: datetime) -> bool:
+    return open_deal(events, when) is not None
 
 
 # What a filing says when the company writing it is the one being bought. "The Company" is always
@@ -201,7 +210,8 @@ def deal_pending(events: Iterable[CorporateEvent], when: datetime) -> bool:
 OWN_SHARES = re.compile(
     r"\beach (?:\w+,? ){0,5}?(?:"
     r"(?:share|shares) of (?:the )?company(?:[\u2019']s)? (?:class a )?(?:common|ordinary)"
-    r"|share of (?:common stock|class a common stock|stock) of the company"
+    r"|share of (?:the )?(?:common stock|class a common stock|stock)"
+    r"(?:, par value [^,]{0,30} per share,)? of the company"
     r"|company(?:[\u2019']s)? (?:common|ordinary) shares?\b)"
     r"|\ball ordinary shares[^;]{0,80}company ordinary shares",
     re.I,
@@ -239,7 +249,10 @@ def confirm(
         if event.kind == "deal announced" and (event.until is None or when <= event.until):
             open_since = event.announced_at
             text = read(event.source_url)
-            event = replace(event, confirmed=None if text is None else being_bought(text))
+            if text is not None:
+                sure = event.confirmed or being_bought(text)
+                price = deal_terms(text) if sure else None
+                event = replace(event, confirmed=sure, detail=price or event.detail)
         elif event.kind == "deal ended" and open_since:
             text = read(event.source_url)
             if text is not None and not ENDED.search(" ".join(text.split())):

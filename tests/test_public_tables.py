@@ -102,7 +102,7 @@ def universe(tmp_path):
                 "kind": "deal announced",
                 "announced_at": datetime(2026, 12, 1, 21, tzinfo=UTC),
                 "effective_on": date(2026, 12, 1),
-                "detail": "",
+                "detail": "$9.00 in cash per share",
                 "source_url": FILING,
                 "until": datetime(2028, 6, 1, tzinfo=UTC),
                 "confirmed": True,
@@ -198,6 +198,8 @@ def test_companies_carry_their_reasons_and_pending_deals(universe):
     assert rows[0]["size"] == "$300M to $2B"
     assert rows[1]["size"] is None
     assert rows[0]["deal_pending"] is True
+    assert (rows[0]["deal_terms"], rows[0]["deal_url"]) == ("$9.00 in cash per share", FILING)
+    assert rows[1]["deal_terms"] is None
     assert rows[0]["filing_url"] == FILING
     assert origin.period == "2026-12-24"
     assert all(CompanyRow.model_validate(row) for row in rows)

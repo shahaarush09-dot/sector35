@@ -234,3 +234,9 @@ def test_a_fund_is_not_a_company_whichever_file_says_so():
         FinraRow("GNMX", "Global Z Funds Global Z Genomi", "NNM"),
     ]
     assert gather(sec, finra) == []
+
+
+def test_a_company_remembers_whether_its_ticker_is_an_adr():
+    rows = [FinraRow("AAAB", "Tall Bio plc American Deposita", "NNM"),
+            FinraRow("QQQB", "Quiet Bio Inc. Common Stock", "NNM")]  # fmt: skip
+    assert [(c.primary, c.adr) for c in gather([], rows)] == [("AAAB", True), ("QQQB", False)]

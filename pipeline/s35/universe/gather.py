@@ -36,6 +36,7 @@ class Company:
     primary: str
     symbols: tuple[str, ...]
     exchange: str | None
+    adr: bool = False  # Whether the main ticker is an ADR, which can stand for several shares
 
 
 def _plain(symbol: str) -> str:
@@ -55,6 +56,13 @@ def _rank(item: Line) -> tuple[bool, bool, bool, int, str]:
     foreign = item.kind != "adr" and over_the_counter
     stale = not item.current and not over_the_counter
     return (over_the_counter, foreign, stale, len(item.symbol), item.symbol)
+
+
+def _company(name: str, cik: int | None, items: list[Line]) -> Company:
+    items.sort(key=_rank)
+    main = items[0]
+    symbols = tuple(item.symbol for item in items)
+    return Company(name, cik, main.symbol, symbols, main.exchange, main.kind == "adr")
 
 
 def _exchange(row: FinraRow) -> str:
@@ -119,12 +127,8 @@ def gather(
 
     companies = []
     for cik, items in by_cik.items():
-        items.sort(key=_rank)
-        symbols = tuple(item[0] for item in items)
-        companies.append(Company(names[cik], cik, symbols[0], symbols, items[0][1]))
+        companies.append(_company(names[cik], cik, items))
     for key, items in unfiled.items():
-        items.sort(key=_rank)
-        symbols = tuple(item[0] for item in items)
         name = max(sorted(shown[key]), key=len)
-        companies.append(Company(name, None, symbols[0], symbols, items[0][1]))
+        companies.append(_company(name, None, items))
     return sorted(companies, key=lambda company: (company.primary, company.name))

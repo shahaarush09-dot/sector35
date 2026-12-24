@@ -80,7 +80,13 @@ function Changes({ companies, night }: { companies: Company[]; night: string }) 
       <div className="split">
         <div><h3>Added ({added.length})</h3>{list(added, (c) => c.first_seen)}</div>
         <div><h3>Left the market ({left.length})</h3>{list(left, (c) => c.left_on)}</div>
-        <div><h3>Being bought now ({pending.length})</h3>{list(pending, () => null)}</div>
+        <div><h3>Being bought now ({pending.length})</h3>
+          {pending.length === 0 ? <p>None.</p> : (
+            <ul>{pending.map((c) => (
+              <li key={c.key}>{c.name} ({c.ticker}), <a href={c.deal_url ?? undefined}>{c.deal_terms ?? "terms in the filing"}</a></li>
+            ))}</ul>
+          )}
+        </div>
       </div>
     </section>
   );

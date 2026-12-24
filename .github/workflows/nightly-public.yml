@@ -24,7 +24,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120 # The first run reads 2,000 annual reports. Later ones take minutes.
+    timeout-minutes: 120 # The first run reads about 7,000 filings. Later ones take minutes.
     outputs:
       done: ${{ steps.log.outputs.done }}
       universe: ${{ steps.universe.outcome }}
@@ -53,6 +53,7 @@ jobs:
             data/cache/subsidiaries
             data/cache/filing-text
             data/cache/notes/*.parquet
+            data/trials
           key: universe-${{ github.run_id }}
           restore-keys: universe-
       - name: Build the company list, subsectors and figures
@@ -72,6 +73,9 @@ jobs:
           fi
           uv run --no-dev python -m s35.universe.nightly --trials data/trials --fetch-trials \
             --last-good-url "https://$OWNER.github.io/${GITHUB_REPOSITORY#*/}" $ACCEPT
+      - name: Keep only the two newest trial snapshots
+        if: ${{ steps.log.outputs.done != 'true' }}
+        run: ls -d data/trials/trials/date=* 2>/dev/null | sort | head -n -2 | xargs -r rm -rf
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ steps.log.outputs.done != 'true' }}
         with:

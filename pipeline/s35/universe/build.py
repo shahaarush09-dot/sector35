@@ -31,7 +31,7 @@ from s35.sources.sec import (
 )
 from s35.sources.subsidiaries import owners, read_lists
 from s35.universe.evidence import Records, Signal, Verdict, judge, match_names, rules
-from s35.universe.gaps import CLOSED, count_moved
+from s35.universe.gaps import CLOSED, MOST_MOVED, count_moved
 from s35.universe.gather import Company, gather
 from s35.universe.names import plain_name
 
@@ -49,12 +49,16 @@ COMPANIES = {
 }  # fmt: skip
 EVERYONE = {
     "name": pl.String, "cik": pl.Int64, "primary": pl.String, "symbols": pl.List(pl.String),
-    "exchange": pl.String,
+    "exchange": pl.String, "adr": pl.Boolean,
 }  # fmt: skip
 SIGNALS = {
     "key": pl.String, "kind": pl.String, "detail": pl.String, "source_url": pl.String,
     "seen_on": pl.Date,
 }  # fmt: skip
+
+
+# Companies with real evidence. "published" ones came back from the live site after a lost cache.
+COUNTED = ("confirmed", "likely", "published")
 
 
 def key_of(company: Company) -> str:
@@ -110,15 +114,27 @@ def tables(
     return pl.DataFrame(companies, schema=COMPANIES), pl.DataFrame(signals, schema=SIGNALS)
 
 
-def carry_dates(before: pl.DataFrame | None, today: pl.DataFrame) -> pl.DataFrame:
-    """Keeps the day each company was first seen. One that disappears is kept, marked gone."""
+def carry_dates(
+    before: pl.DataFrame | None, today: pl.DataFrame, trading: AbstractSet[str]
+) -> pl.DataFrame:
+    """Keeps the day each company was first seen. One whose ticker is gone from every list is kept,
+    marked gone. A company that still trades hasn't left, whatever became of our evidence for it."""
     if before is None:
         return today
     old = before.select("key", was=pl.col("first_seen"))
-    kept = today.join(old, on="key", how="left").with_columns(
-        first_seen=pl.min_horizontal("first_seen", "was")
+    # A company listed by name alone gets a new key once it files with the SEC.
+    unfiled = before.filter(pl.col("key").str.starts_with("name:"), pl.col("status") != "gone")
+    renamed = unfiled.select("primary", named=pl.col("first_seen")).unique("primary")
+    kept = (
+        today.join(old, on="key", how="left")
+        .join(renamed, on="primary", how="left")
+        .with_columns(first_seen=pl.min_horizontal("first_seen", "was", "named"))
+        .drop("named")
     )
-    gone = before.join(today, on="key", how="anti").with_columns(status=pl.lit("gone"))
+    gone = before.filter(
+        pl.col("status").is_in([*COUNTED, "gone"]), ~pl.col("primary").is_in(list(trading))
+    )
+    gone = gone.join(today, on="key", how="anti").with_columns(status=pl.lit("gone"))
     return pl.concat([kept.drop("was"), gone.select(today.columns)]).sort("key")
 
 
@@ -140,15 +156,20 @@ def expected(
     return pl.DataFrame(rows, schema=schema, orient="row")
 
 
+# The site leaves out the companies whose filings turned out not to be healthcare.
+FROM_SITE = 0.25
+
+
 def save(out: Path, frames: Mapping[str, pl.DataFrame], accept: bool) -> str | None:
     """Replaces the saved list, unless its size jumped. Then the new one waits in `held`."""
     stored = out / "companies.parquet"
 
     def count(table: pl.DataFrame) -> int:
-        return table["status"].is_in(["confirmed", "likely"]).sum()
+        return table["status"].is_in(list(COUNTED)).sum()
 
-    before = count(pl.read_parquet(stored)) if stored.exists() else 0
-    held = None if accept else count_moved(before, count(frames["companies"]))
+    last = pl.read_parquet(stored) if stored.exists() else pl.DataFrame(schema=COMPANIES)
+    limit = FROM_SITE if (last["status"] == "published").any() else MOST_MOVED
+    held = None if accept else count_moved(count(last), count(frames["companies"]), limit)
     folder = out / "held" if held else out
     folder.mkdir(parents=True, exist_ok=True)
     for name, frame in frames.items():
@@ -237,8 +258,9 @@ def build(cache: Path, trials: Path, out: Path, day: date, accept: bool = False)
     } | {f"fund:{held.fund}": held.url for held in holdings}
     table, signals = tables(verdicts, sics, links, day)
     stored = out / "companies.parquet"
-    table = carry_dates(pl.read_parquet(stored) if stored.exists() else None, table)
-    everyone = [(c.name, c.cik, c.primary, list(c.symbols), c.exchange) for c in companies]
+    trading = {symbol for c in companies for symbol in c.symbols}
+    table = carry_dates(pl.read_parquet(stored) if stored.exists() else None, table, trading)
+    everyone = [(c.name, c.cik, c.primary, list(c.symbols), c.exchange, c.adr) for c in companies]
     sponsors = active_sponsors(trials)
     wanted = {f"fund {held.fund}": (held.url, held.names) for held in holdings}
     wanted["trial sponsor"] = (TRIALS, sponsors)

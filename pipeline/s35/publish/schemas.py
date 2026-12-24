@@ -44,6 +44,7 @@ class CompanyRow(Public):
     ticker: Annotated[str, StringConstraints(pattern=r"^[A-Z0-9.\-]{1,12}$")]
     other_tickers: list[str]
     exchange: str | None
+    adr: bool
     address: Address | None
     status: Literal["high", "review", "no subsector yet", "one weak clue", "exposure only", "gone"]
     reasons: list[str]
@@ -55,6 +56,8 @@ class CompanyRow(Public):
     first_seen: Day | None
     size: Literal["over $10B", "$2B to $10B", "$300M to $2B", "under $300M"] | None
     deal_pending: bool
+    deal_terms: str | None
+    deal_url: SecUrl | None
     left_on: Day | None
 
 

@@ -36,9 +36,9 @@ def test_companies_that_are_not_healthcare_are_not_published():
 def test_first_seen_is_kept_and_a_reused_symbol_is_a_new_company():
     _, _, (today, _) = built()
     before = today.with_columns(first_seen=pl.lit(date(2026, 1, 5)))
-    assert carry_dates(before, today)["first_seen"].to_list() == [date(2026, 1, 5)]
+    assert carry_dates(before, today, {"ACME"})["first_seen"].to_list() == [date(2026, 1, 5)]
     reused = before.with_columns(key=pl.lit("cik:999"))
-    both = carry_dates(reused, today).sort("key")
+    both = carry_dates(reused.with_columns(primary=pl.lit("OLDT")), today, {"ACME"}).sort("key")
     assert both.filter(pl.col("key") == "cik:1")["first_seen"].to_list() == [DAY]
     gone = both.filter(pl.col("key") == "cik:999")
     assert gone["last_seen"].to_list() == [DAY]
@@ -77,3 +77,39 @@ def test_every_expected_name_is_listed_with_the_company_it_matched():
         ("Acme Inc", "fund XBI", "cik:7"),
         ("Lost Co", "fund XBI", None),
     ]
+
+
+def listed(key, primary, status="confirmed"):
+    row = {"key": key, "name": "X", "cik": None, "primary": primary, "symbols": [primary],
+           "exchange": "OTC", "sic": None, "status": status, "first_seen": date(2026, 1, 5),
+           "last_seen": DAY}  # fmt: skip
+    return pl.DataFrame([row], schema=COMPANIES)
+
+
+NOBODY = pl.DataFrame(schema=COMPANIES)
+
+
+def test_only_a_company_whose_ticker_vanished_is_gone():
+    assert carry_dates(listed("cik:1", "AAA"), NOBODY, set())["status"].to_list() == ["gone"]
+    # Its one clue faded, but it still trades. That isn't leaving.
+    assert carry_dates(listed("cik:1", "AAA"), NOBODY, {"AAA"}).is_empty()
+
+
+def test_a_shell_or_a_weak_clue_that_disappears_was_never_a_healthcare_company():
+    for status in ("blank check", "review"):
+        assert carry_dates(listed("cik:1", "AAA", status), NOBODY, set()).is_empty()
+
+
+def test_a_company_that_gets_an_sec_number_keeps_its_first_day():
+    after = listed("cik:7", "CSLLY").with_columns(first_seen=pl.lit(DAY))
+    [row] = carry_dates(listed("name:csl", "CSLLY"), after, {"CSLLY"}).to_dicts()
+    assert (row["key"], row["first_seen"], row["status"]) == (
+        "cik:7", date(2026, 1, 5), "confirmed",
+    )  # fmt: skip
+
+
+def test_a_list_restored_from_the_site_still_holds_back_a_collapse(tmp_path):
+    """The site leaves some companies out, so only a large difference means a broken source."""
+    save(tmp_path, {"companies": frame(100, "published")}, accept=False)
+    assert save(tmp_path, {"companies": frame(60)}, accept=False)
+    assert save(tmp_path, {"companies": frame(110)}, accept=False) is None

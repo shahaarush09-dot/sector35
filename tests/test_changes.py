@@ -235,3 +235,32 @@ def test_a_stock_already_over_the_counter_can_be_bought_without_a_form_25():
         ("2025-08-20", "10-Q", ""), ("2025-06-10", "25-NSE", ""),
     )  # fmt: skip
     assert exit_of(events).detail == "acquired"
+
+
+RHYTHM = (
+    "each share of the common stock, par value $0.001 per share, of the Company issued and "
+    "outstanding immediately prior to the Effective Time will be converted into the right to "
+    "receive an amount in cash equal to $128.00."
+)
+
+
+def test_a_par_value_in_the_middle_of_the_sentence_does_not_hide_the_target():
+    assert being_bought(RHYTHM) is True
+
+
+def test_only_the_target_answers_a_tender_offer():
+    """An SC 14D9 is the target's own advice to its holders, so no text is needed to be sure."""
+    events = made(("2026-11-20", "SC 14D9", ""))
+    assert [e.confirmed for e in confirm(events, NIGHT, lambda url: "Hello.")] == [True]
+    early = made(
+        ("2026-11-20", "SC 14D9", ""), ("2026-11-10", "SC14D9C", ""), ("2026-11-10", "8-K", "1.01")
+    )
+    assert [e.confirmed for e in confirm(early, NIGHT, lambda url: BUYER)] == [True]
+
+
+def test_a_confirmed_deal_carries_its_price():
+    events = made(("2026-11-01", "DEFM14A", ""))
+    [deal] = confirm(events, NIGHT, lambda url: TARGET)
+    assert deal.detail == "$38.00 in cash per share"
+    [other] = confirm(events, NIGHT, lambda url: BUYER)
+    assert other.detail == ""

@@ -24,6 +24,8 @@ export type Company = {
   size: string | null;
   first_seen: string | null;
   deal_pending: boolean;
+  deal_terms: string | null;
+  deal_url: string | null;
   left_on: string | null;
 };
 export type Gap = { name: string; found_in: string; reason: string; url: string };
