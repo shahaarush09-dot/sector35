@@ -1,9 +1,9 @@
 {
  "schema": "manifest/v0",
- "run_id": "51619272113",
+ "run_id": "51653775538",
  "run_date": "2026-12-24",
- "started_at": "2026-12-24T15:54:58.508829Z",
- "finished_at": "2026-12-24T15:54:58.893161Z",
+ "started_at": "2026-12-24T20:01:39.753883Z",
+ "finished_at": "2026-12-24T20:01:40.673407Z",
  "sources": [
   {
    "id": "treasury_real_yields",
@@ -20,6 +20,47 @@
    "as_of": "2026-12-23",
    "rows": 25,
    "reason": null
+  },
+  {
+   "id": "companies",
+   "source": "Healthcare companies and subsectors",
+   "state": "fresh",
+   "as_of": "2026-12-24",
+   "rows": 1850,
+   "reason": null
+  },
+  {
+   "id": "figures",
+   "source": "Reported financials",
+   "state": "fresh",
+   "as_of": "2026-12-24",
+   "rows": 15531,
+   "reason": null
+  },
+  {
+   "id": "events",
+   "source": "Deals, exits, listings and name changes",
+   "state": "fresh",
+   "as_of": "2026-12-24",
+   "rows": 2855,
+   "reason": null
+  },
+  {
+   "id": "gaps",
+   "source": "Names not on the list, and why",
+   "state": "fresh",
+   "as_of": "2026-12-24",
+   "rows": 2211,
+   "reason": null
+  },
+  {
+   "id": "coverage",
+   "source": "Check against funds and trial sponsors",
+   "state": "fresh",
+   "as_of": "2026-12-24",
+   "rows": 13,
+   "reason": null
   }
- ]
+ ],
+ "off": []
 }
