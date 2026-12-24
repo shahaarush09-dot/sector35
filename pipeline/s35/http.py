@@ -22,6 +22,10 @@ class SourceFailed(Exception):
     """The source could not be used this time. Safe to log: never holds a key."""
 
 
+class NotThere(SourceFailed):
+    """The source has no file at that address."""
+
+
 class BlockedBySource(SourceFailed):
     """The source refused us. Never retried and never worked around."""
 
@@ -153,6 +157,8 @@ class SourceClient:
                 if response.is_success:
                     _check(response.content, expect, where)
                     return Fetched(response.content, status, datetime.now(UTC), where)
+                if status == 404:
+                    raise NotThere(f"{self.source} answered {status}: {where}")
                 if status != 429 and status < 500:
                     raise SourceFailed(f"{self.source} answered {status}: {where}")
                 reason = f"status {status}"

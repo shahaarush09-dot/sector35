@@ -13,7 +13,7 @@ import polars as pl
 from s35.actions import store_new
 from s35.archive import PartitionConflict, partition_days, read_dataset, write_partition
 from s35.calendar import missing_sessions, today_in_new_york
-from s35.http import SourceClient, SourceFailed
+from s35.http import NotThere, SourceClient, SourceFailed
 from s35.market_value import store_values
 from s35.settings import MissingKey, load_settings
 from s35.sources.massive import dividends, splits, whole_market_day
@@ -130,7 +130,10 @@ def run_private(
 
 def public_table(base: str, name: str, client: SourceClient) -> list[dict] | None:
     """Tonight's published table, or None if it has never been built."""
-    got = client.get(f"{base.rstrip('/')}/v0/sources/{name}.json", expect="json")
+    try:
+        got = client.get(f"{base.rstrip('/')}/v0/sources/{name}.json", expect="json")
+    except NotThere:
+        return None
     body = json.loads(got.body)
     return body["rows"] if body["provenance"] else None
 
