@@ -27,6 +27,19 @@ def shares(cik=1, value=1_000.0, form="10-Q", period="2026-10-30", reason=None):
             "period": period, "reason": reason, "url": "https://www.sec.gov/x"}  # fmt: skip
 
 
+def behind(value=10.0, cik=1, period="2026-04-01", reason=None):
+    return {"cik": cik, "metric": "shares_per_us_share", "value": value, "form": "20-F",
+            "period": period, "reason": reason, "url": "https://www.sec.gov/y"}  # fmt: skip
+
+
+def split(on, frm=1.0, to=10.0, symbol="ACME"):
+    known = datetime(2026, 1, 1, tzinfo=UTC)
+    return pl.DataFrame(
+        [{"id": str(on), "symbol": symbol, "effective_on": on, "split_from": frm, "split_to": to,
+          "source": "Massive", "source_url": "x", "period": on, "known_at": known,
+          "fetched_at": known}], schema=SPLITS)  # fmt: skip
+
+
 def closes(**prices):
     return pl.DataFrame({"symbol": list(prices), "close": list(prices.values()),
                          "period": [DAY] * len(prices)})  # fmt: skip
@@ -66,13 +79,55 @@ def test_a_split_since_the_share_count_is_counted():
             closes(ACME=1.0),
             "2010-06-30",
         ),
-        ([shares(form="20-F")], closes(ACME=1.0), "ADR ratio"),
+        ([shares(form="20-F")], closes(ACME=1.0), "hasn't been read"),
+        (
+            [shares(form="20-F"), behind(None, reason="doesn't say how many")],
+            closes(ACME=1.0),
+            "doesn't say how many",
+        ),
     ],
 )
 def test_a_missing_value_says_why(figures, prices, reason):
     row = one([company()], figures, prices)
     assert row["value"] is None
     assert reason in row["reason"]
+
+
+def test_a_foreign_count_is_divided_by_the_shares_behind_one_adr():
+    """1,000 ordinary shares at 10 for each ADR are 100 ADRs."""
+    figures = [shares(form="20-F"), behind(10.0)]
+    row = one([company(adr=True)], figures, closes(ACME=12.5))
+    assert (row["value"], row["shares"]) == (1_250.0, 100.0)
+    half = one([company(adr=True)], [shares(form="20-F"), behind(0.5)], closes(ACME=12.5))
+    assert half["value"] == 25_000.0
+
+
+def test_an_adr_that_files_quarterly_needs_its_ratio_too():
+    row = one([company(adr=True)], [shares(form="10-Q")], closes(ACME=1.0))
+    assert row["value"] is None
+    figures = [shares(form="10-Q"), behind(5.0)]
+    assert one([company(adr=True)], figures, closes(ACME=1.0))["value"] == 200.0
+
+
+def test_a_ratio_change_since_the_annual_report_counts_and_an_older_one_does_not():
+    """Massive lists a ratio change as a split. The report already includes any before it."""
+    figures = [shares(form="10-Q"), behind(10.0, period="2026-04-01")]
+    listed = [company(adr=True)]
+    after = one(listed, figures, closes(ACME=1.0), split(date(2026, 5, 1), 4.0, 1.0))
+    before = one(listed, figures, closes(ACME=1.0), split(date(2026, 3, 1), 4.0, 1.0))
+    assert (after["value"], before["value"]) == (25.0, 100.0)
+
+
+def test_an_old_count_before_a_reverse_split_is_missing():
+    """They reverse split because the price sank, and most have sold many shares since."""
+    old = [shares(form="20-F", period="2025-12-31"), behind(1.0)]
+    row = one([company()], old, closes(ACME=1.0), split(date(2026, 6, 1), 20.0, 1.0))
+    assert row["value"] is None
+    assert "reverse split" in row["reason"]
+    # A 10-Q count is new enough to trust, and so is an old count with a normal split.
+    recent = one([company()], [shares()], closes(ACME=1.0), split(date(2026, 11, 1), 20.0, 1.0))
+    normal = one([company()], old, closes(ACME=1.0), split(date(2026, 6, 1), 1.0, 2.0))
+    assert (recent["value"], normal["value"]) == (50.0, 2_000.0)
 
 
 def test_companies_that_left_or_have_no_subsector_are_not_valued():
@@ -113,4 +168,4 @@ def test_an_adr_that_files_like_an_american_company_still_needs_its_ratio():
     """BeOne files 10-Qs and counts ordinary shares, but one ADR stands for several of them."""
     row = one([company(adr=True)], [shares()], closes(ACME=12.5))
     assert row["value"] is None
-    assert "ADR ratio" in row["reason"]
+    assert "hasn't been read" in row["reason"]

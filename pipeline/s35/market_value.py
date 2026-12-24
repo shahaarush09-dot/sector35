@@ -1,7 +1,7 @@
 """Market value from a Massive close and a reported share count. Runs in the private repo."""
 
 from collections.abc import Iterable, Mapping
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -13,7 +13,7 @@ from s35.calendar import new_york_time
 
 PRICES, VALUES, SPLIT_EVENTS = "prices/daily", "market_value", "actions/splits"
 # A foreign filer counts ordinary shares, and one US-traded ADR can stand for a part of one or for
-# several. Without that ratio the value could be ten times wrong.
+# thousands. So everyone else needs a ratio from s35.sources.adr.
 HOME_FORMS = ("10-K", "10-Q", "10-KT", "10-K/A", "10-Q/A", "10-QT")
 SCHEMA = {
     "key": pl.String, "symbol": pl.String, "value": pl.Float64, "shares": pl.Float64,
@@ -22,15 +22,27 @@ SCHEMA = {
 }  # fmt: skip
 
 
-def _why_not(price: float | None, counted: Mapping[str, Any] | None, adr: bool) -> str | None:
+# Past this age, a count from before a reverse split is no use. The price sank first, and most of
+# these companies have sold many shares since.
+OLD_COUNT = timedelta(days=200)
+
+
+def _why_not(
+    price: float | None,
+    counted: Mapping[str, Any] | None,
+    ratio: Mapping[str, Any] | None,
+    foreign: bool,
+) -> str | None:
     if not price:
         return "no closing price that day"
     if not counted:
         return "no share count in its SEC data"
     if counted["value"] is None:
         return f"share count {counted['reason']}"
-    if adr or counted["form"] not in HOME_FORMS:
-        return "a foreign company, and its ADR ratio isn't read yet"
+    if foreign and not ratio:
+        return "a foreign company, and the number of shares behind its ticker hasn't been read"
+    if foreign and ratio and ratio["value"] is None:
+        return f"a foreign company, and {ratio['reason']}"
     return None
 
 
@@ -41,7 +53,12 @@ def market_values(
     splits: pl.DataFrame,
     now: datetime,
 ) -> pl.DataFrame:
-    counts = {f"cik:{f['cik']}": f for f in figures if f["metric"] == "shares_outstanding"}
+    counts, ratios = {}, {}
+    for figure in figures:
+        if figure["metric"] == "shares_outstanding":
+            counts[f"cik:{figure['cik']}"] = figure
+        elif figure["metric"] == "shares_per_us_share":
+            ratios[f"cik:{figure['cik']}"] = figure
     price = dict(closes.select("symbol", "close").iter_rows())
     day: date = closes["period"][0]
     # A close from before a split goes with the share count from before it.
@@ -51,14 +68,27 @@ def market_values(
         if company["left_on"] or not company["address"]:
             continue
         symbol, counted = company["ticker"], counts.get(company["key"])
-        why = _why_not(price.get(symbol), counted, company["adr"] is not False)
+        ratio, adr = ratios.get(company["key"]), company["adr"] is not False
+        foreign = adr or bool(counted and counted["form"] not in HOME_FORMS)
+        why = _why_not(price.get(symbol), counted, ratio, foreign)
+        factor = behind = 1.0
+        if counted and not why:
+            on = date.fromisoformat(counted["period"])
+            factor = share_factor(splits, symbol, on, session)
+            if factor < 1 and day - on > OLD_COUNT:
+                why = f"it did a reverse split after its last share count, from {on}"
+            if foreign and ratio:
+                behind = ratio["value"]
+            if adr and ratio:
+                # The report's ratio already includes every change before it was filed.
+                stated = date.fromisoformat(ratio["period"])
+                factor = share_factor(splits, symbol, stated, session)
         row = dict.fromkeys(SCHEMA) | {
             "key": company["key"], "symbol": symbol, "reason": why, "source": "Massive and SEC",
             "period": day, "known_at": now, "fetched_at": now,
         }  # fmt: skip
         if counted and not why:
-            on = date.fromisoformat(counted["period"])
-            shares = counted["value"] * share_factor(splits, symbol, on, session)
+            shares = counted["value"] / behind * factor
             row |= {"value": price[symbol] * shares, "shares": shares, "shares_on": on,
                     "shares_url": counted["url"]}  # fmt: skip
         rows.append(row)

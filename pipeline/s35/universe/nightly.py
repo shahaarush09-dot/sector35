@@ -34,6 +34,7 @@ STEPS = (
     Step("s35.universe.sort", needed=True),
     Step("s35.sources.subsidiaries", needed=False),  # Used from the next night on
     Step("s35.universe.gaps", needed=False),
+    Step("s35.sources.adr", needed=False),
     Step("s35.figures", needed=False),
 )
 

@@ -227,6 +227,37 @@ def test_a_figure_that_was_never_reported_is_left_out_but_an_old_one_says_when(u
     ]
 
 
+def _adr(universe, **more):
+    row = {
+        "cik": 1, "adr": True, "value": 0.5, "reason": None, "form": "20-F",
+        "filed": date(2026, 2, 17), "source_url": FILING, "known_at": NOW, "fetched_at": NOW,
+    }  # fmt: skip
+    pl.DataFrame([row | more], schema_overrides={"value": pl.Float64, "reason": pl.String}
+                 ).write_parquet(universe / "adr.parquet")  # fmt: skip
+
+
+def test_the_shares_behind_one_adr_are_published_with_their_filing(universe):
+    before, _ = figures(universe, DAY)
+    _adr(universe)
+    rows, _ = figures(universe, DAY)
+    [row] = [r for r in rows if r["metric"] == "shares_per_us_share"]
+    assert len(rows) == len(before) + 1
+    assert (row["value"], row["period"], row["url"]) == (0.5, "2026-02-17", FILING)
+    assert FigureRow.model_validate(row)
+    _adr(universe, value=None, reason="its annual report doesn't mention its ADR")
+    rows, _ = figures(universe, DAY)
+    assert "doesn't mention" in next(
+        r["reason"] for r in rows if r["metric"] == "shares_per_us_share"
+    )
+
+
+def test_a_filing_can_show_that_a_ticker_is_an_adr(universe):
+    """Nasdaq's list cuts long titles short, and Novartis lost the word."""
+    assert companies(universe, DAY)[0][0]["adr"] is False
+    _adr(universe)
+    assert next(r for r in companies(universe, DAY)[0] if r["key"] == "cik:1")["adr"] is True
+
+
 def test_events_gaps_and_coverage_are_published(universe):
     assert events(universe, DAY)[0][0]["kind"] == "deal announced"
     assert gaps(universe, DAY)[0][0]["reason"] == ""

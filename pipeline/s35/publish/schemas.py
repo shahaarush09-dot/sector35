@@ -74,6 +74,7 @@ class FigureRow(Public):
         "operating_cash_flow", "capital_spending", "cash", "short_term_investments",
         "long_term_investments", "long_term_debt", "current_debt", "equity", "premiums",
         "medical_costs", "claims_payable", "shares_outstanding", "public_float",
+        "shares_per_us_share",
     ]  # fmt: skip
     value: float | None
     unit: str | None

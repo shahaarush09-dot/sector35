@@ -37,6 +37,10 @@ def test_a_name_with_no_reason_is_reported_but_the_figures_still_run():
     assert STEPS[-1].module == "s35.figures"
 
 
+def test_a_failed_adr_step_does_not_stop_the_night():
+    assert run(lambda module: 1 if module == "s35.sources.adr" else 0) == ["s35.sources.adr"]
+
+
 def test_first_seen_dates_survive_a_lost_cache(tmp_path):
     """Without this, every company would look brand new the morning after the cache is dropped."""
     before = published(

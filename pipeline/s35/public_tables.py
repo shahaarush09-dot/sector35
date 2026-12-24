@@ -10,6 +10,7 @@ import polars as pl
 from s35.calendar import NEW_YORK
 from s35.http import SourceFailed
 from s35.provenance import Provenance
+from s35.publish.schemas import FigureRow
 from s35.review import REVIEW, checked_by, read_answers
 from s35.universe.build import key_of
 from s35.universe.changes import CorporateEvent, exit_of, open_deal
@@ -69,6 +70,12 @@ def _markets(universe: Path) -> dict[str, dict[str, Any]]:
     return {key_of(Company(row["name"], row["cik"], row["primary"], (), None)): row for row in rows}
 
 
+def _adrs(universe: Path) -> list[dict[str, Any]]:
+    """What each foreign company's annual report says about its ADR."""
+    path = universe / "adr.parquet"
+    return pl.read_parquet(path).to_dicts() if path.exists() else []
+
+
 def _gone(row: dict[str, Any]) -> dict[str, Any]:
     """A company that dropped off every list. Kept, so the record never forgets the losers."""
     unknown = ("address", "runner_up", "theme", "healthcare_share", "filing_url", "filed", "size")
@@ -106,6 +113,7 @@ def companies(universe: Path, day: date) -> Rows:
     markets = _markets(universe)
     history = _history(universe)
     sizes = _sizes(universe)
+    adrs = {row["cik"] for row in _adrs(universe) if row["adr"]}
     answers = read_answers(REVIEW)
     rows = [
         _gone(row)
@@ -129,7 +137,7 @@ def companies(universe: Path, day: date) -> Rows:
                 "ticker": row["primary"],
                 "other_tickers": [s for s in more.get("symbols", []) if s != row["primary"]],
                 "exchange": more.get("exchange"),
-                "adr": bool(market.get("adr")),
+                "adr": bool(market.get("adr")) or cik in adrs,
                 "finra_tickers": market.get("finra_tickers") or [],
                 "finra_exchange": bool(market.get("finra_exchange")),
                 "address": row["address"],
@@ -158,7 +166,25 @@ def figures(universe: Path, day: date) -> Rows:
     kept = table.filter(
         pl.col("value").is_not_null() | ~pl.col("reason").str.starts_with("not in this")
     )
-    rows = kept.drop("source").rename({"source_url": "url"}).sort("cik", "metric").to_dicts()
+    rows = kept.drop("source").rename({"source_url": "url"}).to_dicts()
+    for adr in _adrs(universe):
+        rows.append(
+            dict.fromkeys(FigureRow.model_fields)
+            | {
+                "cik": adr["cik"],
+                "metric": "shares_per_us_share",
+                "value": adr["value"],
+                "unit": "shares",
+                "period": str(adr["filed"]),
+                "worked_out": False,
+                "form": adr["form"],
+                "known_at": adr["known_at"],
+                "fetched_at": adr["fetched_at"],
+                "url": adr["source_url"],
+                "reason": adr["reason"],
+            }
+        )
+    rows.sort(key=lambda row: (row["cik"], row["metric"]))
     for row in rows:
         for name in ("known_at", "fetched_at"):
             row[name] = row[name].isoformat() if row[name] else None
