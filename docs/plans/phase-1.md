@@ -1,8 +1,7 @@
 # Phase 1 plan: The data spine
 
-**DRAFT, written 2026-12-23. Not approved.** On 2026-12-23 Aarush asked for a head start, so the price
-backfill (part of Task 1) and the financials core (part of Task 6) are built on the `phase-1` branch.
-Nothing from it reaches `main` until Phase 0 passes its gate and this plan is approved.
+**Approved by Aarush on 2026-12-24,** together with the Phase 0 gate. Small choices are made without
+stopping and noted in `docs/decisions/0002-phase-1-choices.md`.
 
 **Goal:** every US-tickered healthcare company found by rule, placed in one of 37 subsectors, with
 prices and financials that record when each number became public.

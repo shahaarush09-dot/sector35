@@ -65,3 +65,12 @@ def test_no_source_file_is_hidden_by_the_ignore_rules():
     )
     hidden = [line[3:] for line in out.stdout.splitlines() if line.startswith("!!")]
     assert [path for path in hidden if "__pycache__" not in path] == []
+
+
+def test_the_second_nightly_start_works_from_the_newest_files():
+    """GitHub can release both starts at once. The default checkout would then miss the first run."""
+    text = (ROOT / ".github/workflows/nightly-public.yml").read_text(encoding="utf-8")
+    assert text.count("- cron:") == 2
+    assert "cancel-in-progress: false" in text
+    assert text.count("ref: ${{ github.ref_name }}") == text.count("uses: actions/checkout@")
+    assert "--already-done" in text

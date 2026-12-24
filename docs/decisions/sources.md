@@ -82,25 +82,43 @@ provider's published terms. The section below it records permission beyond them.
 
 ## Permission to show prices publicly
 
-Recorded 2026-12-23.
+Recorded 2026-12-23, updated 2026-12-24.
 
 | Provider | Status |
 |---|---|
-| Massive | Approved, per Aarush; written agreement held by the school |
-| Alpaca | Approved, per Aarush; written agreement held by the school |
+| Massive | Approved and cleared, per Aarush, 2026-12-24; written agreement held by the school |
+| Alpaca | Approved and cleared, per Aarush, 2026-12-24; written agreement held by the school |
 | Tiingo | Approved, per Aarush; written agreement held by the school |
 | TradingView | Approved, per Aarush; written agreement held by the school |
-| FINRA | Approved for public use, per Aarush, 2026-12-23. Claude hasn't seen the permission or its terms |
+| FINRA | Approved for everything this project needs, including the public site, per Aarush, 2026-12-24. See below |
 
-Claude hasn't seen these agreements. Before any price is published, Aarush gets copies and checks:
+### FINRA
+
+- **Permission:** a FINRA representative told Aarush in person that he may use FINRA's data for
+  everything this project needs, including showing it on the public site. This was verbal, to Aarush.
+- **Written agreement:** held by Aarush's school, which can't share a copy with him because of its
+  privacy rules. Neither Aarush nor Claude has seen the copy.
+- **Verified by:** Aarush and his advisor, as Aarush reported on 2026-12-24. Claude hasn't verified it.
+- **Effect:** stocks found through FINRA (Roche, Bayer, Astellas and the rest) appear in Open Mode like
+  every other stock.
+
+### Massive and Alpaca
+
+Aarush confirmed on 2026-12-24 that both are cleared for public use. Their prices, and figures
+calculated from them, may appear on the public site. Claude hasn't seen these agreements.
+
+These points are worth confirming with the school, because they affect what gets built:
 
 - they cover Aarush and this public site, not only the school
 - they cover calculated figures as well as display
 - any required credit, delay, limit or end date
 - for TradingView, whether "price referencing" is allowed
 
-No price is public yet. Publishing them is a later step with its own checks. The raw archive stays in
-`sector35-data`.
+No price is public yet. The publishing step still has to be built and reviewed.
+
+**Open question, 2026-12-24:** Aarush asked to make all data public. The raw archive, every US stock's
+daily prices for two years, stays in `sector35-data` until he confirms that one step on its own, because
+it can't be taken back once copied. Login details, keys and drafts are never public.
 
 ## Rejected
 
@@ -114,5 +132,5 @@ No price is public yet. Publishing them is a later step with its own checks. The
 
 1. Subsector baskets and the Explained Move wait until we know the Massive agreement covers indexes.
 2. The raise-risk model can't be trained on Massive prices unless the agreement allows it.
-3. Factor data lives in Owner Mode only. FINRA data may be public.
-4. Public Ledger entries carry no price until the agreements are checked and the publishing step exists.
+3. Factor data (Ken French) lives in Owner Mode only, since no permission covers it. FINRA data is public.
+4. Public Ledger entries carry no price until the publishing step exists.

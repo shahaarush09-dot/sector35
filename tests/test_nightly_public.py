@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime
 import pytest
 
 from s35.http import SourceFailed
-from s35.nightly_public import PublicSource, run_public
+from s35.nightly_public import PublicSource, already_done, run_public
 from s35.provenance import Provenance
 from s35.publish.check import check_public
 
@@ -106,3 +106,26 @@ def test_a_long_weekend_is_not_stale(tmp_path):
     )
     [status] = run_public(DAY, tmp_path / "out", tmp_path / "none", [source_]).sources
     assert status.state == "fresh"
+
+
+def test_a_second_start_is_skipped_only_after_a_clean_night(tmp_path):
+    tonight = date(2026, 12, 24)
+    log = tmp_path / "manifest.json"
+    assert not already_done(log, tonight)  # No night recorded yet
+
+    def record(*states):
+        sources = [
+            {"id": f"s{n}", "source": "S", "state": s, "as_of": None, "rows": 0, "reason": None}
+            for n, s in enumerate(states)
+        ]
+        at = "2026-12-24T06:00:00Z"
+        body = {"schema": "manifest/v0", "run_id": "1", "run_date": "2026-12-24"}
+        log.write_text(json.dumps(body | {"started_at": at, "finished_at": at, "sources": sources}))
+
+    record("fresh", "fresh")
+    assert already_done(log, tonight)
+    assert not already_done(log, date(2026, 12, 25))
+    record("fresh", "failed")
+    assert not already_done(log, tonight)  # The second start is there to repair this
+    log.write_text("half a file")
+    assert not already_done(log, tonight)

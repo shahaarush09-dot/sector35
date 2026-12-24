@@ -99,6 +99,15 @@ def run_public(run_date: date, out: Path, last_good: Path, sources: list[PublicS
     return manifest
 
 
+def already_done(log: Path, today: date) -> bool:
+    """True when tonight was already published with every source fresh, so a second start can stop."""
+    try:
+        last = Manifest.model_validate_json(log.read_bytes())
+    except OSError, ValueError:
+        return False
+    return last.run_date == today and all(s.state == "fresh" for s in last.sources)
+
+
 def download_last_good(base_url: str, into: Path) -> None:
     """Fetches what is live now. Only a clean 404 means "first run". Anything else stops the job,
     because publishing without the last good data could blank a page."""
@@ -115,11 +124,17 @@ def download_last_good(base_url: str, into: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--last-good", type=Path, required=True)
+    parser.add_argument("--already-done", type=Path, help="does this log cover tonight?")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--last-good", type=Path)
     parser.add_argument("--last-good-url", default=None)
     parser.add_argument("--run-date", type=date.fromisoformat, default=None)
     args = parser.parse_args()
+    if args.already_done:
+        print("true" if already_done(args.already_done, today_in_new_york()) else "false")
+        return
+    if not (args.out and args.last_good):
+        parser.error("--out and --last-good are needed")
 
     if args.last_good_url:
         download_last_good(args.last_good_url, args.last_good)
