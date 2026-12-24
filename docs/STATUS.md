@@ -4,11 +4,12 @@
 **Updated:** 2026-12-24
 
 ## Works, with proof
-- **1,850 companies listed, 1,520 in one of the 37 subsectors.** All 37 have at least one company. Six are
+- **1,850 companies listed, 1,519 in one of the 37 subsectors.** All 37 have at least one company. Six are
   thin, with fewer than 5: B3, B5, C3, E1, E4 and G2
 - **Nothing missing without a reason.** 12 healthcare funds and 2,682 trial sponsors checked. 2,156 names
   aren't on the list, and each has a reason from the records
 - **Financials for 1,439 companies.** 83 figures match 12 printed annual reports (`tests/test_golden.py`)
+- **An independent review** found 14 problems. 13 are fixed, each with a test. The last is under weak spots
 - **Company changes:** 2,854 listings, deals, bankruptcies, name changes and exits, each linked to its filing
 - **Pages on localhost:** `/health` (Data Health) and `/review` (454 placements to check)
 - **Nightly jobs** now build all of it. The company list has only been built on this computer so far
@@ -23,7 +24,10 @@
 ## Known weak spots
 - 974 placements are marked "review", because nothing outside the filing confirms them
 - 76 likely healthcare companies have no subsector, mostly foreign ones that file nothing with the SEC
-- Foreign filers have no market value until ADR ratios are read
+- ADRs and foreign filers have no market value until ADR ratios are read
+- Running the public job by hand twice in a day changes only the fetch times. The scheduled second start
+  stops early and changes nothing
+- A single quarter can be wrong when a company changes tags mid-year. Only trailing years are published
 - Net income can include minority owners when a company tags only one figure
 - Only companies listed since December 2026 are here. A backtest needs the ones that died earlier
 - Scheduled runs on GitHub can start hours late. The first ones were 7 hours late
