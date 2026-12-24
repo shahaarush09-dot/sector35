@@ -1,9 +1,11 @@
+import json
+import zipfile
 from datetime import date
 
 import polars as pl
 import pytest
 
-from s35.sources.adr import front_page, ratio, reading, shares_behind, to_read
+from s35.sources.adr import front_page, incorporated_abroad, ratio, reading, shares_behind, to_read
 
 ADS = "American Depositary Shares, "
 
@@ -151,12 +153,23 @@ def test_reads_foreign_filers_adrs_and_anyone_whose_class_list_names_an_adr(tmp_
         }
     ).write_parquet(tmp_path / "filers.parquet")
     assert [row["cik"] for row in to_read(tmp_path)] == [1, 2]
+    # Opthea is Australian and files like an American company.
+    assert [row["cik"] for row in to_read(tmp_path, abroad={4})] == [1, 2, 4]
     pl.DataFrame({"cik": [3, 4], "adr": [True, False]}).write_parquet(
         tmp_path / "share_counts.parquet"
     )
     rows = to_read(tmp_path)
     assert [row["cik"] for row in rows] == [1, 2, 3]
     assert [row["listed"] for row in rows] == [True, False, True]
+
+
+def test_knows_who_is_incorporated_outside_the_us(tmp_path):
+    states = {1: "DE", 2: "C3", 3: "", 4: "X0", 5: "PR"}
+    with zipfile.ZipFile(tmp_path / "s.zip", "w") as z:
+        for cik, state in states.items():
+            z.writestr(f"CIK{cik:010d}.json", json.dumps({"stateOfIncorporation": state}))
+    # A blank says nothing, so the front page gets read to be sure.
+    assert incorporated_abroad(tmp_path / "s.zip", [1, 2, 3, 4, 5, 6]) == {2, 3, 4}
 
 
 def test_a_date_is_never_earlier_than_the_filing():

@@ -5,8 +5,11 @@ of them or for part of one. Without this ratio its market value could be a thous
 """
 
 import argparse
+import json
 import re
 import sys
+from collections.abc import Iterable
+from collections.abc import Set as AbstractSet
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -17,11 +20,16 @@ import polars as pl
 from s35.calendar import new_york_time
 from s35.http import SourceClient, SourceFailed
 from s35.settings import load_settings
+from s35.sources.bulk import BulkZip
 from s35.sources.business import to_text
 from s35.sources.sec import sec_client
 
 READER = 1  # Raise this to read every front page again
 FOREIGN = ("20-F", "40-F")
+US_STATES = frozenset(
+    "AL AK AZ AR CA CO CT DE DC FL GA GU HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH "
+    "NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA VI WA WV WI WY".split()
+)
 SCHEMA = {
     "cik": pl.Int64, "adr": pl.Boolean, "value": pl.Float64, "reason": pl.String,
     "page_adr": pl.Boolean, "page_ratio": pl.Float64, "form": pl.String, "filed": pl.Date,
@@ -204,8 +212,20 @@ def _read(raw: str) -> tuple[bool, float | None] | None:
     return reading(to_text(raw))
 
 
-def to_read(universe: Path) -> list[dict[str, Any]]:
-    """Every placed company that files as a foreign company or trades as an ADR."""
+def incorporated_abroad(submissions: Path, ciks: Iterable[int]) -> set[int]:
+    """Anyone the SEC doesn't show as incorporated in the US, blanks included."""
+    names = {f"CIK{cik:010d}.json": cik for cik in ciks}
+    with BulkZip(submissions, names.keys()) as filings:
+        return {
+            cik
+            for name, cik in names.items()
+            if name in filings
+            and json.loads(filings.read(name)).get("stateOfIncorporation") not in US_STATES
+        }
+
+
+def to_read(universe: Path, abroad: AbstractSet[int] = frozenset()) -> list[dict[str, Any]]:
+    """Every placed company that is foreign, files as one, or trades as an ADR."""
     placed = pl.read_parquet(universe / "placements.parquet").filter(
         pl.col("address").is_not_null() & pl.col("key").str.starts_with("cik:")
     )
@@ -218,6 +238,7 @@ def to_read(universe: Path) -> list[dict[str, Any]]:
     # Amarin files like an American company, and only its class list names its ADR.
     counted = universe / "share_counts.parquet"
     named = pl.read_parquet(counted).filter("adr")["cik"].to_list() if counted.exists() else []
+    maybe = [*named, *abroad]
     foreign = pl.col("annual_form").str.starts_with(FOREIGN[0]) | pl.col(
         "annual_form"
     ).str.starts_with(FOREIGN[1])
@@ -226,7 +247,7 @@ def to_read(universe: Path) -> list[dict[str, Any]]:
         .join(markets.unique("cik"), on="cik")
         .join(filers.select("cik", "annual_form", "annual_filed", "annual_url"), on="cik")
         .filter(
-            pl.col("annual_url").is_not_null(), foreign | pl.col("adr") | pl.col("cik").is_in(named)
+            pl.col("annual_url").is_not_null(), foreign | pl.col("adr") | pl.col("cik").is_in(maybe)
         )
         .sort("cik")
         .to_dicts()
@@ -236,10 +257,15 @@ def to_read(universe: Path) -> list[dict[str, Any]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--universe", type=Path, default=Path("data/universe"))
+    parser.add_argument("--cache", type=Path, default=Path("data/cache"))
     args = parser.parse_args()
+    keys = pl.read_parquet(args.universe / "placements.parquet").filter(
+        pl.col("address").is_not_null() & pl.col("key").str.starts_with("cik:")
+    )["key"]
+    abroad = incorporated_abroad(args.cache / "submissions.zip", [int(key[4:]) for key in keys])
     target = args.universe / "adr.parquet"
     old = {r["cik"]: r for r in pl.read_parquet(target).to_dicts()} if target.exists() else {}
-    found = read_all(to_read(args.universe), old, sec_client(load_settings()))
+    found = read_all(to_read(args.universe, abroad), old, sec_client(load_settings()))
     table = pl.DataFrame(found, schema=SCHEMA)
     table.write_parquet(target)
     adrs = table.filter("adr")

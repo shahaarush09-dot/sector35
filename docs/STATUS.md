@@ -15,7 +15,7 @@
   aren't on the list, and each has a reason from the records
 - **Financials for 1,411 companies.** 83 figures match 12 printed annual reports (`tests/test_golden.py`).
   Aarush said on 2026-12-24 that the 12 companies are good. He didn't mark single lines
-- **ADR ratios** for all 81 placed companies that trade as an ADR, read from their annual reports
+- **ADR ratios** for all 82 placed companies that trade as an ADR, read from their annual reports
 - **Share counts by class** for 88 companies the SEC's data feed has none for, such as Regeneron, AstraZeneca
   and Novo Nordisk, read from the front page of their latest report
 - **Market value works for 1,105 of 1,459 companies**, up from about 930. Tested on the close of 2026-12-23.
