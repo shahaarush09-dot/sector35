@@ -155,3 +155,25 @@ def test_a_short_or_generic_word_never_matches_by_core():
     others = [company("Bio Holdings Inc", 1, "BIOH"), company("Apex Medical Corp", 2, "APEX")]
     assert match_names(["BIO", "APEX LABS"], others, {}) == {}
     assert match_names(["APEX MEDICAL"], others, {})["APEX MEDICAL"].company.primary == "APEX"
+
+
+def test_a_unit_named_after_its_parent_belongs_to_it():
+    roche = Company("Roche Holdings AG", None, "RHHBY", ("RHHBY",), "OTC")
+    astellas = Company("Astellas Pharma Inc", None, "ALPMY", ("ALPMY",), "OTC")
+    gilead = Company("Gilead Sciences, Inc.", 1, "GILD", ("GILD",), "Nasdaq")
+    pfizer = Company("PFIZER INC", 2, "PFE", ("PFE",), "NYSE")
+    names = {
+        "Astellas Pharma Global Development, Inc.": astellas,
+        "Kite, A Gilead Company": gilead,
+        "Seagen, a wholly owned subsidiary of Pfizer": pfizer,
+        "Hoffmann-La Roche": roche,
+        "Genentech, Inc.": roche,
+    }
+    found = match_names(names, [roche, astellas, gilead, pfizer], {})
+    assert {name: match.company for name, match in found.items()} == names
+    assert not any(match.exact for match in found.values())
+
+
+def test_a_longer_name_with_its_own_words_is_a_different_company():
+    sun = Company("Summit Therapeutics Inc", 1, "SMMT", ("SMMT",), "Nasdaq")
+    assert match_names(["Summit Orthopedic Surgeons", "Summit Biolabs"], [sun], {}) == {}

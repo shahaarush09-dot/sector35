@@ -1,6 +1,7 @@
 """Which companies are healthcare, and what shows it. A code or a name alone never settles it."""
 
 import json
+import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from collections.abc import Set as AbstractSet
@@ -53,6 +54,27 @@ class Match(NamedTuple):
     exact: bool  # The company's present, full name. Not a shortened or past one
 
 
+def _family(name: str, core: Mapping[str, set[Company]]) -> set[Company]:
+    """The company a unit is named after: "Kite, a Gilead Company", "Astellas Pharma Global"."""
+    config = rules()["families"]
+    said = re.search(config["says_so"], name, re.I)
+    if said:
+        parent = core.get(core_name(next(filter(None, said.groups()))), set())
+        if len(parent) == 1:
+            return parent
+    words = plain_name(name).split()
+    for size in range(len(words), 0, -1):
+        start = " ".join(words[:size])
+        known = config["brands"].get(start)
+        if known:
+            return core.get(known, set())
+        rest = set(words[size:])
+        long_enough = len(start) >= SHORTEST_CORE and start not in GENERIC
+        if long_enough and start in core and rest and rest <= {*GENERIC, *config["unit_words"]}:
+            return core[start]
+    return set()
+
+
 def match_names(
     names: Iterable[str],
     companies: Iterable[Company],
@@ -85,6 +107,8 @@ def match_names(
         parent = parents.get((owned or {}).get(plain_name(name)))
         if not same and parent:
             same = {parent}
+        if not same:
+            same = _family(name, core)
         if len(same) == 1:
             found[name] = Match(next(iter(same)), exact)
     return found

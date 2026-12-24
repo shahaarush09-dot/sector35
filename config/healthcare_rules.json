@@ -7,5 +7,17 @@
   "many_trials": 10,
   "many_fda_records": 20,
   "blank_check_code": "6770",
-  "name_words": ["pharm", "therap", "medic", "health", "biotech", "bioscience", "biolog", "biopharm", "genom", "genetic", "oncolog", "surgic", "diagnos", "clinic", "vaccin", "immun", "dental", "hospital", "cardio", "neuro", "ophthal", "orthop"]
+  "name_words": ["pharm", "therap", "medic", "health", "biotech", "bioscience", "biolog", "biopharm", "genom", "genetic", "oncolog", "surgic", "diagnos", "clinic", "vaccin", "immun", "dental", "hospital", "cardio", "neuro", "ophthal", "orthop"],
+  "families": {
+    "_note": "How a trial sponsor or FDA applicant is tied to the listed company that owns it, when no annual report lists it. Brands are units whose name doesn't contain the parent's.",
+    "says_so": ", an? ([^,]+?) company$|(?:subsidiary|division|affiliate|unit) of (?:the )?([^,]+)$",
+    "unit_words": ["and", "oncology", "development", "research", "commercialization", "global", "biopharma", "pasteur", "behring", "srl", "vaccines", "medicines", "medicine", "biomedical", "operations", "ventures", "innovation", "european", "europe", "japan", "china", "canada", "deutschland", "france", "uk", "ireland", "international", "clinical", "r", "d", "rd", "branded", "products", "ophthalmics", "neuroscience", "genetics", "specialty", "business", "service", "consumer", "care", "vision", "diagnostics", "biotherapies", "genomics", "neurology", "immunology", "rare", "diseases", "disease"],
+    "brands": {
+      "hoffmann la roche": "roche", "genentech": "roche", "f hoffmann la roche": "roche", "chugai pharma": "chugai",
+      "medimmune": "astrazeneca", "acerta": "astrazeneca", "alexion": "astrazeneca", "janssen": "johnson and johnson",
+      "genzyme": "sanofi", "alcon research": "alcon", "h lundbeck": "h lundbeck b shares denma", "jiangsu hengrui": "jiangsu hengrui",
+      "guangdong hengrui": "jiangsu hengrui", "shanghai hengrui": "jiangsu hengrui", "jiangsu hansoh": "hansoh",
+      "beijing innocare": "innocare", "kyowa kirin": "kyowa hakko kogyo", "hutchmed": "hutchmed china"
+    }
+  }
 }

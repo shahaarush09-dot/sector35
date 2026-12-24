@@ -4,7 +4,7 @@ import re
 
 LEGAL = (
     "inc incorporated corp corporation co company ltd limited plc llc lp llp ag sa nv se spa ab as "
-    "asa oyj aktiengesellschaft kgaa gmbh bv pty sarl srl adr de del mass nj ny new"
+    "asa oyj pl aktiengesellschaft kgaa gmbh bv pty sarl srl adr de del mass nj ny new"
 ).split()
 # KGaA separates the two Mercks, so it stays in the name.
 LEGAL.remove("kgaa")
@@ -25,7 +25,8 @@ SAME_WORD = {
     "intl": "international",
     "cos": "companies", "sys": "systems", "svcs": "services", "labs": "laboratories",
     # The FDA cuts names short
-    "pharms": "pharmaceuticals", "pharm": "pharmaceuticals", "therap": "therapeutics",
+    "pharms": "pharmaceuticals", "pharm": "pharmaceuticals",
+    "pharmaceutical": "pharmaceuticals", "therap": "therapeutics",
     "theraps": "therapeutics", "hlthcare": "healthcare", "medcl": "medical", "prods": "products",
     "biopharms": "biopharmaceuticals",
 }  # fmt: skip
@@ -38,6 +39,7 @@ def plain_name(name: str) -> str:
     text = text.replace("kommanditgesellschaft auf aktien", "kgaa")
     text = re.sub(r"\bu\.?\s?s\b\.?", "us", text)
     text = re.sub(r"\ba\s*/\s*s\b|\ba s$", " ", text)
+    text = re.sub(r"\bs a$", " ", text)
     text = re.sub(r"\bs\.\s*a\.|\bn\.\s*v\.|\bs\.\s*p\.\s*a\.", " ", text)
     words = re.sub(r"[^a-z0-9]+", " ", re.sub(r"['\u2019.]", "", text)).split()
     words = [SAME_WORD.get(word, word) for word in words]
