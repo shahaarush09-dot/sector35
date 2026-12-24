@@ -87,8 +87,9 @@ Aarush's statement, 2026-12-24, in his words:
 > I have permission from every data provider this project uses, including Massive, Alpaca and FINRA, to
 > store their data and show it publicly, including raw prices and anything calculated from them.
 
-- **How he got it:** not recorded yet. His message left the place for who said yes at each company,
-  when, and how still to be filled in.
+- **How he got it:** the same way for every company, he says. In person, "top level representatives from
+  each of the companies gave the go ahead" to do whatever he pleases for this project. His advisor
+  brought them in. The advisor stays anonymous. He gave no names or dates.
 - **What he said earlier about FINRA, 2026-12-24:** a FINRA representative told him in person that he may
   use FINRA's data for everything this project needs, including on the public site. The written
   agreement is held by his school, which can't share a copy because of its privacy rules. He and his
@@ -107,8 +108,8 @@ Aarush's statement, 2026-12-24, in his words:
   Aarush's key needs a server, so the options and their cost come in Phase 8.
 - Keys, passwords, login details and drafts are never public.
 
-**Still not covered by the statement:** training a model on Massive prices, which its terms treat apart
-from storing and showing. Ask before Phase 5 trains the raise-risk model on them.
+**Model training:** Massive's terms treat this apart from storing and showing. Aarush's statement covers
+any use for this project, so Phase 5 may train the raise-risk model on its prices.
 
 ## Pulling a provider from the public site
 
@@ -135,5 +136,5 @@ Each provider has a switch in `config/providers.json`. Set `"public": false` and
 ## What this changes
 
 1. Subsector baskets, the Explained Move and factor results can be public, under Aarush's statement.
-2. The raise-risk model isn't trained on Massive prices until Aarush confirms that use.
+2. The raise-risk model may be trained on Massive prices, under the same statement.
 3. Prices reach the site with the features that show them, starting in Phase 2.
