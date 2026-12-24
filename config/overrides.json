@@ -1,3 +1,2109 @@
 {
-  "_note": "Aarush's corrections. An override beats every rule. Key: cik:<number>, or name:<plain name> for a company the SEC doesn't number. Each needs address (or null to take it out), reason, date and by. Each one also becomes a test case."
+  "_note": "Corrections to the rules, by the person or model named in by. An override beats every rule. Key: cik:<number>, or name:<plain name> for a company the SEC doesn't number. Each needs address (or null to take it out), reason, date and by. The tests check that each one is applied.",
+  "name:3sbio": {
+    "address": "A2",
+    "reason": "Sells biologic drugs in China.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:4dmedical": {
+    "address": "C4",
+    "reason": "Lung imaging software and scans.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:amplia therapeutics": {
+    "address": "A5",
+    "reason": "Cancer drugs in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:ascletis pharma": {
+    "address": "A5",
+    "reason": "Obesity and metabolic drugs in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1827401": {
+    "address": "A5",
+    "reason": "Brain drugs in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:basilea pharmaceutica": {
+    "address": "A4",
+    "reason": "Sells antifungal and antibiotic drugs through partners.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:cloudbreak pharma": {
+    "address": "A5",
+    "reason": "Eye drugs in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1274152": {
+    "address": "A1",
+    "reason": "Plasma medicines and vaccines.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:cspc pharmaceuticals group": {
+    "address": "A2",
+    "reason": "Sells branded drugs in China.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1702123": {
+    "address": "A5",
+    "reason": "Heart inflammation drugs in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:chugai pharmaceuticals": {
+    "address": "A1",
+    "reason": "Large Japanese drugmaker, majority owned by Roche.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2094256": {
+    "address": "A5",
+    "reason": "Drugs in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:eurofins scientific": {
+    "address": "B5",
+    "reason": "A laboratory testing group. Much of it is food and environment testing.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:essilorluxottica": {
+    "address": "C6",
+    "reason": "Eyeglass lenses and frames.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:futura medical": {
+    "address": "A2",
+    "reason": "Sells an erectile dysfunction gel.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:genscript biotech": {
+    "address": "B1",
+    "reason": "Gene synthesis and lab reagents. It also owns part of Legend Biotech.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:hangzhou tigermed consulting c": {
+    "address": "B2",
+    "reason": "Runs clinical trials under contract.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1297430": {
+    "address": "C6",
+    "reason": "Eyeglass and contact lenses, endoscopes. It also makes chip materials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1774163": {
+    "address": "A4",
+    "reason": "Sells its own antibody drugs in China.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:kaken pharmaceuticals": {
+    "address": "A2",
+    "reason": "Sells skin and joint drugs in Japan.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:kane biotech": {
+    "address": "C7",
+    "reason": "Wound care products.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:lumos diagnostics holdings": {
+    "address": "B4",
+    "reason": "Rapid tests for use at the point of care.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1446711": {
+    "address": "B3",
+    "reason": "Makes drugs under contract.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:medexus pharmaceuticals": {
+    "address": "A2",
+    "reason": "Sells specialty drugs in North America.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:medical developments international": {
+    "address": "A2",
+    "reason": "Sells an inhaled pain drug.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:merck kgaa": {
+    "address": "A1",
+    "reason": "Drugs and lab supplies. B1 is the other choice, since lab supplies are its largest part.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:newron pharmaceuticals": {
+    "address": "A5",
+    "reason": "Schizophrenia drug in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:nykode therapeutics": {
+    "address": "A5",
+    "reason": "Immune treatments in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:neuren pharmaceuticals": {
+    "address": "A4",
+    "reason": "Earns royalties on its Rett syndrome drug.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:nippon shinyaku": {
+    "address": "A2",
+    "reason": "Sells specialty drugs in Japan.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:ose immunotherapeutics": {
+    "address": "A5",
+    "reason": "Immune treatments in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2059986": {
+    "address": "C7",
+    "reason": "Spinal cord stimulation devices.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:otsuka holdings": {
+    "address": "A1",
+    "reason": "Large Japanese drugmaker with a consumer products arm.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:panbela therapeutics inc new c": {
+    "address": "A5",
+    "reason": "Cancer drugs in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:pentixapharm holdings": {
+    "address": "A5",
+    "reason": "Radioactive drugs in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1911582": {
+    "address": "B2",
+    "reason": "Contract research.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:pharmather holdings": {
+    "address": "A5",
+    "reason": "Ketamine drugs in development.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1624422": {
+    "address": "A5",
+    "reason": "Phage treatments in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:pyc therapeutics": {
+    "address": "A6",
+    "reason": "RNA drugs in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:rohto pharmaceuticals": {
+    "address": null,
+    "reason": "Mostly skin care and eye drops sold over the counter, and consumer health stays out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:sernova biotherapeutics": {
+    "address": "A6",
+    "reason": "Cell therapy for diabetes in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:sichuan kelun biotech biopharm": {
+    "address": "A4",
+    "reason": "Antibody drug conjugates, with first products on sale in China.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:sorrento therapeutics": {
+    "address": "A5",
+    "reason": "Drugs in trials. It went through bankruptcy.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1625751": {
+    "address": "A2",
+    "reason": "Sells licensed cancer drugs in Japan.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1715801": {
+    "address": "B1",
+    "reason": "Lab instruments and bioprocess supplies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1794363": {
+    "address": "B1",
+    "reason": "Bioprocess supplies for drug makers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:shanghai fosun pharmaceuticals": {
+    "address": "A2",
+    "reason": "Sells branded and generic drugs in China.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:sigma healthcare": {
+    "address": "G2",
+    "reason": "Owns the Chemist Warehouse pharmacies, and wholesales drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1604982": {
+    "address": "A2",
+    "reason": "Sells branded and generic drugs in China.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1556605": {
+    "address": "G1",
+    "reason": "The largest drug distributor in China.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:sonic healthcare": {
+    "address": "B5",
+    "reason": "Clinical laboratories.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:sonova holdings": {
+    "address": "C7",
+    "reason": "Hearing aids and cochlear implants.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:starpharma holdings": {
+    "address": "A5",
+    "reason": "Drug delivery technology in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1877778": {
+    "address": "A5",
+    "reason": "Rare disease drugs in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2124403": {
+    "address": "A5",
+    "reason": "Lung fibrosis drug in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1712803": {
+    "address": "B3",
+    "reason": "Develops and makes biologic drugs under contract.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:wuxi apptec": {
+    "address": "B3",
+    "reason": "Makes drugs under contract, and also does contract research (B2).",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1220286": {
+    "address": "A2",
+    "reason": "A Chinese drugmaker with its own antibiotic. It stopped reporting in 2009.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:american medical technologies": {
+    "address": "C6",
+    "reason": "Made dental lasers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:bg medicine": {
+    "address": "B4",
+    "reason": "Sold a blood test for heart failure risk.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:caliber imaging and diagnostics": {
+    "address": "C4",
+    "reason": "Made skin imaging microscopes.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1776073": {
+    "address": "G4",
+    "reason": "Sells CBD products.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:crism therapeutics": {
+    "address": "A5",
+    "reason": "A brain cancer drug implant in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1790693": {
+    "address": "C6",
+    "reason": "Software that reads eye scans for disease.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1356914": {
+    "address": null,
+    "reason": "Sells nutritional supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1752524": {
+    "address": "G4",
+    "reason": "Grew cannabis in Canada.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:797564": {
+    "address": null,
+    "reason": "No working business to place. It stopped reporting to the SEC in November 2025.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:872610": {
+    "address": "B1",
+    "reason": "Sells lab test kits that replace animal testing.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1859035": {
+    "address": null,
+    "reason": "A blank check company with no business of its own.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2038166": {
+    "address": "A5",
+    "reason": "Cancer drugs in development, with no product sales.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1839730": {
+    "address": "D2",
+    "reason": "Ran primary care clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2147497": {
+    "address": "B4",
+    "reason": "The new parent of Scipher, which sells a blood test, and of Chemomab. Scipher is the accounting buyer.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2149535": {
+    "address": "A5",
+    "reason": "The new parent of Caldera, with a bowel disease antibody in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2058261": {
+    "address": "B4",
+    "reason": "Develops a urine test for early cancer detection.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2076192": {
+    "address": null,
+    "reason": "A blank check company with no business of its own.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2078148": {
+    "address": "B3",
+    "reason": "Develops and makes drug ingredients, and offers contract manufacturing.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:943819": {
+    "address": "C7",
+    "reason": "Makes sleep and breathing devices. It doesn't provide home care.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1673743": {
+    "address": "E4",
+    "reason": "Sells joint and muscle care to self-insured employers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1802255": {
+    "address": "E3",
+    "reason": "A pharmacy that serves long-term care homes. It doesn't run the homes.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1671858": {
+    "address": "A4",
+    "reason": "Its neffy nasal spray sold $77 million in the first nine months of 2026.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1386570": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1314102": {
+    "address": "A5",
+    "reason": "Sold its eye product and is back to trials. Twelve-month revenue is about $3 million.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1326732": {
+    "address": "A5",
+    "reason": "Its revenue is partner payments and royalties. It sells no drug of its own.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1072379": {
+    "address": "A6",
+    "reason": "Its product is made from the patient's own immune cells.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1807120": {
+    "address": "A5",
+    "reason": "Its drugs are small molecules, not gene or RNA treatments.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1004724": {
+    "address": "D3",
+    "reason": "Mostly runs nursing and senior homes now. Its real estate segment is smaller.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1779578": {
+    "address": "A3",
+    "reason": "Its drug products are ingredients and off-patent medicines, not its own new drug. It also owns insurance technology.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1892316": {
+    "address": "D2",
+    "reason": "Resells outpatient preventive care in China. It makes no heart device.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1454176": {
+    "address": null,
+    "reason": "A South African food and clothing company. The device records belong to a different AVI.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:basf": {
+    "address": null,
+    "reason": "A chemicals company.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1144225": {
+    "address": "C5",
+    "reason": "Sells glucose test strips for home use. Last annual report is from 2013.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1898718": {
+    "address": "D2",
+    "reason": "Runs ambulances and care outside the hospital. Billing is not its business. No subsector fits exactly.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1591165": {
+    "address": "A6",
+    "reason": "Its main product is a stem cell treatment for wounds. Last annual report is from 2023.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:kaneka": {
+    "address": null,
+    "reason": "A chemicals company with a small medical unit.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1133519": {
+    "address": "A2",
+    "reason": "Sells its own heart drugs, such as Aggrastat.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1893645": {
+    "address": "C7",
+    "reason": "Its nasal gels are expected to be regulated as devices, not drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:811212": {
+    "address": "B1",
+    "reason": "Sells cell processing machines and supplies to labs and cell banks. Contract manufacturing was only starting.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:tosoh": {
+    "address": null,
+    "reason": "A chemicals company with a small diagnostics unit.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:64803": {
+    "address": "E1",
+    "reason": "Its Aetna plans cover commercial, Medicare and Medicaid members, and it also owns a large drug benefit manager.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1037868": {
+    "address": null,
+    "reason": "An industrial instruments company. Medical is one of several end markets.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:313927": {
+    "address": null,
+    "reason": "Sells household and personal care products.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1809616": {
+    "address": "A2",
+    "reason": "Sells its own branded traditional Chinese medicines.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1802768": {
+    "address": "A4",
+    "reason": "Lives on royalties from approved drugs, not on a trial pipeline. No subsector fits exactly.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1865782": {
+    "address": "E3",
+    "reason": "Pharmacy was 88% of revenue in the first nine months of 2026.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1792044": {
+    "address": "A3",
+    "reason": "Mostly off-patent brands and generics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:785161": {
+    "address": "D3",
+    "reason": "Runs rehabilitation hospitals, which are post-acute care.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:885590": {
+    "address": "A2",
+    "reason": "A specialty drug seller. It is not a large diversified drugmaker.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1110803": {
+    "address": "B1",
+    "reason": "Sells gene sequencing machines and supplies to labs. It runs few tests itself.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1232524": {
+    "address": "A2",
+    "reason": "A focused seller of branded sleep, epilepsy and cancer drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1821825": {
+    "address": "A2",
+    "reason": "Mostly branded women's health and older brands. Biosimilars are a smaller part.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1088856": {
+    "address": "A2",
+    "reason": "A focused seller of one specialty drug for a hormone disease.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1826470": {
+    "address": null,
+    "reason": "A pet store chain. Vet care is a small part.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:874015": {
+    "address": "A6",
+    "reason": "Its drugs are RNA-targeted, which comes before stage.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1039065": {
+    "address": null,
+    "reason": "Mostly airport and cargo security scanners. Healthcare is the smallest of three divisions.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1588978": {
+    "address": "C3",
+    "reason": "Makes a surgical robot for prostate surgery.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1295947": {
+    "address": null,
+    "reason": "Sells over-the-counter consumer brands. Consumer health stays out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1001316": {
+    "address": "A4",
+    "reason": "One approved drug of its own, Briumvi, brings in nearly all revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:313143": {
+    "address": "C7",
+    "reason": "Sells plasma, blood bank and hospital supplies. Heart products are only part of one segment.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:893949": {
+    "address": "D4",
+    "reason": "Newborn and maternity doctors who work in hospitals, not online care.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1738906": {
+    "address": "G1",
+    "reason": "Wholesale to pharmacies was 97.5% of 2025 revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1839998": {
+    "address": "D4",
+    "reason": "A network of cancer clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1822479": {
+    "address": "C7",
+    "reason": "Sterilizes medical devices for their makers. STERIS, its closest rival, is here too.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1021561": {
+    "address": null,
+    "reason": "Sells beauty products and supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1802665": {
+    "address": "A2",
+    "reason": "A focused seller of one branded sleep drug.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1023024": {
+    "address": "A2",
+    "reason": "Rare disease and brands brought in $476 million in the first nine months of 2026, against $318 million from generics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1076930": {
+    "address": "C7",
+    "reason": "Makes parts for medical and industrial equipment. It is not a surgical robot company.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1872789": {
+    "address": "C5",
+    "reason": "Makes pen needles and syringes for people who inject insulin.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1611115": {
+    "address": "E4",
+    "reason": "Sells chronic care programs to employers and health plans. It manages no drug benefit.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1360214": {
+    "address": "A2",
+    "reason": "Sells a group of branded eye drugs, mostly bought from others.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1479681": {
+    "address": "D1",
+    "reason": "Its hospital division was 96% of revenue in the first nine months of 2026.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:886744": {
+    "address": "A4",
+    "reason": "Its drug Rytelo sold $169 million in the first nine months of 2026.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1016504": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1124524": {
+    "address": "B1",
+    "reason": "Sells tools, equipment or services to labs and drug makers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1401667": {
+    "address": "A4",
+    "reason": "One drug of its own brings in nearly all revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1723464": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:930826": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1056358": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1098972": {
+    "address": "A5",
+    "reason": "Sells no drug of its own yet. Partner money is its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1119774": {
+    "address": "A5",
+    "reason": "Sells no drug of its own yet. Partner money is its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1281721": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1501108": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1501697": {
+    "address": "A5",
+    "reason": "Product sales are under $25 million over twelve months.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1562733": {
+    "address": null,
+    "reason": "Sells consumer products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1658678": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1730463": {
+    "address": "A6",
+    "reason": "Its lead products are cell or gene treatments, which comes before stage.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1752828": {
+    "address": "A6",
+    "reason": "Its lead products are cell or gene treatments, which comes before stage.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1917595": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2021390": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2068427": {
+    "address": "A5",
+    "reason": "Sells no drug of its own yet. Partner money is its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2071868": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2073669": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:904868": {
+    "address": "D1",
+    "reason": "Hospitals bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:944809": {
+    "address": "B5",
+    "reason": "Routine lab testing is its largest business.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:cosmo pharmaceuticals": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:daiichi sankyo": {
+    "address": "A1",
+    "reason": "A large Japanese drugmaker with products across several diseases.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:daito pharmaceuticals": {
+    "address": "A3",
+    "reason": "Mostly generics or copies of biologic drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:eisai": {
+    "address": "A1",
+    "reason": "A large Japanese drugmaker with products across several diseases.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:genus": {
+    "address": "A8",
+    "reason": "Sells pig and cattle genetics to farmers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:guerbet": {
+    "address": "A2",
+    "reason": "Sells contrast dyes used in scans, which are drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:ipsen": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:livzon pharmaceuticals group in": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:mayne pharma group": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:otsuka": {
+    "address": null,
+    "reason": "An IT company. The records belong to Otsuka the drugmaker.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:shanghai henlius biotech": {
+    "address": "A3",
+    "reason": "Mostly generics or copies of biologic drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1055726": {
+    "address": "A6",
+    "reason": "Its lead products are cell or gene treatments, which comes before stage.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1321834": {
+    "address": null,
+    "reason": "Its main business is now computing for blockchain.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1345099": {
+    "address": "A6",
+    "reason": "Its lead products are cell or gene treatments, which comes before stage.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1430306": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1736730": {
+    "address": "A6",
+    "reason": "Its lead products are cell or gene treatments, which comes before stage.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1980845": {
+    "address": "A6",
+    "reason": "Its lead products are cell or gene treatments, which comes before stage.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1997038": {
+    "address": "A7",
+    "reason": "AI-led drug discovery is its main pitch.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2100782": {
+    "address": "A7",
+    "reason": "AI-led drug discovery is its main pitch.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:749647": {
+    "address": "A6",
+    "reason": "Its lead products are cell or gene treatments, which comes before stage.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:827871": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1060426": {
+    "address": "A2",
+    "reason": "Sells pain drugs in China.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1157075": {
+    "address": "A6",
+    "reason": "Its lead products are cell or gene treatments, which comes before stage.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1213809": {
+    "address": "B1",
+    "reason": "Sells tools, equipment or services to labs and drug makers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1265521": {
+    "address": "D6",
+    "reason": "Care or prescriptions sold online.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1326110": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1370053": {
+    "address": "A4",
+    "reason": "Lives on royalties from approved drugs since it split off its pipeline. No subsector fits exactly.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1374328": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1412558": {
+    "address": "B2",
+    "reason": "Does drug research for other companies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1420108": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1438569": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1446159": {
+    "address": null,
+    "reason": "Its main business is now computing power for artificial intelligence.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1470915": {
+    "address": "G1",
+    "reason": "Mostly wholesales drugs or medical supplies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1474835": {
+    "address": "A3",
+    "reason": "Mostly generics or copies of biologic drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1497253": {
+    "address": "B2",
+    "reason": "Does drug research for other companies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1509745": {
+    "address": null,
+    "reason": "Its main business is now privacy technology and digital assets.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1514946": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1567529": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1571934": {
+    "address": null,
+    "reason": "Its main business is now holding digital assets.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1583771": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1596812": {
+    "address": "A6",
+    "reason": "Its lead products are cell or gene treatments, which comes before stage.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1604191": {
+    "address": null,
+    "reason": "Its main business is now energy technology.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1612042": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1630176": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1715925": {
+    "address": "A7",
+    "reason": "AI-led drug discovery is its main pitch.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1723059": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1723980": {
+    "address": "A2",
+    "reason": "Sells its own branded Chinese medicines.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1796129": {
+    "address": null,
+    "reason": "Its main business is now computing power for artificial intelligence.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1818382": {
+    "address": "A6",
+    "reason": "Its lead products are cell or gene treatments, which comes before stage.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1819253": {
+    "address": "D4",
+    "reason": "Runs or supports a set of specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1828316": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1829247": {
+    "address": "A7",
+    "reason": "AI-led drug discovery is its main pitch.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1832038": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1832415": {
+    "address": "D6",
+    "reason": "Care or prescriptions sold online.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1836564": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1842625": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1851860": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1861657": {
+    "address": null,
+    "reason": "Its main business is now holding digital assets.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1865127": {
+    "address": "B3",
+    "reason": "Makes drugs for other companies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1874252": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2007191": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2020737": {
+    "address": null,
+    "reason": "Sells consumer products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2023311": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2027329": {
+    "address": "B3",
+    "reason": "Makes drugs for other companies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2125904": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:727510": {
+    "address": null,
+    "reason": "Now makes sausage casings, after Viskase merged into Enzon.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:768408": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:882291": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:890725": {
+    "address": null,
+    "reason": "Sells consumer products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:bavarian nordic": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:camurus": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:carsgen therapeutics holdings": {
+    "address": "A6",
+    "reason": "Its lead products are cell or gene treatments, which comes before stage.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:innocare pharma": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:jcr pharmaceuticals": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:kissei pharmaceuticals": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:luye pharma group": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:ono pharmaceuticals": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:seikagaku": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:shanghai pharmaceuticals holdi": {
+    "address": "G1",
+    "reason": "Mostly wholesales drugs or medical supplies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:swedish orphan biovitrum": {
+    "address": "A4",
+    "reason": "Its own approved products bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:toray industries": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1421642": {
+    "address": "A5",
+    "reason": "Its lead drug is a small molecule for muscle disease.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1421876": {
+    "address": "A5",
+    "reason": "It dropped its cell therapy work.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1835022": {
+    "address": "A5",
+    "reason": "Its lead treatment is a biologic, not a cell therapy.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1200375": {
+    "address": "B1",
+    "reason": "Sells tools, equipment or services to labs and drug makers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1287098": {
+    "address": "B1",
+    "reason": "Sells tools, equipment or services to labs and drug makers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1759186": {
+    "address": null,
+    "reason": "Its main business is now holding digital assets.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1828253": {
+    "address": "A7",
+    "reason": "AI-led drug discovery is its main pitch.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1838716": {
+    "address": null,
+    "reason": "Now buys defense and security companies. Its drug program is secondary.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1205922": {
+    "address": "A5",
+    "reason": "Its lead drugs are ordinary molecules or antibodies, and the discovery platform isn't the main pitch.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1400118": {
+    "address": "A5",
+    "reason": "Its lead drugs are ordinary molecules or antibodies, and the discovery platform isn't the main pitch.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1549595": {
+    "address": "A5",
+    "reason": "Its lead drugs are ordinary molecules or antibodies, and the discovery platform isn't the main pitch.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1701478": {
+    "address": "A5",
+    "reason": "Its lead treatment is an engineered skin bacterium in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1706431": {
+    "address": "A5",
+    "reason": "Its lead drugs are ordinary molecules or antibodies, and the discovery platform isn't the main pitch.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1826457": {
+    "address": "A5",
+    "reason": "Its lead drugs are ordinary molecules or antibodies, and the discovery platform isn't the main pitch.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1760854": {
+    "address": "A5",
+    "reason": "Its lead product is a physical particle that boosts radiation, still in trials.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1758530": {
+    "address": "D4",
+    "reason": "Runs or supports a set of specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:3124": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:849146": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1001907": {
+    "address": null,
+    "reason": "Makes detectors for security checks, not lab tools.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1043961": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1982708": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:771856": {
+    "address": "B2",
+    "reason": "Does drug research for other companies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:73290": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1416876": {
+    "address": "D4",
+    "reason": "Runs or supports a set of specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1737523": {
+    "address": null,
+    "reason": "Mostly sells industrial chemicals in Malaysia.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1876431": {
+    "address": null,
+    "reason": "Its main product is now IM8, a consumer supplement, and supplements stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:806517": {
+    "address": "B5",
+    "reason": "Routine lab testing is its largest business.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:shield therapeutics": {
+    "address": "A4",
+    "reason": "One drug of its own brings in nearly all revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:siemens": {
+    "address": null,
+    "reason": "An industrial group. Its healthcare arm, Siemens Healthineers, is listed on its own.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:sienna biopharmaceuticals": {
+    "address": "A5",
+    "reason": "A drug company with no meaningful product sales.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1289340": {
+    "address": "C3",
+    "reason": "Makes robots that steer catheters.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1020214": {
+    "address": "C7",
+    "reason": "Makes blood safety supplies for blood centers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1027838": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1175151": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1446690": {
+    "address": "G1",
+    "reason": "Mostly wholesales drugs or medical supplies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1468440": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1543637": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1779128": {
+    "address": "C7",
+    "reason": "Moves donor organs for transplants. TransMedics, its closest peer, is here too.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1831868": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1837821": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1870144": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1883788": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:larsen and toubro": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:tdk": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1320869": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1409916": {
+    "address": "D2",
+    "reason": "Runs same-day surgery or radiation centers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1575142": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1607962": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1445168": {
+    "address": null,
+    "reason": "Healthcare is a small part of the business.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1648512": {
+    "address": "B1",
+    "reason": "Sells tools, equipment or services to labs and drug makers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:16988": {
+    "address": null,
+    "reason": "Healthcare is a small part of the business.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:eizo": {
+    "address": null,
+    "reason": "Healthcare is a small part of the business.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:konica minolta": {
+    "address": null,
+    "reason": "Healthcare is a small part of the business.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:nanosonics": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:888721": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:olympus": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1369290": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1446655": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1778922": {
+    "address": "A5",
+    "reason": "A drug company with no meaningful product sales.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1826779": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2066836": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:884269": {
+    "address": null,
+    "reason": "Mostly makes building supplies. Protective clothing is the smaller part.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:910638": {
+    "address": null,
+    "reason": "A 3D printing company. Dental and medical parts are less than half.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:noritake": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:nsi": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1006045": {
+    "address": "C6",
+    "reason": "Makes eye lasers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1005286": {
+    "address": "B3",
+    "reason": "Makes drugs for other companies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1134765": {
+    "address": null,
+    "reason": "Sells consumer products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1417926": {
+    "address": "D4",
+    "reason": "Runs or supports a set of specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1447100": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1543726": {
+    "address": "C5",
+    "reason": "Makes patient monitors.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1610853": {
+    "address": null,
+    "reason": "Its main business is now holding digital assets.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1704287": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1757143": {
+    "address": "D4",
+    "reason": "Runs or supports a set of specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1799011": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2087852": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:33113": {
+    "address": null,
+    "reason": "Makes pilot training simulators.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:724004": {
+    "address": "B1",
+    "reason": "Sells tools, equipment or services to labs and drug makers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:biotron": {
+    "address": "A5",
+    "reason": "A drug company with no meaningful product sales.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:grand pharmaceuticals group lim": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:gunze": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:kao": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:knight therapeutics": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:life": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:mochida pharmaceuticals": {
+    "address": "A2",
+    "reason": "A focused seller of branded drugs.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:optim": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:valeo": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:vesta": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "name:ya man": {
+    "address": null,
+    "reason": "Not a healthcare company. FDA records for a small or similarly named business pulled it in.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:70487": {
+    "address": "F1",
+    "reason": "Sells patient survey and feedback software to hospitals.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1472072": {
+    "address": "D4",
+    "reason": "Runs or supports a set of specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1870940": {
+    "address": "D4",
+    "reason": "Runs or supports a set of specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1488917": {
+    "address": "C7",
+    "reason": "Its devices don't belong to the heart, bone, eye or imaging groups.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1829667": {
+    "address": "A5",
+    "reason": "A drug company with no meaningful product sales.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1799191": {
+    "address": "D4",
+    "reason": "Runs or supports a set of specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1799207": {
+    "address": "D1",
+    "reason": "Hospitals bring in most of its revenue.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:744825": {
+    "address": "D2",
+    "reason": "Runs same-day surgery or radiation centers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1292490": {
+    "address": null,
+    "reason": "Sells consumer products, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1467808": {
+    "address": "D4",
+    "reason": "Stores cord blood for families, like Cryo-Cell.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1628945": {
+    "address": "B4",
+    "reason": "Develops or sells diagnostic tests.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1713210": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1822359": {
+    "address": "D2",
+    "reason": "Runs medical transport and mobile care. No subsector fits exactly.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1837254": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1946573": {
+    "address": null,
+    "reason": "Its main business is now holding digital assets.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1956439": {
+    "address": null,
+    "reason": "Runs a sports event, not a health service.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:787253": {
+    "address": null,
+    "reason": "Sells dietary supplements, which stay out.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1138476": {
+    "address": "F2",
+    "reason": "Manages medical costs for workers' compensation.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:2069604": {
+    "address": "D4",
+    "reason": "Runs or supports a set of specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1760026": {
+    "address": "D4",
+    "reason": "Runs or supports a set of specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1771007": {
+    "address": null,
+    "reason": "A chain of medical schools in Brazil. That is education.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1861795": {
+    "address": "F3",
+    "reason": "Sells healthcare data, mostly to drug and device makers.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1976695": {
+    "address": "D6",
+    "reason": "Care or prescriptions sold online.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1702318": {
+    "address": "G1",
+    "reason": "Mostly wholesales drugs or medical supplies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1920406": {
+    "address": null,
+    "reason": "Its main business is now holding digital assets.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:319016": {
+    "address": "C2",
+    "reason": "Distributes bone and joint implants.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1856084": {
+    "address": "G1",
+    "reason": "Mostly wholesales drugs or medical supplies.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  },
+  "cik:1930313": {
+    "address": "D4",
+    "reason": "Runs or supports a set of specialty clinics.",
+    "date": "2026-12-24",
+    "by": "Claude"
+  }
 }
