@@ -22,7 +22,8 @@
 - Placement in 37 subsectors, cannabis now its own: 1,514 companies placed, 537 with high confidence. Blind accuracy 81%, or
   88% where confidence is high. The 95% target isn't met (`docs/methods/placing-companies.md`)
 - Two years of daily closes: 501 sessions, 2024-12-23 to 2026-12-22, no trading day missing. The 496
-  older ones are only on this computer (`private/backfill`), so they need a copy in `sector35-data`
+  older ones are in `private/backfill` and on the `price-history` branch of `sector35-data`, checked file
+  by file. That branch still has to be merged into its `main`, after the first unattended night
 - Left: subsidiary lists, revenue by segment, and Aarush's review of the placements
 
 ## Not proven yet
