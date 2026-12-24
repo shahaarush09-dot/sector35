@@ -59,3 +59,5 @@ Small decisions made while building, with the reason. Aarush can reverse any of 
 | 2026-12-24 | Share classes are added up from the front page when the SEC's feed has no count. An unclear list of classes gives no number | The feed drops anything split by class, so Regeneron and 87 others had no market value |
 | 2026-12-24 | A public float is a mistake if it's about 1,000 times under its own past and under 10 cents a share | PTC Therapeutics typed $3.35 billion in thousands, which put it in the smallest size band. Waters and Accuray made the opposite mistake in older reports, so history alone can't decide |
 | 2026-12-24 | A browser that has logged in before gets its own five tries, marked by a signed cookie that opens nothing | A stranger's wrong guesses could lock Aarush out |
+| 2026-12-24 | A ticker change from Massive counts only if our own prices or an SEC listing agree | Its list says Teva changed ticker in September 2026, which our prices show is wrong |
+| 2026-12-24 | Finished work waits on `phase-1` until the two unattended nights are done | The gate is meant to test the job that is already running |
