@@ -1,9 +1,9 @@
 {
  "schema": "manifest/v0",
- "run_id": "51661853938",
+ "run_id": "51665297483",
  "run_date": "2026-12-24",
- "started_at": "2026-12-24T20:33:06.696648Z",
- "finished_at": "2026-12-24T20:33:07.569770Z",
+ "started_at": "2026-12-24T21:00:13.981459Z",
+ "finished_at": "2026-12-24T21:00:14.615171Z",
  "sources": [
   {
    "id": "treasury_real_yields",
@@ -34,7 +34,7 @@
    "source": "Reported financials",
    "state": "fresh",
    "as_of": "2026-12-24",
-   "rows": 14996,
+   "rows": 14981,
    "reason": null
   },
   {
@@ -42,7 +42,7 @@
    "source": "Deals, exits, listings and name changes",
    "state": "fresh",
    "as_of": "2026-12-24",
-   "rows": 2748,
+   "rows": 2690,
    "reason": null
   },
   {
@@ -50,7 +50,7 @@
    "source": "Names not on the list, and why",
    "state": "fresh",
    "as_of": "2026-12-24",
-   "rows": 2117,
+   "rows": 2118,
    "reason": null
   },
   {
