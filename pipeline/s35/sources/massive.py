@@ -1,11 +1,15 @@
 """One day of closes for the whole US market. Licensed: private repo and private job only."""
 
-from datetime import date
+from collections.abc import Callable
+from datetime import date, datetime
+from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 import polars as pl
 
+from s35.actions import DIVIDENDS, SPLITS
 from s35.calendar import new_york_time
-from s35.http import BadPayload, SourceClient
+from s35.http import BadPayload, Fetched, SourceClient
 
 URL = "https://api.massive.com/v2/aggs/grouped/locale/us/market/stocks/{day}"
 FIELDS = {
@@ -55,3 +59,83 @@ def whole_market_day(
         known_at=pl.lit(new_york_time(day, 20, 15)),
         fetched_at=pl.lit(got.fetched_at),
     )
+
+
+ACTIONS = "https://api.massive.com/v3/reference/{kind}"
+MAX_PAGES = 200
+
+
+def _pages(kind: str, params: dict[str, str], client: SourceClient, key: str) -> list[Fetched]:
+    """The next page's link comes back in the answer. Only its cursor is used, so our key can't be
+    sent anywhere else."""
+    pages: list[Fetched] = []
+    cursor: dict[str, str] = {}
+    while len(pages) < MAX_PAGES:
+        got = client.get(
+            ACTIONS.format(kind=kind),
+            {**params, **cursor, "limit": "1000", "apiKey": key},
+            expect="json",
+        )
+        pages.append(got)
+        found = parse_qs(urlsplit(got.json().get("next_url") or "").query).get("cursor")
+        if not found:
+            return pages
+        cursor = {"cursor": found[0]}
+    raise BadPayload(f"more than {MAX_PAGES} pages of {kind}")
+
+
+def _known(effective: date, fetched_at: datetime) -> datetime:
+    """There is no announcement date, so the start of the day it took effect is the latest."""
+    return min(fetched_at, new_york_time(effective, 0, 0))
+
+
+def _actions(
+    kind: str,
+    day_field: str,
+    first: date,
+    last: date,
+    client: SourceClient,
+    key: str,
+    read: Callable[[dict[str, Any]], dict[str, Any]],
+) -> list[dict[str, Any]]:
+    params = {f"{day_field}.gte": first.isoformat(), f"{day_field}.lte": last.isoformat()}
+    rows: dict[str, dict[str, Any]] = {}
+    for got in _pages(kind, params, client, key):
+        for item in got.json().get("results") or []:
+            day = date.fromisoformat(item[day_field])
+            rows[item["id"]] = {
+                "id": item["id"],
+                "symbol": item["ticker"],
+                "effective_on": day,
+                "source": "Massive",
+                "source_url": got.source_url,
+                "period": day,
+                "known_at": _known(day, got.fetched_at),
+                "fetched_at": got.fetched_at,
+            } | read(item)
+    return list(rows.values())
+
+
+def splits(first: date, last: date, client: SourceClient, key: str) -> pl.DataFrame:
+    def read(item: dict[str, Any]) -> dict[str, Any]:
+        before, after = item["split_from"], item["split_to"]
+        if not (before > 0 and after > 0):
+            raise BadPayload(f"a split with no ratio, id {item['id']}")
+        return {"split_from": float(before), "split_to": float(after)}
+
+    rows = _actions("splits", "execution_date", first, last, client, key, read)
+    return pl.DataFrame(rows, schema=SPLITS)
+
+
+def dividends(first: date, last: date, client: SourceClient, key: str) -> pl.DataFrame:
+    def read(item: dict[str, Any]) -> dict[str, Any]:
+        paid = item.get("pay_date")
+        return {
+            "amount": item["cash_amount"],
+            "currency": item.get("currency"),
+            "kind": item.get("dividend_type"),
+            "pay_date": date.fromisoformat(paid) if paid else None,
+        }
+
+    rows = _actions("dividends", "ex_dividend_date", first, last, client, key, read)
+    return pl.DataFrame(rows, schema=DIVIDENDS)

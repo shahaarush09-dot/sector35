@@ -136,3 +136,40 @@ def test_a_huge_backlog_is_worked_through_in_parts_and_says_so(tmp_path):
     report = run_private(date(2026, 12, 23), tmp_path, prices, trials)
     assert not report.ok
     assert any("still missing" in line for line in report.lines)
+
+
+def night(tmp_path, day=date(2026, 12, 23), **extra):
+    return nightly_private.run_private(day, tmp_path, prices, trials, today=day, **extra)
+
+
+def test_the_registrys_own_date_is_kept_with_each_run(tmp_path):
+    """ClinicalTrials.gov asks anyone showing its data to say when it was processed."""
+    night(tmp_path, registry_date=lambda: "2026-12-22T09:00:05")
+    [run] = read_dataset(tmp_path, "trials/runs").to_dicts()
+    assert run["registry_date"] == "2026-12-22T09:00:05"
+
+
+def test_splits_are_stored_once_a_night_and_failures_dont_stop_prices(tmp_path):
+    frame = pl.DataFrame({"id": ["s1"], "symbol": ["XLV"], "known_at": [AT], "fetched_at": [AT],
+                          "source_url": ["x"]})  # fmt: skip
+    report = night(tmp_path, actions={"splits": lambda _: frame, "dividends": fail})
+    assert not report.ok
+    assert partition_days(tmp_path, "actions/splits") == {date(2026, 12, 23)}
+    assert partition_days(tmp_path, "prices/daily")
+    again = night(tmp_path, actions={"splits": fail})
+    assert again.ok
+    assert "splits: tonight is already stored" in again.lines
+
+
+def test_actions_are_skipped_for_a_past_date(tmp_path):
+    report = nightly_private.run_private(
+        date(2026, 12, 22), tmp_path, prices, trials,
+        today=date(2026, 12, 23), actions={"splits": fail},
+    )  # fmt: skip
+    assert report.ok
+
+
+def test_market_value_runs_last_and_logs_only_counts(tmp_path):
+    report = night(tmp_path, value=lambda root: f"{len(partition_days(root, 'prices/daily'))} days")
+    assert report.lines[-1].startswith("market value: ")
+    assert "123.45" not in " ".join(report.lines)

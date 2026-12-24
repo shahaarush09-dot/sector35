@@ -10,6 +10,7 @@ import polars as pl
 from s35.http import BadPayload, SourceClient
 
 URL = "https://clinicaltrials.gov/api/v2/studies"
+VERSION = "https://clinicaltrials.gov/api/v2/version"
 SCOPE = "AREA[LeadSponsorClass]INDUSTRY AND (AREA[Phase]PHASE2 OR AREA[Phase]PHASE3)"
 ACTIVE = "RECRUITING|ACTIVE_NOT_RECRUITING|NOT_YET_RECRUITING|ENROLLING_BY_INVITATION|SUSPENDED"
 # A stopped trial drops out of the active list, so recent updates of any status are read as well.
@@ -109,6 +110,11 @@ def fetch_trials(
         client, {"filter.advanced": f"{SCOPE} AND AREA[LastUpdatePostDate]RANGE[{since},MAX]"}
     )
     return pl.concat([active, updated]).unique("nct_id", keep="last").sort("nct_id")
+
+
+def registry_date(client: SourceClient) -> str:
+    """When the registry last processed its data. Its terms ask us to show this."""
+    return client.get(VERSION, expect="json").json()["dataTimestamp"]
 
 
 def new_or_changed(tonight: pl.DataFrame, history: pl.DataFrame | None) -> pl.DataFrame:

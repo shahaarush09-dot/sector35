@@ -10,12 +10,13 @@ from pathlib import Path
 
 import polars as pl
 
+from s35.actions import store_new
 from s35.archive import partition_days, write_partition
 from s35.calendar import is_trading_day, today_in_new_york
 from s35.http import BlockedBySource, SourceClient, SourceFailed
 from s35.nightly_private import PRICES
 from s35.settings import load_settings
-from s35.sources.massive import whole_market_day
+from s35.sources.massive import dividends, splits, whole_market_day
 
 # Start a little before the two years Massive promises, to find the true first day.
 HISTORY = timedelta(days=740)
@@ -73,10 +74,16 @@ def main() -> None:
     parser.add_argument(
         "--archive", type=Path, required=True, help="the nightly archive, read only"
     )
+    parser.add_argument("--actions", action="store_true", help="only splits and dividends")
     args = parser.parse_args()
     key = load_settings().require("MASSIVE_API_KEY").get_secret_value()
     client = SourceClient("massive", min_interval_s=12.5, timeout_s=60, max_attempts=3)
     today = today_in_new_york()
+    if args.actions:
+        for kind, fetch in (("splits", splits), ("dividends", dividends)):
+            table = fetch(today - HISTORY, today + timedelta(days=60), client, key)
+            print(f"{kind}: {store_new(args.root, f'actions/{kind}', today, table):,} stored")
+        return
     result = backfill_prices(
         today - HISTORY,
         today - timedelta(days=1),
