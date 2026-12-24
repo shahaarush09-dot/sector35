@@ -558,11 +558,24 @@ For companies with large non-insurance businesses, value those segments separate
 
 **Everything else:** current multiple against its own history and peers, plus what growth or margin the gap implies.
 
+**Tornado chart (Phase 5, inside Priced In).** Move one assumption at a time between its low and its high, and rank the assumptions by their effect on the result. It works for every Priced In model, not only biotech.
+
+- Show the actual low and high on each bar. Every assumption needs a source or the label "Aarush's assumption". Never invent peak sales.
+- Say on the chart that one-at-a-time tests miss interactions.
+- Dragging a bar's end updates the result and re-ranks the bars. Clicking two bars opens a 2D heatmap of that pair, with today's price drawn as a contour line. No 3D.
+
 ### Cash and dilution
 
 - Runway in months = cash and securities / average quarterly operating burn over the last two quarters x 3. *Test: 120 of cash and 24 of quarterly burn gives 15 months.*
 - Show the company's own stated runway next to ours.
 - **Raise risk.** Estimate the chance of a stock offering within 180 days. Start with a transparent logistic model: runway, recent run-up, active shelf registration, time since the last raise, distance to the next catalyst. Train on past offerings, test on later years, and compare against a simple "runway under 12 months" rule. If it doesn't beat the simple rule, ship the simple rule.
+
+**Dilution stress test (Phase 5, beside cash runway).**
+
+- Inputs: raise size, discount, warrant coverage and warrant strike. Start from the company's own past offerings when available, and label them as such.
+- Outputs: new shares, ownership after the raise, ownership if all warrants are exercised, value per share, and months of runway added. No EPS.
+- *Test: price 10, 50M shares, raise 100M at a 20% discount with 50% warrant coverage. That gives 12.5M new shares and 6.25M warrants. An old holder's 100% becomes 80.0%, or 72.7% with the warrants exercised. If equity was worth 500M before, value per share after the raise is 9.60, before counting warrants.*
+- Visual: one ownership bar that splits live as the sliders move, above a cash timeline showing the old and new run-out dates with upcoming catalysts marked.
 
 ### Swing desk
 
@@ -608,6 +621,22 @@ Also build factor views (momentum, value, quality, size, volatility, short inter
 ### Macro desk
 
 Answer one question: **which subsectors care about this?** Estimate each subsector's sensitivity to real yields, credit conditions, the dollar, small-cap risk appetite and medical inflation, with intervals. Hide weak relationships. Use ETF ratios for credit and risk appetite where index data is licensed. Correlation is not cause, so say so.
+
+### Subsector rotation heatmap (Phase 2)
+
+- All 37 subsectors as rows, grouped by pillar. Columns: 1-month and 3-month momentum, valuation against its own history, short interest, revenue growth, and events this week.
+- Use each subsector's own valuation metric, from the tables in 2.6. Show each value and its percentile. Mark thin groups and short histories instead of faking a score.
+- Sort by any column, pin rows to compare, and click through to the subsector. Rows glide to their new rank when sorted.
+- Rotation view: momentum against change in momentum, with a short trail showing where each subsector has been.
+
+### 13F fund tracker (Phase 3)
+
+- Specialist healthcare funds, found by a written rule, such as the share of reported holdings in healthcare. Baker Bros, RA Capital, Perceptive, OrbiMed, RTW and Casdin are test cases, not a list in code. Verify each filer ID.
+- Handle amendments, splits, and the 2023 change from thousands to dollars in reported value. Keep puts and calls separate from shares. Match securities to tickers. **Check the terms on CUSIP data first.**
+- Show new, added, trimmed and exited positions, percent of the fund's reported holdings, and how many specialists own each stock.
+- `known_at` is the filing date. Always show "Holdings as of [date], filed [date]". Say that 13Fs leave out shorts, cash and most foreign holdings.
+- Show ownership as a percentile. No made-up crowding cutoff, and never "smart money", unless a study supports it.
+- Signature visual: a fund-by-stock matrix. Mark size is position weight, and color is the quarterly change. Hover a fund to trace its book, hover a stock to see every holder, and scrub through quarters.
 
 ### Regulatory desk
 
@@ -716,6 +745,15 @@ flag    #B87900           flag    #F2B84B
 
 **Motion.** Only to explain change, such as wells refilling or a rank moving. Respect reduced-motion settings.
 
+### Rules for the four feature views
+
+These cover the rotation heatmap, 13F fund tracker, dilution stress test and tornado chart in 2.7.
+
+- They must look like they belong to the Plate: the same stain colors, type and motion rules. No default chart library look, glow or decoration.
+- Each needs one memorable interaction, a one-sentence takeaway made from the data, a method card, keyboard access, a table view, and proper mobile, empty and stale states.
+- Before building each one, show Aarush two different designs using real data and let him pick.
+- In these four, anything using licensed prices stays out of Open Mode. There, the visitor types in a price.
+
 ### Command bar
 
 `/` opens it anywhere. Fully usable without a mouse.
@@ -781,13 +819,15 @@ Design system, Plate, subsector pages, Package Insert for every stock, command b
 
 Before building, show Aarush three clearly different takes on the Plate using real data and let him pick.
 
-**Gate:** a stranger can find a company and explain its page in two minutes. The publish check catches a deliberately planted raw price and a planted percent move. Live Mode runs through a full trading day without hitting a limit or showing a stale price as live. The first real call is locked.
+Also the **subsector rotation heatmap** and its rotation view (2.7).
+
+**Gate:** a stranger can find a company and explain its page in two minutes. The publish check catches a deliberately planted raw price and a planted percent move. Live Mode runs through a full trading day without hitting a limit or showing a stale price as live. The first real call is locked. For the rotation heatmap, five subsector rows picked at random match values worked out by hand, thin groups and short histories are marked with no score, and Open Mode carries no figure made from a licensed price.
 
 ### Phase 3: The night shift
 
-Filings feed, event classification, Explained Move, Unexplained list, Night Report.
+Filings feed, event classification, Explained Move, Unexplained list, Night Report, and the **13F fund tracker**, both data and page (2.7).
 
-**Gate:** precision and recall published. Aarush reviews 20 recent moves and agrees with at least 16 explanations.
+**Gate:** precision and recall published. Aarush reviews 20 recent moves and agrees with at least 16 explanations. For the 13F tracker, the written rule finds all six test-case funds with verified filer IDs, or explains any it leaves out. Three funds' full position lists match their filings, including one amended filing and one from each side of the 2023 change in units. No view of a past date uses a filing made after it.
 
 ### Phase 4: Catalysts and regulation
 
@@ -797,9 +837,9 @@ Trial change detection, FDA desk, review queue, policy map, policy calendar.
 
 ### Phase 5: Priced In
 
-All valuation versions, ranges, sliders, base rates, runway, raise risk.
+All valuation versions, ranges, sliders, base rates, runway, raise risk, the **dilution stress test** beside runway, and the **tornado chart** inside Priced In (2.7).
 
-**Gate:** every worked test in 2.7 passes. Aarush builds three by hand in a spreadsheet and matches. Raise risk is compared with the simple rule.
+**Gate:** every worked test in 2.7 passes. Aarush builds three by hand in a spreadsheet and matches. Raise risk is compared with the simple rule. The dilution stress test reproduces its worked test in 2.7 exactly, and its starting values link to the company's real offerings. The tornado chart works in every Priced In model, each bar's two ends match the model rerun by hand with that one change, and no assumption lacks a source or the label "Aarush's assumption".
 
 ### Phase 6: Quant lab and swing desk
 
