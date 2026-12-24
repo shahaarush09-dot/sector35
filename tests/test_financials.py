@@ -492,3 +492,44 @@ def test_a_later_filing_cannot_set_aside_an_earlier_revision():
     september = datetime(2025, 9, 15, tzinfo=UTC)
     for rows in ([first, revised], [first, revised, nine]):
         assert as_of(filer(Revenues=rows), september)["value"].to_list() == [10]
+
+
+def test_a_whole_filing_in_the_wrong_scale_is_set_aside():
+    """Universe Pharmaceuticals' 2025 report tags every amount 1,000 times too large."""
+    y23, y24, y25 = (("2022-10-01", "2023-09-30"), ("2023-10-01", "2024-09-30"),
+                     ("2024-10-01", "2025-09-30"))  # fmt: skip
+    facts = filer(
+        Revenues=[
+            said(32_308_735, *y23, "a", "20-F", "2024-01-30"),
+            said(32_308_735, *y23, "b", "20-F", "2025-04-29"),
+            said(23_024_458, *y24, "b", "20-F", "2025-04-29"),
+            said(32_308_735_000, *y23, "c", "20-F", "2026-01-29"),
+            said(23_024_458_000, *y24, "c", "20-F", "2026-01-29"),
+            said(17_858_732_000, *y25, "c", "20-F", "2026-01-29"),
+        ],
+        NetIncomeLoss=[
+            said(-6_161_000, *y23, "a", "20-F", "2024-01-30"),
+            said(-6_161_000, *y23, "b", "20-F", "2025-04-29"),
+            said(-6_161_000_000, *y23, "c", "20-F", "2026-01-29"),
+        ],
+    )
+    good = facts.filter(~pl.col("suspect"))
+    assert set(good["accession"]) == {"a", "b"}
+    assert good["value"].max() == 32_308_735
+
+
+def test_a_company_that_fixes_its_own_scale_is_believed():
+    """One early filing in thousands is the mistake, not the correct ones after it."""
+    y22, y23 = ("2022-01-01", "2022-12-31"), ("2023-01-01", "2023-12-31")
+    facts = filer(
+        Revenues=[
+            said(5_000, *y22, "a", "10-K", "2023-03-01"),
+            said(5_000_000, *y22, "b", "10-K", "2024-03-01"),
+            said(7_000_000, *y23, "b", "10-K", "2024-03-01"),
+        ],
+        NetIncomeLoss=[
+            said(-9_000, *y22, "a", "10-K", "2023-03-01"),
+            said(-9_000_000, *y22, "b", "10-K", "2024-03-01"),
+        ],
+    )
+    assert not facts.filter(pl.col("accession") == "b")["suspect"].any()

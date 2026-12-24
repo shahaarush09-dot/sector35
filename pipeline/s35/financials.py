@@ -2,6 +2,7 @@
 
 import itertools
 import json
+from collections import Counter
 from collections.abc import Mapping
 from datetime import date, datetime, timedelta
 from functools import cache
@@ -110,7 +111,39 @@ def parse_facts(
     ordered = pl.DataFrame(rows, schema=SCHEMA).sort(*SAME_FIGURE, "known_at", "accession")
     before = pl.col("value").shift(1).over(SAME_FIGURE, order_by=["known_at", "accession"])
     versions = ordered.filter(before.is_null() | (before != pl.col("value")))
-    return _set_aside_wrong_units(_set_aside_pieces(_wrong_period(versions)))
+    found = _set_aside_wrong_units(_set_aside_pieces(_wrong_period(versions)))
+    wrong = pl.col("accession").is_in(_wrong_scale(ordered))
+    return found.with_columns(suspect=pl.col("suspect") | wrong)
+
+
+def _wrong_scale(filings: pl.DataFrame) -> list[str]:
+    """Filings whose amounts are exactly 1,000 or 1,000,000 times off what the company had already
+    said about the same periods. It takes two kinds of figure, each said at least twice before, and
+    only earlier filings count. A company that fixes its own early mistake is believed."""
+    money = filings.filter(pl.col("unit").str.len_chars() == 3, pl.col("value") != 0)
+    said: dict[tuple[Any, ...], Counter[float]] = {}
+    wrong = []
+    order = ["known_at", "accession"]
+    for (_, accession), rows in money.sort(order).group_by(order, maintain_order=True):
+        off, same = set(), set()
+        figures = [((*row[:4],), row[4]) for row in rows.select(*SAME_FIGURE[1:], "value").rows()]
+        for figure, value in figures:
+            before = said.get(figure, Counter())
+            for old, times in before.items():
+                if old == value:
+                    same.add(figure[0])
+                elif times >= 2 and times > before[value] and _scaled(old, value):
+                    off.add(figure[0])
+        if len(off) >= 2 and len(off) > len(same - off):
+            wrong.append(accession)
+        for figure, value in figures:
+            said.setdefault(figure, Counter())[value] += 1
+    return wrong
+
+
+def _scaled(one: float, other: float) -> bool:
+    small, large = sorted((abs(one), abs(other)))
+    return large in (small * 1_000, small * 1_000_000)
 
 
 def _set_aside_pieces(facts: pl.DataFrame) -> pl.DataFrame:
