@@ -169,6 +169,21 @@ def test_actions_are_skipped_for_a_past_date(tmp_path):
     assert report.ok
 
 
+def test_ticker_changes_are_read_after_prices_and_before_values(tmp_path):
+    report = night(
+        tmp_path,
+        names=lambda root: f"{len(partition_days(root, 'prices/daily'))} days",
+        value=lambda root: "done",
+    )
+    assert [line.split(":")[0] for line in report.lines[-2:]] == ["ticker changes", "market value"]
+
+
+def test_a_failed_ticker_check_still_values_companies(tmp_path):
+    report = night(tmp_path, names=fail, value=lambda root: "done")
+    assert not report.ok
+    assert report.lines[-1] == "market value: done"
+
+
 def test_market_value_runs_last_and_logs_only_counts(tmp_path):
     report = night(tmp_path, value=lambda root: f"{len(partition_days(root, 'prices/daily'))} days")
     assert report.lines[-1].startswith("market value: ")

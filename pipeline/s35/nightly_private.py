@@ -6,6 +6,7 @@ import sys
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
+from functools import cache
 from pathlib import Path
 
 import polars as pl
@@ -16,7 +17,8 @@ from s35.calendar import missing_sessions, today_in_new_york
 from s35.http import NotThere, SourceClient, SourceFailed
 from s35.market_value import store_values
 from s35.settings import MissingKey, load_settings
-from s35.sources.massive import dividends, splits, whole_market_day
+from s35.sources.massive import dividends, splits, ticker_events, whole_market_day
+from s35.tickers import ask_about_new_tickers
 from s35.trials import fetch_trials, new_or_changed, registry_date
 
 Fetch = Callable[[date], pl.DataFrame]
@@ -111,6 +113,7 @@ def run_private(
     today: date,
     registry_date: Callable[[], str] | None = None,
     actions: Mapping[str, Fetch] | None = None,
+    names: Callable[[Path], str] | None = None,
     value: Callable[[Path], str] | None = None,
 ) -> Report:
     report = Report()
@@ -120,11 +123,12 @@ def run_private(
     if run_date == today:
         for kind, fetch in (actions or {}).items():
             _actions(run_date, root, kind, fetch, report)
-    if value:
-        try:
-            report.say(f"market value: {value(root)}")
-        except Exception as err:
-            report.fail("market value", err)
+    for step, work in (("ticker changes", names), ("market value", value)):
+        if work:
+            try:
+                report.say(f"{step}: {work(root)}")
+            except Exception as err:
+                report.fail(step, err)
     return report
 
 
@@ -152,12 +156,29 @@ def main() -> None:
     def key() -> str:
         return settings.require("MASSIVE_API_KEY").get_secret_value()
 
-    def value(root: Path) -> str:
-        site = SourceClient("our public site", min_interval_s=1, timeout_s=60)
-        tables = [public_table(args.public_url, name, site) for name in ("companies", "figures")]
-        if not all(tables):
+    site = SourceClient("our public site", min_interval_s=1, timeout_s=60)
+
+    @cache
+    def table(name: str) -> list[dict]:
+        return public_table(args.public_url, name, site) or []
+
+    def names(root: Path) -> str:
+        if not table("companies"):
             return "waiting for the public company list"
-        return store_values(root, tables[0], tables[1], datetime.now(UTC))
+        return ask_about_new_tickers(
+            root,
+            table("companies"),
+            table("events"),
+            today,
+            lambda symbol: ticker_events(symbol, massive, key()),
+        )
+
+    def value(root: Path) -> str:
+        if not (table("companies") and table("figures")):
+            return "waiting for the public company list"
+        return store_values(
+            root, table("companies"), table("figures"), datetime.now(UTC), table("events")
+        )
 
     today = today_in_new_york()
     last_run = max(partition_days(args.root, TRIAL_RUNS), default=None)
@@ -177,6 +198,7 @@ def main() -> None:
                 day - timedelta(days=7), day + timedelta(days=60), massive, key()
             ),
         },
+        names=names if args.public_url else None,
         value=value if args.public_url else None,
     )
     sys.exit(0 if report.ok else 1)

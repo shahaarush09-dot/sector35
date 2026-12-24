@@ -10,6 +10,7 @@ import polars as pl
 from s35.actions import SPLITS, share_factor
 from s35.archive import partition_days, read_dataset, write_partition
 from s35.calendar import NEW_YORK, new_york_time
+from s35.tickers import listings, stored_spans, under_todays_ticker
 
 PRICES, VALUES, SPLIT_EVENTS = "prices/daily", "market_value", "actions/splits"
 # A foreign filer counts ordinary shares, and one US-traded ADR can stand for a part of one or for
@@ -106,6 +107,7 @@ def store_values(
     companies: Iterable[Mapping[str, Any]],
     figures: Iterable[Mapping[str, Any]],
     now: datetime,
+    events: Iterable[Mapping[str, Any]] = (),
 ) -> str:
     """Values the newest stored session once. Returns counts only, never a price."""
     day = max(partition_days(root, PRICES))
@@ -113,8 +115,12 @@ def store_values(
         return "already stored"
     closes = pl.read_parquet(root / PRICES / f"date={day}" / "part.parquet")
     splits = read_dataset(root, SPLIT_EVENTS)
-    table = market_values(
-        companies, figures, closes, pl.DataFrame(schema=SPLITS) if splits is None else splits, now
-    )
+    if splits is None:
+        splits = pl.DataFrame(schema=SPLITS)
+    companies = list(companies)
+    changes = stored_spans(root, listings(companies, events))
+    # A reverse split and a new name often come together, and the split keeps the old ticker.
+    splits = under_todays_ticker(splits, changes, day="effective_on")
+    table = market_values(companies, figures, closes, splits, now)
     write_partition(root, VALUES, day, table, key="key")
     return f"{table['value'].count():,} of {table.height:,} valued"
