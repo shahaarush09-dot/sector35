@@ -7,11 +7,11 @@
 **Inputs:** the Massive close (licensed) and the share count on the front page of the latest 10-K or
 10-Q. This runs only in the private repo, so no value is public yet.
 
-**Splits:** if a split took effect after the share count, the count is multiplied by it. *Example: 10
+**Splits:** if a split took effect after the share count and by the day of the price, the count is multiplied by it. *Example: 10
 million shares, then a 1-for-10 reverse split, gives 1 million.*
 
 **Missing, with the reason, when:** there was no close that day, no share count, a count too old to
-trust, or the company is a foreign filer. One US-traded ADR can stand for several shares or part of one,
+trust, or the ticker is an ADR or a foreign filer. One US-traded ADR can stand for several shares or part of one,
 and we don't read that ratio yet.
 
 **How it fails**

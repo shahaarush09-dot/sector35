@@ -13,6 +13,11 @@
 
 *Example: six months of -50 and a first quarter of -22 gives -28.*
 
+**How a trailing year is found:** last full year + this year so far - the same months last year, all under
+one tag. *Example: Teva, 17,258 + 12,520 - 12,547 = $17,231 million.* If the company's own year ends on the
+same date, that is used. If last year was restated by more than 2%, or the tags don't line up, the last
+full year is shown and labeled.
+
 **When it was public:** the moment the SEC accepted the filing. A derived quarter is public only when its
 last piece is. If the acceptance time is unknown, we use 10 p.m. New York time on the filing date, which
 can be late but not early.
@@ -44,4 +49,6 @@ plus one filing with wrong dates.
   not be used as the earnings announcement.
 - When a company tags only one profit figure, it can include minority owners. The tag is stored.
 - Cash can include restricted cash, and equity can include minority owners, when nothing narrower is tagged.
+- A single quarter can still be wrong when a company changes which tag holds its total mid-year, as Legend
+  did in 2025. The trailing year avoids this. Single quarters aren't published yet.
 - Company-specific tags aren't in this source.

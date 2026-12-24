@@ -7,7 +7,7 @@
 ## Changes
 1. **Listed:** Form 8-A12B, which registers shares on an exchange.
 2. **Deal announced:** a merger filing, or an 8-K about an agreement that names this company as the one
-   being bought. With no merger filing after 120 days, it lapses.
+   being bought. An SC 14D9 always counts, since only the target files one. With no merger filing after 120 days, it lapses.
 3. **Left its exchange:** Form 25 for common stock. A Form 25 for one note doesn't count.
 4. **Left the market:** Form 15, or a completed deal.
 5. **Bankruptcy, name changes and spin-offs** come from their own 8-K items and the SEC's name history.
@@ -23,5 +23,5 @@ US ticker". One blank reason fails the check.
 
 ## How it fails
 - "No public reports under this name" can hide a public parent whose subsidiary list we couldn't match.
-- Deal prices aren't read from the filings yet, so events have no terms.
+- A deal price is shown only when the filing states one clearly. A choice of cash or shares shows none.
 - Only companies listed since December 2026 are here. A backtest needs the ones that died earlier.

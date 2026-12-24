@@ -26,3 +26,13 @@ Small decisions made while building, with the reason. Aarush can reverse any of 
 | 2026-12-24 | The review list is 100 random companies picked by a fixed lottery, the 300 largest, and every company with no subsector | The same 100 come up each time, so the score can't drift toward easy ones |
 | 2026-12-24 | Claude's suggested answers for unplaced companies are in `config/suggestions.json`, shown as suggestions only | They come from general knowledge, not a filing. The pipeline never reads them |
 | 2026-12-24 | The golden set is LLY, JNJ, TAK, BIO, MMED, ISRG, HCA, UNH, MOH, VEEV, HSIC and WELL | All seven pillars, plus a foreign filer, two share classes, restated years, 53-week years and a new listing |
+| 2026-12-24 | A trailing year is the last full year, plus this year so far, minus the same months last year, all under one tag. If the company's own year ends on the same date, that wins | Adding four quarters mixed tags. Teva came out at $14,019 million, not $17,230 million |
+| 2026-12-24 | If last year was restated by more than 2% since, the last full year is shown instead | LifeMD sold a business. The full year still included it and the later months didn't |
+| 2026-12-24 | Each company has one currency: the one with the most figures in the last three years | Burning Rock adds a dollar column for its newest year only |
+| 2026-12-24 | Gross profit above revenue, a float over $10,000 a share, and zero shares are not shown | They are mistakes in the filings. Novanta's says $3.5 trillion |
+| 2026-12-24 | For a company that files quarterly, a balance older than 200 days is late | Baxter's December debt sat beside its September cash |
+| 2026-12-24 | Any ADR has no market value yet, whichever form the company files | BeOne files 10-Qs but counts ordinary shares |
+| 2026-12-24 | A split is applied by the date of the price, not the time the job runs | The job runs after midnight on the split's own day |
+| 2026-12-24 | A company is marked gone only when its ticker is on no list, and only if it had real evidence | A faded clue isn't an exit, and a shell was never a healthcare company |
+| 2026-12-24 | An SC 14D9 confirms a deal. The price is shown only when the filing gives one clear price | Only the company being bought files it. When holders choose cash or shares, there is no single price |
+| 2026-12-24 | If the trial registry is down, the last snapshot is used and the run is marked failed | One outage shouldn't stop the SEC data |
