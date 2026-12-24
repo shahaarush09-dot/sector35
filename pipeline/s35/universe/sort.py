@@ -15,6 +15,8 @@ from s35.http import SourceClient, SourceFailed
 from s35.settings import load_settings
 from s35.sources.fda import grouped
 from s35.sources.sec import sec_client
+from s35.sources.segments import exposure, read_folder
+from s35.sources.subsidiaries import owners, read_lists
 from s35.universe.evidence import match_names
 from s35.universe.gather import Company
 from s35.universe.names import plain_name
@@ -54,10 +56,11 @@ def per_company(
     companies: list[Company],
     former: Mapping[int | None, list[str]],
     trusted: AbstractSet[Company],
+    owned: Mapping[str, int] | None = None,
 ) -> dict[Company, Counter[str]]:
     """Adds up records filed under every spelling. A loose match needs a healthcare company."""
     out: dict[Company, Counter[str]] = defaultdict(Counter)
-    for name, match in match_names(raw, companies, former).items():
+    for name, match in match_names(raw, companies, former, owned).items():
         if match.exact or match.company in trusted:
             out[match.company].update(raw[name])
     return dict(out)
@@ -157,14 +160,25 @@ def sort(universe: Path, cache: Path, trials: Path, client: SourceClient) -> pl.
     chosen = candidates(everyone, found, density, rules()["landlord_per_thousand"], growers)
     trusted = {company for company, how in chosen if how in ("confirmed", "likely")}
 
-    def gather_records(raw: Mapping[str, Mapping[str, int]]) -> dict[Company, Counter[str]]:
-        return per_company(raw, everyone, former, trusted)
+    owned = owners(read_lists(cache / "subsidiaries"))
+    splits: dict[int, dict[str, float]] = defaultdict(dict)
+    segments = read_folder(cache / "notes")
+    segments.write_parquet(universe / "segments.parquet")
+    for cik, name, value in segments.select("cik", "segment", "value").iter_rows():
+        splits[cik][name] = value
+
+    devices = device_owners(owned, sics)
+
+    def gather_records(
+        raw: Mapping[str, Mapping[str, int]], links: Mapping[str, int]
+    ) -> dict[Company, Counter[str]]:
+        return per_company(raw, everyone, former, trusted, links)
 
     latest = max(trials.glob("trials/date=*/part.parquet"))
     sponsors = pl.read_parquet(latest)["sponsor"].drop_nulls().value_counts()
-    ran = gather_records({name: {"n": count} for name, count in sponsors.iter_rows()})
-    cleared, approved = gather_records(fda["510k"]), gather_records(fda["pma"])
-    drugs = gather_records(drug_filings(fda["drugs"]))
+    ran = gather_records({name: {"n": count} for name, count in sponsors.iter_rows()}, owned)
+    cleared, approved = gather_records(fda["510k"], devices), gather_records(fda["pma"], devices)
+    drugs = gather_records(drug_filings(fda["drugs"]), owned)
     signals = pl.read_parquet(universe / "signals.parquet").filter(pl.col("kind") == "fund holding")
     held = {key: tuple(d.split(", ")) for key, d in signals.select("key", "detail").iter_rows()}
     year = latest_year(texts)
@@ -177,6 +191,7 @@ def sort(universe: Path, cache: Path, trials: Path, client: SourceClient) -> pl.
         text, url, filed = texts.get(company.cik or 0, (None, None, None))
         money = revenue.get(company.cik) if company.cik else None
         drug = drugs.get(company, Counter())
+        part = exposure(splits.get(company.cik or 0, {}))
         facts = Facts(
             text=text,
             sic=sics.get(company.cik),
@@ -188,10 +203,13 @@ def sort(universe: Path, cache: Path, trials: Path, client: SourceClient) -> pl.
             committees=cleared.get(company, Counter()) + approved.get(company, Counter()),
             funds=held.get(key_of(company), ()),
             text_only=how == "business text",
+            share=part.share,
+            segment_group=part.group,
             foreign=(forms.get(company.cik) or "").startswith(("20-F", "40-F")),
         )
         result: Placement = place(facts, fixes.get(key_of(company)))
-        if how == "business text" and result.address is None:
+        exposed = result.confidence == "exposure only"
+        if how == "business text" and result.address is None and not exposed:
             continue
         rows.append(
             {
@@ -213,6 +231,20 @@ def sort(universe: Path, cache: Path, trials: Path, client: SourceClient) -> pl.
             }
         )
     return pl.DataFrame(rows, schema=PLACEMENTS).sort("key")
+
+
+def device_owners(
+    owned: Mapping[str, int], sics: Mapping[int | None, str | None]
+) -> dict[str, int]:
+    """A dental unit doesn't make Merck a device company, nor a scanner an imaging chain.
+
+    So a subsidiary's device records count only for parents that aren't drugmakers or clinics.
+    """
+    r = rules()
+    skip = (*r["codes"]["drug"], *r["service_codes"])
+    return {
+        name: cik for name, cik in owned.items() if not (sics.get(cik) or skip[0]).startswith(skip)
+    }
 
 
 def latest_year(texts: Mapping[int, Reading]) -> int:

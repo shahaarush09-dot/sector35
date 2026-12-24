@@ -11,6 +11,7 @@ from s35.universe.sort import (
     REVENUE_TAGS,
     annual_totals,
     candidates,
+    device_owners,
     drug_filings,
     fda_records,
     per_company,
@@ -86,3 +87,9 @@ def test_fda_records_are_reused_until_the_file_changes(tmp_path):
     assert fda_records(tmp_path) == first
     save("510k", [device, device])
     assert fda_records(tmp_path)["510k"] == {"Acme": {"Dental": 2}}
+
+
+def test_a_subsidiarys_devices_do_not_turn_a_drugmaker_or_clinic_into_a_device_company():
+    owned = {"dental arm": 1, "scanner arm": 2, "stent arm": 3, "unknown arm": 4}
+    sics = {1: "2834", 2: "8071", 3: "3841", 4: None}
+    assert device_owners(owned, sics) == {"stent arm": 3}

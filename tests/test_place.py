@@ -230,9 +230,12 @@ def test_every_saved_override_has_a_reason_a_date_and_a_real_address():
 
 
 def test_broad_company_under_20_percent_is_exposure_only():
-    v = place(facts(HEART, share=0.19))
+    broad = HEART + "Most of our sales are steel beams, paint and engine parts for factories. " * 40
+    assert read_text(broad).per_thousand < 12
+    v = place(facts(broad, share=0.19, committees={"Cardiovascular": 9}))
     assert (v.address, v.confidence, v.share) == (None, "exposure only", 0.19)
-    assert place(facts(HEART, share=0.20)).address == "C1"
+    v = place(facts(broad, share=0.20, committees={"Cardiovascular": 9}))
+    assert (v.address, v.share) == ("C1", 0.20)
 
 
 def test_missing_segments_show_primary_only():
@@ -500,3 +503,21 @@ def test_a_passing_mention_or_another_field_gets_no_theme():
     tools = "Our syringes and needles serve hospitals and patients. LSD labels are printed. " * 12
     v = place(facts(tools, sic="3841"))
     assert (v.address, v.theme) == ("C7", None)
+
+
+def test_segment_share_is_ignored_for_a_clear_healthcare_company():
+    """Its segments are called "Testing" and "Product", so names alone would read as 4%."""
+    lab = (
+        "We run genomic tests for patients. Our laboratory reports each patient's test results. "
+        * 4
+    )
+    assert place(facts(lab, sic="8071", share=0.04)).confidence != "exposure only"
+
+
+def test_a_segment_with_most_of_the_revenue_settles_the_device_group():
+    mixed = (
+        "We make dental implants, dental crowns, syringes and wound dressings for hospitals. " * 4
+    )
+    v = place(facts(mixed, sic="3841", segment_group="C7"))
+    assert v.address == "C7"
+    assert "most of its revenue" in " ".join(v.reasons)

@@ -2,7 +2,7 @@
 
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
 
@@ -30,6 +30,7 @@ class Facts:
     funds: tuple[str, ...] = ()
     text_only: bool = False  # Nothing but its own description says it belongs
     share: float | None = None  # Healthcare share of revenue, when segments show it
+    segment_group: str | None = None  # The subsector with most of its segment revenue
 
 
 @dataclass(frozen=True)
@@ -160,6 +161,12 @@ def place(f: Facts, override: Override | None = None) -> Placement:
     if override:
         note = f"corrected by {override.by} on {override.date}: {override.reason}"
         return Placement(override.address, "corrected", (note,), share=f.share)
+    # A lab calls its segments "Testing" and "Product", so names say little about a clear
+    # healthcare company. They matter for one whose filing is mostly about something else.
+    thin = f.text is None or f.text.per_thousand < r["healthcare_per_thousand"]
+    broad = thin and f.sic not in evidence_rules()["core_codes"]
+    if not broad:
+        f = replace(f, share=None)
     if f.share is not None and f.share < 0.2:
         note = f"{f.share:.0%} of revenue is healthcare"
         return Placement(None, "exposure only", (note,), share=f.share)
@@ -223,6 +230,10 @@ def place(f: Facts, override: Override | None = None) -> Placement:
     if best[0] == "C" and f.sic in r["codes"]["drug"] and not devices and signs["drug"] > 0:
         best = "drug"
     reasons = []
+    group = f.segment_group
+    if group and group != best and group[0] == best[0] == "C":
+        best = group
+        reasons.append(f"most of its revenue comes from {r['names'][group].lower()}")
     if best == "drug":
         address, reasons = _drug(f)
         words = f.text.top.get(address) or f.text.top["drug"] if f.text else ()

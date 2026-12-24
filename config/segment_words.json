@@ -1,0 +1,12 @@
+{
+  "_note": "What a segment's own name says. Names come from SEC filings, written without spaces. A name that matches nothing counts as unclear, never as 'not healthcare'. The two-character entries name a subsector, and are used only when one of them has more than half of revenue.",
+  "healthcare": "(?<!plant)health(?!yliving|ful|supplement)|medic|medtech|medsurg|surg|pharma|diagnos|biolog|biopharm|biotech|bioscien|lifescience|dental|dentist|denture|(?<!di)(?<!powerand)vision|ophthalm|optical|cardio|vascular|diabet|ortho|spine|wound|clinic|hospital|patient|therap|oncolog|immunolog|vaccin|drug|veterinar|animalhealth|companionanimal|livestock|laborator|genom|dialysis|hospice|seniorhousing|medicare|medicaid|infection|respirat|anesthes|neuro(?!pe)|urolog|contactlens|hearing",
+  "A8": "animalhealth|companionanimal|livestock|veterinar",
+  "C1": "cardio|structuralheart|electrophysiolog|vascular",
+  "C2": "ortho|spine|trauma",
+  "C5": "diabet|glucose|insulin",
+  "C6": "dental|dentist|denture|(?<!di)(?<!powerand)vision|ophthalm|contactlens|cataract",
+  "C7": "medsurg|wound|infectionprevention|medicationdelivery|medicaldelivery",
+  "D4": "dialysis|kidneycare",
+  "D3": "hospice|homehealth"
+}
