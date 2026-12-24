@@ -521,3 +521,18 @@ def test_a_segment_with_most_of_the_revenue_settles_the_device_group():
     v = place(facts(mixed, sic="3841", segment_group="C7"))
     assert v.address == "C7"
     assert "most of its revenue" in " ".join(v.reasons)
+
+
+def test_a_drugmaker_with_a_large_device_arm_follows_its_revenue():
+    both = "Our catheters and stents treat cardiovascular disease and atrial fibrillation. " * 4
+    devices = {"Cardiovascular": 60}
+    v = place(facts(both, sic="2834", segment_group="drug", revenue=9e10, committees=devices))
+    assert v.address == "A1"
+    assert place(facts(both, sic="2834", revenue=9e10, committees=devices)).address == "C1"
+
+
+def test_a_distributor_of_dental_goods_is_a_distributor():
+    dental = "We sell dental and orthodontic products to dentists. " * 4
+    v = place(facts(dental, sic="5047", segment_group="G1", committees={"Dental": 8}))
+    assert v.address == "G1"
+    assert place(facts(dental, sic="3843", segment_group="G1")).address == "C6"

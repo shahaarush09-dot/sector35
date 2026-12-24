@@ -231,11 +231,15 @@ def place(f: Facts, override: Override | None = None) -> Placement:
         best = "drug"
     reasons = []
     group = f.segment_group
-    if group and group != best and group[0] == best[0] == "C":
-        best = group
-        reasons.append(f"most of its revenue comes from {r['names'][group].lower()}")
+    if group and group != best:
+        # Between two kinds of device its revenue decides. Otherwise the industry code must agree.
+        if group[0] == best[0] == "C" or f.sic in r["codes"].get(group, ()):
+            best = group
+            kind = "drugs" if group == "drug" else r["names"][group].lower()
+            reasons.append(f"most of its revenue comes from {kind}")
     if best == "drug":
-        address, reasons = _drug(f)
+        address, why = _drug(f)
+        reasons += why
         words = f.text.top.get(address) or f.text.top["drug"] if f.text else ()
     else:
         address = best
