@@ -35,7 +35,15 @@ from s35.universe.titles import issuer, kind_of
         ("BRK-B", "", "share"),
         ("SPRY", "ARS Pharmaceuticals, Inc. Comm", "share"),
         ("RPRX", "Royalty Pharma plc Class A Ord", "share"),
+        # A 30-character title can lose nearly all of "American Depositary Shares".
+        ("LEGN", "Legend Biotech Corporation Ame", "adr"),
+        ("GPCR", "Structure Therapeutics Inc. Am", "adr"),
+        ("NBP", "NovaBridge Biosciences America", "adr"),
+        ("BNR", "Burning Rock Biotech Limited A", "adr"),
         # Words that look like something else but are ordinary shares.
+        ("ODC", "Oil-Dri Corporation of America", "share"),
+        ("SERA", "Sera Prognostics, Inc. Class A", "share"),
+        ("AMER", "Short Bio America", "share"),
         ("BIPU", "Copyright Health Inc Common St", "share"),
         ("GHRS", "Global Healthcare Trust Inc", "share"),
         ("USPH", "Unither Health Partners Common", "share"),
