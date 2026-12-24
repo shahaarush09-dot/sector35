@@ -1,19 +1,29 @@
 """How each company splits its yearly revenue, from the SEC's Financial Statement and Notes data."""
 
+import argparse
 import json
 import re
+import sys
+import time
 import zipfile
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+from datetime import date, datetime, timedelta
 from functools import cache
 from pathlib import Path
 
 import polars as pl
 
 from s35.calendar import NEW_YORK
+from s35.http import SourceFailed
+from s35.settings import load_settings
+from s35.sources.bulk import download
 
 WORDS = Path(__file__).parents[3] / "config/segment_words.json"
 ARCHIVE = "https://www.sec.gov/Archives/edgar/data"
+MONTHLY = (
+    "https://www.sec.gov/files/dera/data/financial-statement-notes-data-sets/{month}_notes.zip"
+)
 REVENUE = (
     "RevenueFromContractWithCustomerExcludingAssessedTax",
     "Revenues",
@@ -143,24 +153,74 @@ def exposure(split: Mapping[str, float]) -> Exposure:
     """Reads segment names. "MedSurg" says healthcare. "ElectronicInstruments" says nothing."""
     total = sum(split.values())
     names = _words()
-    care = {name: value for name, value in split.items() if names["healthcare"].search(name)}
-    if not care or not total:
+    if not total:
         return Exposure(None, None)
+    care = sum(value for name, value in split.items() if names["healthcare"].search(name))
     groups: dict[str, float] = {}
-    for name, value in care.items():
-        fits = [group for group, words in names.items() if len(group) == 2 and words.search(name)]
+    for name, value in split.items():
+        fits = [g for g, words in names.items() if g != "healthcare" and words.search(name)]
+        if len(fits) > 1 and "drug" in fits:
+            fits.remove("drug")  # "Animal health pharmaceuticals" is animal health
         if len(fits) == 1:
             groups[fits[0]] = groups.get(fits[0], 0) + value
     main = max(groups, key=lambda g: groups[g], default=None)
-    return Exposure(sum(care.values()) / total, main if main and groups[main] > total / 2 else None)
+    share = care / total if care else None
+    return Exposure(share, main if main and groups[main] > total / 2 else None)
+
+
+def months_wanted(today: date) -> list[str]:
+    """The last twelve finished months, newest first."""
+    ends = [date(today.year, today.month, 1) - timedelta(days=1)]
+    while len(ends) < 12:
+        ends.append(ends[-1].replace(day=1) - timedelta(days=1))
+    return [f"{end:%Y_%m}" for end in ends]
+
+
+def fetch_months(folder: Path, today: date, fetch: Callable[[str, Path], object]) -> list[str]:
+    """Keeps the small table from each month's file, not the file. Returns months not out yet."""
+    folder.mkdir(parents=True, exist_ok=True)
+    months = months_wanted(today)
+    missing = []
+    for month in months:
+        saved, path = folder / f"{month}.parquet", folder / f"{month}.zip"
+        if saved.exists():
+            continue
+        fresh = not path.exists()
+        try:
+            if fresh:
+                fetch(month, path)
+            annual_splits(path).write_parquet(saved)
+        except SourceFailed:
+            missing.append(month)
+        finally:
+            if fresh:
+                path.unlink(missing_ok=True)
+    if len(missing) > 1:
+        raise SourceFailed(f"{len(missing)} of 12 monthly segment files couldn't be read")
+    return missing
 
 
 def read_folder(folder: Path) -> pl.DataFrame:
-    """Reads each month's file once and keeps the small result beside it."""
-    tables = []
-    for path in sorted(folder.glob("*.zip")):
-        saved = path.with_suffix(".parquet")
-        if not saved.exists() or saved.stat().st_mtime < path.stat().st_mtime:
-            annual_splits(path).write_parquet(saved)
-        tables.append(pl.read_parquet(saved))
+    """The newest split for each company, from the monthly tables."""
+    tables = [pl.read_parquet(path) for path in sorted(folder.glob("*_*.parquet"))]
     return latest_splits(tables) if tables else pl.DataFrame(schema=SPLITS)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--store", type=Path, default=Path("data/cache/notes"))
+    args = parser.parse_args()
+    contact = load_settings().require("SEC_CONTACT_EMAIL").get_secret_value()
+    identify = {"User-Agent": f"Sector 35 Terminal {contact}"}
+
+    def fetch(month: str, path: Path) -> None:
+        download("sec", MONTHLY.format(month=month), path, headers=identify)
+        time.sleep(1)
+
+    late = fetch_months(args.store, datetime.now(NEW_YORK).date(), fetch)
+    print(f"Segment files read. Not out yet: {', '.join(late) or 'none'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
