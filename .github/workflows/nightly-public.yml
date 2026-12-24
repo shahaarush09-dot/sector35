@@ -28,6 +28,7 @@ jobs:
     outputs:
       done: ${{ steps.log.outputs.done }}
       universe: ${{ steps.universe.outcome }}
+      switches: ${{ steps.switches.outputs.used }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -81,6 +82,12 @@ jobs:
         with:
           path: *kept
           key: universe-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Read the provider switches again, since they may have changed during the build
+        id: switches
+        run: |
+          git fetch --depth=1 origin main
+          git checkout FETCH_HEAD -- config/providers.json
+          echo "used=$(git hash-object config/providers.json)" >> "$GITHUB_OUTPUT"
       - name: Fetch, check and build the public data
         if: ${{ steps.log.outputs.done != 'true' }}
         env:
@@ -113,12 +120,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - name: Stop if a provider was switched since this data was built
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          USED: ${{ needs.build.outputs.switches }}
+        run: |
+          now=$(gh api "repos/$REPO/contents/config/providers.json?ref=main" --jq .sha)
+          [ "$now" = "$USED" ] || { echo "::error::A provider switch changed. The next start uses it."; exit 1; }
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
   record:

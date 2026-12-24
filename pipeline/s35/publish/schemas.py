@@ -7,7 +7,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstrai
 
 from s35.provenance import Provenance
 
-State = Literal["fresh", "stale", "failed"]
+State = Literal["fresh", "stale", "failed", "off"]
 Day = Annotated[str, StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2}$")]
 
 
@@ -44,7 +44,9 @@ class CompanyRow(Public):
     ticker: Annotated[str, StringConstraints(pattern=r"^[A-Z0-9.\-]{1,12}$")]
     other_tickers: list[str]
     exchange: str | None
-    adr: bool
+    adr: bool | None
+    finra_tickers: list[str]
+    finra_exchange: bool
     address: Address | None
     status: Literal["high", "review", "no subsector yet", "one weak clue", "exposure only", "gone"]
     reasons: list[str]
@@ -143,3 +145,4 @@ class Manifest(Public):
     started_at: AwareDatetime
     finished_at: AwareDatetime
     sources: list[SourceStatus]
+    off: list[str] = []  # Providers switched off, so the site hides their widgets too

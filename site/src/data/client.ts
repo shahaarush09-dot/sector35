@@ -5,12 +5,12 @@ const BASE: string = import.meta.env.VITE_DATA_BASE ?? "/data";
 export type SourceStatus = {
   id: string;
   source: string;
-  state: "fresh" | "stale" | "failed";
+  state: "fresh" | "stale" | "failed" | "off";
   as_of: string | null;
   rows: number;
   reason: string | null;
 };
-export type Manifest = { run_date: string; finished_at: string; sources: SourceStatus[] };
+export type Manifest = { run_date: string; finished_at: string; sources: SourceStatus[]; off?: string[] };
 export type Provenance = { source: string; source_url: string; period: string; known_at: string; fetched_at: string };
 export type Table<Row> = { state: SourceStatus["state"]; as_of: string | null; provenance: Provenance | null; rows: Row[] };
 export type YieldFile = Table<{ date: string; term: string; percent: number }>;

@@ -13,7 +13,13 @@ NONE = pl.DataFrame(schema=SPLITS)
 
 
 def company(cik=1, ticker="ACME", **more):
-    return {"key": f"cik:{cik}", "ticker": ticker, "address": "A5", "left_on": None} | more
+    return {
+        "key": f"cik:{cik}",
+        "ticker": ticker,
+        "address": "A5",
+        "left_on": None,
+        "adr": False,
+    } | more
 
 
 def shares(cik=1, value=1_000.0, form="10-Q", period="2026-10-30", reason=None):
@@ -96,6 +102,11 @@ def test_a_split_that_starts_tomorrow_is_not_applied_to_last_nights_close():
     """The job runs after midnight on the split's own day, with the close from before it."""
     split = split_on(date(2026, 12, 24), datetime(2026, 12, 1, tzinfo=UTC))
     assert one([company()], [shares()], closes(ACME=12.5), split)["value"] == 12_500.0
+
+
+def test_a_ticker_that_might_be_an_adr_is_not_valued():
+    """With FINRA switched off, nobody can say. A guess could be several times too high."""
+    assert one([company(adr=None)], [shares()], closes(ACME=12.5))["value"] is None
 
 
 def test_an_adr_that_files_like_an_american_company_still_needs_its_ratio():

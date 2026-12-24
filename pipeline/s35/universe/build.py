@@ -49,7 +49,8 @@ COMPANIES = {
 }  # fmt: skip
 EVERYONE = {
     "name": pl.String, "cik": pl.Int64, "primary": pl.String, "symbols": pl.List(pl.String),
-    "exchange": pl.String, "adr": pl.Boolean,
+    "exchange": pl.String, "adr": pl.Boolean, "finra_tickers": pl.List(pl.String),
+    "finra_exchange": pl.Boolean,
 }  # fmt: skip
 SIGNALS = {
     "key": pl.String, "kind": pl.String, "detail": pl.String, "source_url": pl.String,
@@ -260,7 +261,11 @@ def build(cache: Path, trials: Path, out: Path, day: date, accept: bool = False)
     stored = out / "companies.parquet"
     trading = {symbol for c in companies for symbol in c.symbols}
     table = carry_dates(pl.read_parquet(stored) if stored.exists() else None, table, trading)
-    everyone = [(c.name, c.cik, c.primary, list(c.symbols), c.exchange, c.adr) for c in companies]
+    everyone = [
+        (c.name, c.cik, c.primary, list(c.symbols), c.exchange, c.adr, list(c.finra_tickers),
+         c.finra_exchange)
+        for c in companies
+    ]  # fmt: skip
     sponsors = active_sponsors(trials)
     wanted = {f"fund {held.fund}": (held.url, held.names) for held in holdings}
     wanted["trial sponsor"] = (TRIALS, sponsors)

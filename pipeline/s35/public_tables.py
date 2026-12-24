@@ -1,4 +1,4 @@
-"""Turns tonight's company list into public tables. Nothing here comes from a licensed source."""
+"""Turns tonight's company list into public tables. No table here holds a price."""
 
 from collections import defaultdict
 from datetime import UTC, date, datetime
@@ -65,7 +65,7 @@ def _markets(universe: Path) -> dict[str, dict[str, Any]]:
     filing shows to be healthcare."""
     path = universe / "everyone.parquet"
     rows = pl.read_parquet(path).to_dicts() if path.exists() else []
-    return {key_of(Company(**(row | {"symbols": tuple(row["symbols"])}))): row for row in rows}
+    return {key_of(Company(row["name"], row["cik"], row["primary"], (), None)): row for row in rows}
 
 
 def _gone(row: dict[str, Any]) -> dict[str, Any]:
@@ -78,6 +78,8 @@ def _gone(row: dict[str, Any]) -> dict[str, Any]:
         "other_tickers": [s for s in row["symbols"] if s != row["primary"]],
         "exchange": row["exchange"],
         "adr": False,
+        "finra_tickers": [],
+        "finra_exchange": False,
         "status": "gone",
         "reasons": ["no longer has a US ticker on any list we read"],
         "first_seen": str(row["first_seen"]),
@@ -110,7 +112,8 @@ def companies(universe: Path, day: date) -> Rows:
     for row in placed.iter_rows(named=True):
         if row["confidence"] == "not healthcare":
             continue
-        more = seen.get(row["key"]) or markets.get(row["key"], {})
+        market = markets.get(row["key"], {})
+        more = seen.get(row["key"]) or market
         cik = int(row["key"][4:]) if row["key"].startswith("cik:") else 0
         past = history.get(cik, [])
         gone = exit_of(past)
@@ -123,7 +126,9 @@ def companies(universe: Path, day: date) -> Rows:
                 "ticker": row["primary"],
                 "other_tickers": [s for s in more.get("symbols", []) if s != row["primary"]],
                 "exchange": more.get("exchange"),
-                "adr": bool(markets.get(row["key"], {}).get("adr")),
+                "adr": bool(market.get("adr")),
+                "finra_tickers": market.get("finra_tickers") or [],
+                "finra_exchange": bool(market.get("finra_exchange")),
                 "address": row["address"],
                 "status": _status(row),
                 "reasons": row["reasons"],

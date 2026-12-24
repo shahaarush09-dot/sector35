@@ -1,4 +1,4 @@
-"""Market value from a licensed close and a public share count. Runs only in the private repo."""
+"""Market value from a Massive close and a reported share count. Runs in the private repo."""
 
 from collections.abc import Iterable, Mapping
 from datetime import date, datetime
@@ -51,7 +51,7 @@ def market_values(
         if company["left_on"] or not company["address"]:
             continue
         symbol, counted = company["ticker"], counts.get(company["key"])
-        why = _why_not(price.get(symbol), counted, bool(company.get("adr")))
+        why = _why_not(price.get(symbol), counted, company["adr"] is not False)
         row = dict.fromkeys(SCHEMA) | {
             "key": company["key"], "symbol": symbol, "reason": why, "source": "Massive and SEC",
             "period": day, "known_at": now, "fetched_at": now,

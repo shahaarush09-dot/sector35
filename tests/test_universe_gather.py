@@ -248,3 +248,15 @@ def test_a_company_remembers_whether_its_ticker_is_an_adr():
     rows = [FinraRow("AAAB", "Tall Bio plc American Deposita", "NNM"),
             FinraRow("QQQB", "Quiet Bio Inc. Common Stock", "NNM")]  # fmt: skip
     assert [(c.primary, c.adr) for c in gather([], rows)] == [("AAAB", True), ("QQQB", False)]
+
+
+def test_a_company_knows_which_facts_came_from_finra():
+    sec = [SecRow(1, "Listed Bio Inc", "LSTD", "Nasdaq"), SecRow(2, "Quiet Bio Inc", "QUIE", None)]
+    rows = [FinraRow("LSTD", "Listed Bio Inc Common", "NNM"),
+            FinraRow("LSTDF", "Listed Bio Inc", "OTC"),
+            FinraRow("QUIE", "Quiet Bio Inc", "OTC"),
+            FinraRow("ONLYF", "Only Finra Pharma", "OTC")]  # fmt: skip
+    found = {c.primary: (c.finra_tickers, c.finra_exchange) for c in gather(sec, rows)}
+    assert found == {
+        "LSTD": (("LSTDF",), False), "QUIE": ((), True), "ONLYF": (("ONLYF",), True),
+    }  # fmt: skip

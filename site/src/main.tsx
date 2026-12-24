@@ -52,11 +52,9 @@ function Quotes({ quotes, label }: { quotes: (Quote | NoQuote)[]; label: string 
   );
 }
 
-function PublicData() {
-  const [manifest, setManifest] = useState<Manifest | null>();
+function PublicData({ manifest }: { manifest: Manifest | null | undefined }) {
   const [yields, setYields] = useState<YieldFile | null>();
   useEffect(() => {
-    void loadManifest().then(setManifest);
     void loadRealYields().then(setYields);
   }, []);
   const tenYear = yields?.rows.find((row) => row.term === "10 YR");
@@ -95,11 +93,20 @@ function PublicData() {
   );
 }
 
-function OpenMode() {
-  const theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+function OpenMode({ off }: { off: string[] | undefined }) {
   return (
     <section>
       <h2>Open Mode: any visitor</h2>
+      {off?.includes("tradingview") ? <p>TradingView quotes are switched off.</p> : <Widgets ready={off !== undefined} />}
+    </section>
+  );
+}
+
+/** Waits for the switches, so a provider that was pulled is never contacted. */
+function Widgets({ ready }: { ready: boolean }) {
+  const theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return (
+    <>
       <p>DELAYED 15 MIN. Quotes come from TradingView's own widgets. This site never reads them.</p>
       <div className="widgets">
         {LISTED.map((c) => (
@@ -107,14 +114,14 @@ function OpenMode() {
             <figcaption>{c.tradingview}: {c.why}</figcaption>
             <iframe
               title={`${c.symbol} delayed quote from TradingView`}
-              src={`${WIDGET_ORIGIN}/widget?symbol=${encodeURIComponent(c.tradingview)}&theme=${theme}`}
+              src={ready ? `${WIDGET_ORIGIN}/widget?symbol=${encodeURIComponent(c.tradingview)}&theme=${theme}` : undefined}
               sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
               loading="lazy"
             />
           </figure>
         ))}
       </div>
-    </section>
+    </>
   );
 }
 
@@ -241,15 +248,23 @@ function OwnerMode() {
 }
 
 function Bench() {
+  const [manifest, setManifest] = useState<Manifest | null>();
+  useEffect(() => void loadManifest().then(setManifest), []);
+  const off = manifest === undefined ? undefined : (manifest?.off ?? []);
   return (
     <>
       <h1>Sector 35 Terminal: Phase 0 test bench</h1>
       <p>Proves that data, hosting and all three price modes work. This isn't the product's design.</p>
-      <OpenMode />
-      <LiveMode />
+      <OpenMode off={off} />
+      {off?.includes("alpaca") ? (
+        <section>
+          <h2>Live Mode: a visitor's own Alpaca key</h2>
+          <p>Alpaca prices are switched off.</p>
+        </section>
+      ) : <LiveMode />}
       <OwnerMode />
       {/* Last, because its height changes when it loads. */}
-      <PublicData />
+      <PublicData manifest={manifest} />
     </>
   );
 }

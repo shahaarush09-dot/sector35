@@ -197,3 +197,17 @@ test("buttons stay put while data loads, so a click can't miss", async ({ page }
   await expect(page.getByRole("table", { name: "Owner quotes" })).toContainText("Log in to see");
   expect([await top("Forget my key"), await top("Log in")]).toEqual(before);
 });
+
+test("a provider that is switched off disappears from the page", async ({ page }) => {
+  await offline(page);
+  await page.route("**/data/v0/manifest.json", async (route) => {
+    const body = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...body, off: ["tradingview", "alpaca"] } });
+  });
+  await page.goto("/");
+  await expect(page.getByText("TradingView quotes are switched off.")).toBeVisible();
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await expect(page.getByText("Alpaca prices are switched off.")).toBeVisible();
+  await expect(page.getByLabel("Alpaca secret")).toHaveCount(0);
+  await expect(page.getByRole("table", { name: "Owner quotes" })).toBeVisible();
+});

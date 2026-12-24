@@ -37,6 +37,8 @@ class Company:
     symbols: tuple[str, ...]
     exchange: str | None
     adr: bool = False  # Whether the main ticker is an ADR, which can stand for several shares
+    finra_tickers: tuple[str, ...] = ()  # Tickers only FINRA lists
+    finra_exchange: bool = False  # Whether the exchange is FINRA's word, not the SEC's
 
 
 def _plain(symbol: str) -> str:
@@ -48,6 +50,7 @@ class Line(NamedTuple):
     exchange: str | None
     kind: str
     current: bool  # On the SEC's list today. FINRA's file can be two weeks old.
+    finra_exchange: bool
 
 
 def _rank(item: Line) -> tuple[bool, bool, bool, int, str]:
@@ -62,7 +65,16 @@ def _company(name: str, cik: int | None, items: list[Line]) -> Company:
     items.sort(key=_rank)
     main = items[0]
     symbols = tuple(item.symbol for item in items)
-    return Company(name, cik, main.symbol, symbols, main.exchange, main.kind == "adr")
+    return Company(
+        name,
+        cik,
+        main.symbol,
+        symbols,
+        main.exchange,
+        main.kind == "adr",
+        tuple(item.symbol for item in items if not item.current),
+        main.finra_exchange,
+    )
 
 
 def _exchange(row: FinraRow) -> str:
@@ -89,7 +101,7 @@ def gather(
             kind = "fund"
         if kind in ("share", "adr"):
             exchange = row.exchange or (_exchange(other) if other else None)
-            by_cik[row.cik].append(Line(row.symbol, exchange, kind, True))
+            by_cik[row.cik].append(Line(row.symbol, exchange, kind, True, not row.exchange))
             names[row.cik] = row.name
 
     owners: dict[str, set[int]] = defaultdict(set)
@@ -108,7 +120,7 @@ def gather(
         key = plain_name(name)
         if kind not in ("share", "adr") or not key:
             continue
-        line = Line(row.symbol, _exchange(row), kind, False)
+        line = Line(row.symbol, _exchange(row), kind, False, True)
         # A name decides only when exactly one company has it.
         same = owners.get(key) or set()
         shorter = without_fragment(name)

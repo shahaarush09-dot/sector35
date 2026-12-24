@@ -1,0 +1,20 @@
+{
+  "sec": { "name": "SEC EDGAR", "public": true },
+  "finra": { "name": "FINRA", "public": true },
+  "massive": { "name": "Massive", "public": true, "releases": ["prices-2026-12-23"] },
+  "alpaca": { "name": "Alpaca", "public": true },
+  "tiingo": { "name": "Tiingo", "public": true },
+  "tradingview": { "name": "TradingView", "public": true },
+  "clinicaltrials": { "name": "ClinicalTrials.gov", "public": true },
+  "openfda": { "name": "openFDA", "public": true },
+  "fda": { "name": "FDA website, Orange Book and Purple Book", "public": true },
+  "cms": { "name": "CMS", "public": true },
+  "federal_register": { "name": "Federal Register", "public": true },
+  "congress": { "name": "Congress.gov", "public": true },
+  "treasury": { "name": "US Treasury", "public": true },
+  "new_york_fed": { "name": "New York Fed", "public": true },
+  "federal_reserve": { "name": "Federal Reserve Board", "public": true },
+  "bls": { "name": "BLS", "public": true },
+  "cdc": { "name": "CDC", "public": true },
+  "ken_french": { "name": "Ken French library", "public": true }
+}
