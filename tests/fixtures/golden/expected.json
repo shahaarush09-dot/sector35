@@ -1,0 +1,361 @@
+{
+ "_note": "Values as printed in each annual report. Aarush has not hand-checked them yet: see docs/golden-worksheet.md.",
+ "companies": {
+  "LLY": {
+   "revenue": {
+    "value": 65179000000.0,
+    "end": "2025-12-31"
+   },
+   "net_income": {
+    "value": 20640000000.0,
+    "end": "2025-12-31"
+   },
+   "operating_cash_flow": {
+    "value": 16813000000.0,
+    "end": "2025-12-31"
+   },
+   "cash": {
+    "value": 7268000000.0,
+    "end": "2025-12-31"
+   },
+   "equity": {
+    "value": 26535000000.0,
+    "end": "2025-12-31"
+   },
+   "research_and_development": {
+    "value": 13337000000.0,
+    "end": "2025-12-31"
+   },
+   "long_term_debt": {
+    "value": 40868000000.0,
+    "end": "2025-12-31"
+   }
+  },
+  "JNJ": {
+   "revenue": {
+    "value": 94193000000.0,
+    "end": "2025-12-28"
+   },
+   "net_income": {
+    "value": 26804000000.0,
+    "end": "2025-12-28"
+   },
+   "operating_cash_flow": {
+    "value": 24530000000.0,
+    "end": "2025-12-28"
+   },
+   "cash": {
+    "value": 19709000000.0,
+    "end": "2025-12-28"
+   },
+   "equity": {
+    "value": 81544000000.0,
+    "end": "2025-12-28"
+   },
+   "research_and_development": {
+    "value": 14665000000.0,
+    "end": "2025-12-28"
+   },
+   "capital_spending": {
+    "value": 4832000000.0,
+    "end": "2025-12-28"
+   }
+  },
+  "TAK": {
+   "revenue": {
+    "value": 4581551000000.0,
+    "end": "2025-03-31"
+   },
+   "net_income": {
+    "value": 107928000000.0,
+    "end": "2025-03-31"
+   },
+   "operating_cash_flow": {
+    "value": 1057182000000.0,
+    "end": "2025-03-31"
+   },
+   "cash": {
+    "value": 385113000000.0,
+    "end": "2025-03-31"
+   },
+   "equity": {
+    "value": 6935084000000.0,
+    "end": "2025-03-31"
+   },
+   "research_and_development": {
+    "value": 730227000000.0,
+    "end": "2025-03-31"
+   },
+   "operating_income": {
+    "value": 342586000000.0,
+    "end": "2025-03-31"
+   }
+  },
+  "BIO": {
+   "revenue": {
+    "value": 2583200000.0,
+    "end": "2025-12-31"
+   },
+   "net_income": {
+    "value": 759900000.0,
+    "end": "2025-12-31"
+   },
+   "operating_cash_flow": {
+    "value": 532200000.0,
+    "end": "2025-12-31"
+   },
+   "cash": {
+    "value": 529800000.0,
+    "end": "2025-12-31"
+   },
+   "equity": {
+    "value": 7453600000.0,
+    "end": "2025-12-31"
+   },
+   "gross_profit": {
+    "value": 1339900000.0,
+    "end": "2025-12-31"
+   },
+   "capital_spending": {
+    "value": 157600000.0,
+    "end": "2025-12-31"
+   }
+  },
+  "MMED": {
+   "revenue": {
+    "value": 3102000000.0,
+    "end": "2026-04-24"
+   },
+   "net_income": {
+    "value": -333000000.0,
+    "end": "2026-04-24"
+   },
+   "operating_cash_flow": {
+    "value": -197000000.0,
+    "end": "2026-04-24"
+   },
+   "cash": {
+    "value": 298000000.0,
+    "end": "2026-04-24"
+   },
+   "equity": {
+    "value": 3611000000.0,
+    "end": "2026-04-24"
+   },
+   "research_and_development": {
+    "value": 448000000.0,
+    "end": "2026-04-24"
+   },
+   "operating_income": {
+    "value": -190000000.0,
+    "end": "2026-04-24"
+   }
+  },
+  "ISRG": {
+   "revenue": {
+    "value": 10064700000.0,
+    "end": "2025-12-31"
+   },
+   "net_income": {
+    "value": 2856000000.0,
+    "end": "2025-12-31"
+   },
+   "operating_cash_flow": {
+    "value": 3030500000.0,
+    "end": "2025-12-31"
+   },
+   "cash": {
+    "value": 3368000000.0,
+    "end": "2025-12-31"
+   },
+   "equity": {
+    "value": 17824000000.0,
+    "end": "2025-12-31"
+   },
+   "gross_profit": {
+    "value": 6642300000.0,
+    "end": "2025-12-31"
+   },
+   "operating_income": {
+    "value": 2945500000.0,
+    "end": "2025-12-31"
+   }
+  },
+  "HCA": {
+   "revenue": {
+    "value": 75600000000.0,
+    "end": "2025-12-31"
+   },
+   "net_income": {
+    "value": 6784000000.0,
+    "end": "2025-12-31"
+   },
+   "operating_cash_flow": {
+    "value": 12636000000.0,
+    "end": "2025-12-31"
+   },
+   "cash": {
+    "value": 1040000000.0,
+    "end": "2025-12-31"
+   },
+   "equity": {
+    "value": -6027000000.0,
+    "end": "2025-12-31"
+   },
+   "capital_spending": {
+    "value": 4944000000.0,
+    "end": "2025-12-31"
+   },
+   "long_term_debt": {
+    "value": 41603000000.0,
+    "end": "2025-12-31"
+   }
+  },
+  "UNH": {
+   "revenue": {
+    "value": 447567000000.0,
+    "end": "2025-12-31"
+   },
+   "net_income": {
+    "value": 12056000000.0,
+    "end": "2025-12-31"
+   },
+   "operating_cash_flow": {
+    "value": 19697000000.0,
+    "end": "2025-12-31"
+   },
+   "cash": {
+    "value": 24365000000.0,
+    "end": "2025-12-31"
+   },
+   "equity": {
+    "value": 100090000000.0,
+    "end": "2025-12-31"
+   },
+   "medical_costs": {
+    "value": 313995000000.0,
+    "end": "2025-12-31"
+   },
+   "claims_payable": {
+    "value": 39337000000.0,
+    "end": "2025-12-31"
+   }
+  },
+  "MOH": {
+   "revenue": {
+    "value": 45426000000.0,
+    "end": "2025-12-31"
+   },
+   "net_income": {
+    "value": 472000000.0,
+    "end": "2025-12-31"
+   },
+   "operating_cash_flow": {
+    "value": -535000000.0,
+    "end": "2025-12-31"
+   },
+   "cash": {
+    "value": 4248000000.0,
+    "end": "2025-12-31"
+   },
+   "equity": {
+    "value": 4069000000.0,
+    "end": "2025-12-31"
+   },
+   "premiums": {
+    "value": 43052000000.0,
+    "end": "2025-12-31"
+   },
+   "claims_payable": {
+    "value": 4887000000.0,
+    "end": "2025-12-31"
+   }
+  },
+  "VEEV": {
+   "revenue": {
+    "value": 3195311000.0,
+    "end": "2026-01-31"
+   },
+   "net_income": {
+    "value": 908906000.0,
+    "end": "2026-01-31"
+   },
+   "operating_cash_flow": {
+    "value": 1415225000.0,
+    "end": "2026-01-31"
+   },
+   "cash": {
+    "value": 1421233000.0,
+    "end": "2026-01-31"
+   },
+   "equity": {
+    "value": 7214752000.0,
+    "end": "2026-01-31"
+   },
+   "gross_profit": {
+    "value": 2413292000.0,
+    "end": "2026-01-31"
+   },
+   "operating_income": {
+    "value": 916369000.0,
+    "end": "2026-01-31"
+   }
+  },
+  "HSIC": {
+   "revenue": {
+    "value": 13184000000.0,
+    "end": "2025-12-27"
+   },
+   "net_income": {
+    "value": 398000000.0,
+    "end": "2025-12-27"
+   },
+   "operating_cash_flow": {
+    "value": 712000000.0,
+    "end": "2025-12-27"
+   },
+   "cash": {
+    "value": 156000000.0,
+    "end": "2025-12-27"
+   },
+   "equity": {
+    "value": 3245000000.0,
+    "end": "2025-12-27"
+   },
+   "gross_profit": {
+    "value": 4105000000.0,
+    "end": "2025-12-27"
+   },
+   "operating_income": {
+    "value": 653000000.0,
+    "end": "2025-12-27"
+   }
+  },
+  "WELL": {
+   "revenue": {
+    "value": 10838034000.0,
+    "end": "2025-12-31"
+   },
+   "net_income": {
+    "value": 936845000.0,
+    "end": "2025-12-31"
+   },
+   "operating_cash_flow": {
+    "value": 2881677000.0,
+    "end": "2025-12-31"
+   },
+   "cash": {
+    "value": 5033678000.0,
+    "end": "2025-12-31"
+   },
+   "equity": {
+    "value": 42129498000.0,
+    "end": "2025-12-31"
+   },
+   "shares_outstanding": {
+    "value": 697752530.0,
+    "end": "2026-02-06"
+   }
+  }
+ }
+}
