@@ -1,9 +1,9 @@
 {
  "schema": "manifest/v0",
- "run_id": "51668069638",
+ "run_id": "51668658491",
  "run_date": "2026-12-24",
- "started_at": "2026-12-24T21:16:49.197934Z",
- "finished_at": "2026-12-24T21:16:49.920284Z",
+ "started_at": "2026-12-24T21:21:22.442146Z",
+ "finished_at": "2026-12-24T21:21:23.285269Z",
  "sources": [
   {
    "id": "treasury_real_yields",
@@ -34,7 +34,7 @@
    "source": "Reported financials",
    "state": "fresh",
    "as_of": "2026-12-24",
-   "rows": 15040,
+   "rows": 15190,
    "reason": null
   },
   {
