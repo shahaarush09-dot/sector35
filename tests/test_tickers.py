@@ -136,6 +136,48 @@ def test_a_new_ticker_that_someone_else_used_before_drops_their_prices():
     assert spans(asked, seen, {}).rows() == AADI_THEN_WHWK.rows()
 
 
+def test_a_made_up_ticker_between_two_real_ones_is_skipped():
+    """Massive lists placeholders, such as S540, that never traded."""
+    events = said("DOGP", ("CBDS", date(2021, 9, 23)), ("S540", date(2023, 11, 18)),
+                  ("DOGP", date(2025, 6, 10)))  # fmt: skip
+    trades = traded(("CBDS", START, date(2025, 6, 9)), ("DOGP", date(2025, 6, 10), TODAY))
+    day = date(2025, 6, 10)
+    want = known(("DOGP", "CBDS", None, day), ("DOGP", "DOGP", day, None))
+    assert spans(events, trades, {}).equals(want)
+
+
+def test_a_letter_added_in_bankruptcy_joins_when_prices_hand_over():
+    """Karyopharm became KPTIQ on 2026-11-11. Massive's list stops at KPTI."""
+    events = said("KPTIQ", ("KPTI", date(2020, 2, 26)))
+    day = date(2026, 11, 11)
+    trades = traded(("KPTI", START, date(2026, 11, 10)), ("KPTIQ", day, TODAY))
+    want = known(("KPTIQ", "KPTI", None, day), ("KPTIQ", "KPTIQ", day, None))
+    assert spans(events, trades, {}).equals(want)
+    both = traded(("KPTI", START, TODAY), ("KPTIQ", day, TODAY))
+    assert spans(events, both, {}).is_empty()
+
+
+def test_a_ticker_left_for_a_while_and_taken_back_keeps_its_first_prices():
+    """QT Imaging was QTI, then QTIH over the counter, then QTI again."""
+    away, back = date(2025, 1, 28), date(2026, 1, 28)
+    events = said("QTI", ("QTIH", date(2025, 10, 27)), ("QTI", back))  # The first date is wrong
+    trades = traded(
+        ("QTI", START, date(2025, 1, 27)), ("QTIH", away, date(2026, 1, 27)), ("QTI", back, TODAY)
+    )
+    want = known(
+        ("QTI", "QTI", None, away), ("QTI", "QTIH", away, back), ("QTI", "QTI", back, None)
+    )
+    assert spans(events, trades, {}).equals(want)
+
+
+def test_a_second_listing_is_not_a_new_company():
+    """Korsana registered again in December 2026. It had been public since 2019."""
+    events = said("KRSA", ("KRSA", date(2026, 12, 8)))
+    trades = traded(("KRSA", date(2026, 9, 9), TODAY))
+    twice = {"KRSA": [date(2019, 4, 2), date(2026, 12, 4)]}
+    assert spans(events, trades, twice).is_empty()
+
+
 def test_listing_days_come_from_the_public_record():
     companies = [{"key": "cik:7", "ticker": "RNA"}, {"key": "finra:XX", "ticker": "XX"}]
     events = [{"cik": 7, "kind": kind, "date": day} for kind, day in (

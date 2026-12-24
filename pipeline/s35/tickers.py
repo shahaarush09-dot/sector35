@@ -29,7 +29,8 @@ LISTING = timedelta(days=60)
 # Longer than any holiday.
 HOLE = timedelta(days=14)
 
-Listings = Mapping[str, Sequence[date]]
+Dates = Sequence[date]
+Listings = Mapping[str, Dates]
 
 
 def listings(
@@ -72,37 +73,58 @@ def _trades(root: Path, symbols: Iterable[str]) -> pl.DataFrame:
     return seen.filter(pl.col("symbol").is_in(list(symbols))).collect()
 
 
+def _change(
+    old: Sequence[date], new: Sequence[date], said: date | None, until: date | None
+) -> date | None:
+    """The day one ticker stopped and the next one started, if our prices show it. Massive's date
+    is tried first. Some of its dates are wrong, and it leaves out letters added in a bankruptcy."""
+    if until:  # Each ticker may have come back later, as someone else or as the same company
+        old, new = [d for d in old if d < until], [d for d in new if d < until]
+    if not old or not new:
+        return None
+    for day, soon in ((said, NEAR), (new[0], timedelta.max)):
+        if day is None:
+            continue
+        starts = any(timedelta() <= d - day <= NEAR for d in new)
+        quiet = not any(timedelta() < day - d <= NEAR for d in new)
+        stops = any(timedelta() < day - d <= NEAR for d in old)
+        stays = any(timedelta() < d - day <= soon for d in old)
+        if starts and quiet and stops and not stays:
+            return day
+    return None
+
+
 def _spans(
-    symbol: str,
-    events: list[tuple[date, str]],
-    days: Mapping[str, list[date]],
-    listed: Sequence[date],
-    start: date,
+    symbol: str, events: list[tuple[date, str]], days: Mapping[str, list[date]], listed: Dates
 ) -> list[tuple[str, str, date | None, date | None]]:
     """Walks back from today's ticker, and stops at the first change that can't be confirmed."""
+    # A name with no prices is a placeholder. Massive has hundreds, such as S540.
+    chain: list[tuple[date | None, str]] = [e for e in events if days.get(e[1])]
+    if not chain or chain[-1][1] != symbol:
+        chain.append((None, symbol))
     out: list[tuple[str, str, date | None, date | None]] = []
-    ticker, until = symbol, None
-    for n in range(len(events) - 1, -1, -1):
-        on, name = events[n]
-        if name != ticker or on <= start:
-            break
-        before = events[n - 1][1] if n else None
-        old, new = days.get(before or "", []), days.get(ticker, [])
-        starts = any(on <= day <= on + NEAR for day in new)
-        quiet = not any(on - NEAR <= day < on for day in new)
-        stops = any(on - NEAR <= day < on for day in old) and not any(
-            on < day <= on + NEAR for day in old
-        )
-        if before and before != ticker and starts and quiet and stops:
-            out.append((symbol, ticker, on, until))
-            ticker, until = before, on
+    until = None
+    for n in range(len(chain) - 1, -1, -1):
+        said, ticker = chain[n]
+        before = chain[n - 1][1] if n else symbol  # It may have left its own ticker and come back
+        if before == ticker and n:
             continue
-        if any(abs(on - day) <= LISTING for day in listed) and any(day < on for day in new):
+        old, new = days.get(before, []), days.get(ticker, [])
+        on = _change(old, new, said, until) if before != ticker else None
+        if on:
             out.append((symbol, ticker, on, until))
+            until = on
+            if n == 0:
+                out.append((symbol, before, None, until))
+                return out[::-1]
+            continue
+        # Its first listing, not a second one, or its own older prices would be thrown away
+        if said and listed and abs(said - min(listed)) <= LISTING and any(d < said for d in new):
+            out.append((symbol, ticker, said, until))
             return out[::-1]
+        if out:
+            out.append((symbol, ticker, None, until))
         break
-    if out:
-        out.append((symbol, ticker, None, until))
     return out[::-1]
 
 
@@ -110,11 +132,11 @@ def spans(answers: pl.DataFrame, trades: pl.DataFrame, listings: Listings) -> pl
     """Every ticker a company used, with its dates, for the companies that changed. Everyone else
     has used one ticker since our prices begin."""
     newest = answers.filter(pl.col("fetched_at") == pl.col("fetched_at").max().over("symbol"))
-    days, start = _days(trades), trades["period"].min()
+    days = _days(trades)
     rows = []
     for symbol, of_one in newest.filter(pl.col("on").is_not_null()).group_by("symbol"):
         events = sorted(of_one.select("on", "ticker").iter_rows())
-        rows += _spans(symbol[0], events, days, listings.get(symbol[0], ()), start)
+        rows += _spans(symbol[0], events, days, listings.get(symbol[0], ()))
     return pl.DataFrame(rows, schema=SPANS, orient="row").sort(
         "symbol", pl.col("since").fill_null(date.min)
     )
