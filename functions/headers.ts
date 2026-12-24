@@ -18,3 +18,12 @@ export const siteHeaders = (widgetOrigin: string): Record<string, string> => ({
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-content-type-options": "nosniff",
 });
+
+/** For Node's writeHead. A plain object of the headers would keep only the last cookie. */
+export function nodeHeaders(response: Response): Record<string, string | string[]> {
+  const cookies = response.headers.getSetCookie();
+  return {
+    ...Object.fromEntries(response.headers),
+    ...(cookies.length > 0 ? { "set-cookie": cookies } : {}),
+  };
+}

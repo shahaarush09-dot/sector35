@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs, parseEnv } from "node:util";
 import { createServer as createVite, preview, type Connect } from "vite";
 import { MemoryAttempts } from "./attempts.ts";
-import { siteHeaders } from "./headers.ts";
+import { nodeHeaders, siteHeaders } from "./headers.ts";
 import { localUrl } from "./local-url.ts";
 import { handleLogin, handleLogout } from "./login.ts";
 import { folderStore, handlePrivate } from "./private.ts";
@@ -79,7 +79,7 @@ async function toRequest(req: IncomingMessage, url: URL): Promise<Request> {
 }
 
 async function send(response: Response, res: ServerResponse): Promise<void> {
-  res.writeHead(response.status, Object.fromEntries(response.headers));
+  res.writeHead(response.status, nodeHeaders(response));
   res.end(Buffer.from(await response.arrayBuffer()));
 }
 

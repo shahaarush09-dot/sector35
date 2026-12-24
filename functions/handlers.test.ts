@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { MemoryAttempts } from "./attempts.ts";
 import { hashPassword, issueSession } from "./auth.ts";
+import { nodeHeaders } from "./headers.ts";
 import { handleLogin, handleLogout, type LoginDeps } from "./login.ts";
 import { folderStore, handlePrivate, type PrivateDeps } from "./private.ts";
 
@@ -126,6 +127,50 @@ describe("login", () => {
     for (let i = 0; i < 4; i++) await tryLogin("nope");
     expect((await tryLogin(PASSWORD)).status).toBe(204);
     for (let i = 0; i < 4; i++) expect((await tryLogin("nope")).status).toBe(401);
+  });
+
+  const cookiesOf = (res: Response) => res.headers.getSetCookie().map((c) => c.split(";")[0] ?? "");
+  const deviceOf = (res: Response) =>
+    cookiesOf(res).find((c) => c.startsWith("s35_device=")) ?? "";
+
+  test("a stranger's wrong guesses don't lock out a browser that logged in before", async () => {
+    const cookie = deviceOf(await tryLogin(PASSWORD));
+    for (let i = 0; i < 6; i++) await tryLogin("nope");
+    expect((await tryLogin(PASSWORD)).status).toBe(429);
+    expect((await tryLogin(PASSWORD, { cookie })).status).toBe(204);
+  });
+
+  test("a known browser gets five tries too, and doesn't use up anyone else's", async () => {
+    const cookie = deviceOf(await tryLogin(PASSWORD));
+    for (let i = 0; i < 5; i++) expect((await tryLogin("nope", { cookie })).status).toBe(401);
+    expect((await tryLogin(PASSWORD, { cookie })).status).toBe(429);
+    expect((await tryLogin(PASSWORD)).status).toBe(204);
+  });
+
+  test("a made-up, changed or expired device cookie counts as a stranger", async () => {
+    const real = deviceOf(await tryLogin(PASSWORD));
+    const changed = real.replace(/^(s35_device=d1\.)./, "$1!");
+    for (let i = 0; i < 5; i++) await tryLogin("nope");
+    for (const cookie of ["s35_device=d1.abc.9999999999999.x", changed, `${real}x`]) {
+      expect((await tryLogin(PASSWORD, { cookie })).status).toBe(429);
+    }
+    now = T0 + 366 * 24 * 3_600_000;
+    for (let i = 0; i < 5; i++) await tryLogin("nope");
+    expect((await tryLogin(PASSWORD, { cookie: real })).status).toBe(429);
+  });
+
+  test("the dev server sends both cookies, not just the last", async () => {
+    const sent = nodeHeaders(await tryLogin(PASSWORD));
+    expect(sent["set-cookie"]).toHaveLength(2);
+    expect(sent["cache-control"]).toBe("no-store");
+  });
+
+  test("the device cookie opens nothing by itself", async () => {
+    const device = deviceOf(await tryLogin(PASSWORD));
+    const token = device.replace("s35_device=", "");
+    const path = "/api/private/prices/close.json";
+    expect((await getPrivate(path, device)).status).toBe(401);
+    expect((await getPrivate(path, `s35_session=${token}`)).status).toBe(401);
   });
 
   test("another site can't post to the login", async () => {
