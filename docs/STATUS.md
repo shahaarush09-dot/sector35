@@ -11,7 +11,9 @@
 - **Nothing missing without a reason.** 12 healthcare funds and 2,682 trial sponsors checked. 2,117 names
   aren't on the list, and each has a reason from the records
 - **Financials for 1,411 companies.** 83 figures match 12 printed annual reports (`tests/test_golden.py`)
-- **The full public job ran on GitHub** on 2026-12-24 in 28 minutes and built the same 1,850 companies
+- **The full public job runs on GitHub.** Two hand-started runs on 2026-12-24 took 28 minutes, then 3 with
+  saved files. The corrections are live
+- **Two years of splits and dividends** are in `sector35-data`: 414,156 dividends to 2026-12-23
 - **An independent review** found 14 problems. 13 are fixed, each with a test. The last is under weak spots
 - **Provider switches:** `config/providers.json` can pull any provider from the public site in minutes
 - **Company changes:** 2,752 listings, deals, bankruptcies, name changes and exits, each linked to its filing
