@@ -68,7 +68,7 @@ def test_no_source_file_is_hidden_by_the_ignore_rules():
 
 
 def test_the_second_nightly_start_works_from_the_newest_files():
-    """GitHub can release both starts at once. The default checkout would then miss the first run."""
+    """GitHub can release both starts at once. A default checkout would miss the first run."""
     text = (ROOT / ".github/workflows/nightly-public.yml").read_text(encoding="utf-8")
     assert text.count("- cron:") == 2
     assert "cancel-in-progress: false" in text

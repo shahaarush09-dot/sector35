@@ -100,7 +100,7 @@ def run_public(run_date: date, out: Path, last_good: Path, sources: list[PublicS
 
 
 def already_done(log: Path, today: date) -> bool:
-    """True when tonight was already published with every source fresh, so a second start can stop."""
+    """True when tonight was published with every source fresh, so a second start can stop."""
     try:
         last = Manifest.model_validate_json(log.read_bytes())
     except OSError, ValueError:
