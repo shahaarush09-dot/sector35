@@ -467,3 +467,28 @@ def test_a_wider_line_is_used_only_when_the_exact_one_is_missing(metric, tag):
     exact = {"equity": "StockholdersEquity", "cash": "CashAndCashEquivalentsAtCarryingValue"}
     both = filer(**{tag: [row], exact[metric]: [row | {"val": 80}]})
     assert as_of(both, datetime(2026, 12, 1, tzinfo=UTC))["value"][0] == 80
+
+
+def test_a_quarter_uses_the_total_not_one_line_of_it():
+    """Teva: the fourth quarter worked out from the contract tag is 4,711. The line tagged as
+    total revenue for that quarter says 1,500."""
+    nine = ("2025-01-01", "2025-09-30")
+    facts = filer(
+        Revenues=[said(1_500, "2025-10-01", "2025-12-31", "k", "10-K", "2026-02-20")],
+        RevenueFromContractWithCustomerExcludingAssessedTax=[
+            said(12_547, *nine, "q", "10-Q", "2025-11-01"),
+            said(17_258, "2025-01-01", "2025-12-31", "k", "10-K", "2026-02-20"),
+        ],
+    )
+    assert quarters(facts, "revenue")["value"].to_list() == [4_711]
+
+
+def test_a_later_filing_cannot_set_aside_an_earlier_revision():
+    """Otherwise what a reader saw in September would change in November."""
+    half = ("2025-01-01", "2025-06-30")
+    first = said(9, *half, "a", "10-Q", "2025-08-01")
+    revised = said(10, *half, "b", "10-Q/A", "2025-09-01")
+    nine = said(10, "2025-01-01", "2025-09-30", "c", "10-Q", "2025-11-01")
+    september = datetime(2025, 9, 15, tzinfo=UTC)
+    for rows in ([first, revised], [first, revised, nine]):
+        assert as_of(filer(Revenues=rows), september)["value"].to_list() == [10]

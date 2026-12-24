@@ -110,7 +110,7 @@ def parse_facts(
     ordered = pl.DataFrame(rows, schema=SCHEMA).sort(*SAME_FIGURE, "known_at", "accession")
     before = pl.col("value").shift(1).over(SAME_FIGURE, order_by=["known_at", "accession"])
     versions = ordered.filter(before.is_null() | (before != pl.col("value")))
-    return _set_aside_wrong_units(_set_aside_pieces(versions.with_columns(suspect=_wrong_period())))
+    return _set_aside_wrong_units(_set_aside_pieces(_wrong_period(versions)))
 
 
 def _set_aside_pieces(facts: pl.DataFrame) -> pl.DataFrame:
@@ -152,12 +152,20 @@ def _set_aside_wrong_units(facts: pl.DataFrame) -> pl.DataFrame:
     return facts.with_columns(suspect=pl.col("suspect") | numbers.is_in(wrong))
 
 
-def _wrong_period() -> pl.Expr:
-    """A revision that lands exactly on the total for another period was filed under wrong dates."""
-    revised = pl.col("known_at") > pl.col("known_at").min().over(SAME_FIGURE)
-    same_start = ["metric", "tag", "unit", "start", "value"]
-    shared = pl.col("end").n_unique().over(same_start) > 1
-    return pl.col("start").is_not_null() & (pl.col("value") != 0) & revised & shared
+def _wrong_period(versions: pl.DataFrame) -> pl.DataFrame:
+    """A revision that lands exactly on the total for another period was filed under wrong dates.
+    Only what was public by then counts, so a later filing never changes an earlier view."""
+    same = ["metric", "tag", "unit", "start", "value"]
+    first = versions.group_by(*same, "end").agg(seen=pl.col("known_at").min())
+    others = (
+        versions.with_row_index("row")
+        .filter(pl.col("start").is_not_null(), pl.col("value") != 0)
+        .filter(pl.col("known_at") > pl.col("known_at").min().over(SAME_FIGURE))
+        .join(first, on=same, suffix="_other")
+        .filter(pl.col("end") != pl.col("end_other"), pl.col("seen") <= pl.col("known_at"))
+    )
+    numbers = pl.int_range(pl.len())
+    return versions.with_columns(suspect=numbers.is_in(others["row"].unique().to_list()))
 
 
 def as_of(facts: pl.DataFrame, when: datetime) -> pl.DataFrame:
@@ -193,6 +201,18 @@ def _worked_out(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
+def _best(by_tag: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """The preferred tag for one quarter, unless it is smaller than its own part."""
+    pieces = {
+        total
+        for total, part, share in PARTS
+        if total in by_tag
+        and part in by_tag
+        and by_tag[total]["value"] < by_tag[part]["value"] * share
+    }
+    return min((r for tag, r in by_tag.items() if tag not in pieces), key=lambda r: r["rank"])
+
+
 def quarters(facts: pl.DataFrame, metric: str, when: datetime | None = None) -> pl.DataFrame:
     """Single quarters, oldest first. Gaps stay gaps."""
     metric_tags()[metric]  # An unknown name is a mistake, not missing data
@@ -201,17 +221,16 @@ def quarters(facts: pl.DataFrame, metric: str, when: datetime | None = None) -> 
     )
     if when is not None:
         mine = mine.filter(pl.col("known_at") <= when)
-    found: dict[tuple[str, date], tuple[tuple[int, bool], dict[str, Any]]] = {}
+    found: dict[tuple[str, date], dict[str, dict[str, Any]]] = {}
     for _, group in mine.group_by("tag", "unit", "start", maintain_order=True):
         rows = [row | {"derived": False} for row in group.iter_rows(named=True)]
         newest = {row["end"]: row for row in sorted(rows, key=lambda r: r["known_at"])}
         whole = [r for r in newest.values() if (r["end"] - r["start"]).days + 1 in QUARTER_DAYS]
         for row in whole + _worked_out(rows):
-            order = (row["rank"], row["derived"])
-            slot = (row["unit"], row["end"])
-            if slot not in found or order < found[slot][0]:
-                found[slot] = (order, row)
-    chosen = [{name: row[name] for name in QUARTER_SCHEMA} for _, row in found.values()]
+            by_tag = found.setdefault((row["unit"], row["end"]), {})
+            if row["tag"] not in by_tag or by_tag[row["tag"]]["derived"] > row["derived"]:
+                by_tag[row["tag"]] = row
+    chosen = [{name: _best(tags)[name] for name in QUARTER_SCHEMA} for tags in found.values()]
     return pl.DataFrame(chosen, schema=QUARTER_SCHEMA).sort("unit", "end")
 
 
@@ -232,6 +251,53 @@ def trailing_year(series: pl.DataFrame) -> dict[str, Any] | None:
         "known_at": max(row["known_at"] for row in rows),
         "derived": any(row["derived"] for row in rows),
     }
+
+
+# Last year's total to date, as first filed and as repeated this year, may differ by this much.
+SETTLED = 0.02
+
+
+def rolled_forward(facts: pl.DataFrame, metric: str) -> tuple[dict[str, Any], bool] | None:
+    """The last full year, plus this year so far, minus the same months of last year. One tag
+    throughout. The flag is False when last year was restated since, because then the full year and
+    the months taken out of it may not describe the same business."""
+    metric_tags()[metric]
+    mine = facts.filter(
+        (pl.col("metric") == metric) & pl.col("start").is_not_null() & ~pl.col("suspect")
+    )
+    found = []
+    for _, group in mine.group_by("tag", "unit", maintain_order=True):
+        rows = group.sort("known_at", "accession").to_dicts()
+
+        def days(row: dict[str, Any]) -> int:
+            return (row["end"] - row["start"]).days + 1
+
+        fulls = [r for r in rows if days(r) in YEAR_DAYS]
+        if not fulls:
+            continue
+        last = max(r["end"] for r in fulls)
+        full = [r for r in fulls if r["end"] == last][-1]
+        since = [r for r in rows if r["start"] == last + timedelta(days=1)]
+        if not since:
+            continue
+        end = max(r["end"] for r in since)
+        now = [r for r in since if r["end"] == end][-1]
+        before = [
+            r for r in rows if r["start"] == full["start"] and abs(days(r) - days(now)) <= 8
+        ]  # A 53-week year moves the dates by a week
+        if not before or days(now) in YEAR_DAYS:
+            continue
+        then = ([r for r in before if r["known_at"] <= full["known_at"]] or before[:1])[-1]
+        size = max(abs(full["value"]), abs(now["value"]))
+        settled = abs(then["value"] - before[-1]["value"]) <= SETTLED * size
+        total = now | {
+            "value": full["value"] + now["value"] - then["value"],
+            "start": then["end"] + timedelta(days=1),
+            "known_at": max(r["known_at"] for r in (full, now, then)),
+            "derived": True,
+        }
+        found.append((total, settled))
+    return min(found, key=lambda f: (-f[0]["end"].toordinal(), f[0]["rank"]), default=None)
 
 
 def years(facts: pl.DataFrame, metric: str, when: datetime | None = None) -> pl.DataFrame:

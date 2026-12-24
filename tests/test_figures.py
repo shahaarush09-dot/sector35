@@ -117,3 +117,115 @@ def test_a_share_count_set_aside_is_not_shown():
     assert (got["shares_outstanding"]["value"], got["shares_outstanding"]["period"]) == (
         36_000_008, "2026-08-01",
     )  # fmt: skip
+
+
+FY = ("2025-01-01", "2025-12-31")
+NINE = ("2025-01-01", "2025-09-30")
+NINE_NOW = ("2026-01-01", "2026-09-30")
+CONTRACT = "RevenueFromContractWithCustomerExcludingAssessedTax"
+
+
+def year_so_far(full, before, now, before_later=None):
+    """A 10-K, last year's nine months as filed then, and this year's with its comparison."""
+    again = before if before_later is None else before_later
+    return [
+        fact(before, *NINE, "q3-25", filed="2025-11-01"),
+        fact(full, *FY, "k25", "10-K", "2026-02-20"),
+        fact(now, *NINE_NOW, "q3-26", filed="2026-11-01"),
+        fact(again, *NINE, "q3-26", filed="2026-11-01"),
+    ]
+
+
+def test_a_trailing_year_is_the_full_year_plus_this_year_so_far_minus_the_same_time_last_year():
+    """Alnylam doesn't tag its first quarter, so four single quarters never line up."""
+    got = by_metric(company_figures(facts(Revenues=year_so_far(100, 70, 90)), NOW))["revenue"]
+    assert (got["value"], got["period"]) == (120, "2025-10-01/2026-09-30")
+    assert (got["basis"], got["worked_out"]) == ("last four quarters", True)
+    assert got["known_at"].date() == date(2026, 11, 2)  # 10 p.m. in New York
+
+
+def test_one_piece_tagged_as_the_total_doesnt_shrink_the_year():
+    """Teva tags one $1,500 million line of its fourth quarter as total revenue."""
+    piece = fact(1_500, "2025-10-01", "2025-12-31", "k25", "10-K", "2026-02-20")
+    singles = [
+        fact(4_200, *QUARTERS[1], "q1"), fact(4_100, *QUARTERS[2], "q2"),
+        fact(4_220, "2026-07-01", "2026-09-30", "q3"),
+    ]  # fmt: skip
+    table = facts(Revenues=[piece], **{CONTRACT: year_so_far(17_258, 12_547, 12_520) + singles})
+    assert by_metric(company_figures(table, NOW))["revenue"]["value"] == 17_231
+
+
+def test_a_full_year_ending_today_beats_adding_quarters():
+    """BD restated its year for a sold business. The four quarters still include it."""
+    year = fact(35, "2025-10-01", "2026-09-30", "k", "10-K", "2026-11-20")
+    got = by_metric(company_figures(facts(Revenues=[*sales(), year]), NOW))["revenue"]
+    assert (got["value"], got["basis"]) == (35, "last full year")
+
+
+def test_when_last_year_was_restated_the_last_full_year_is_shown_instead():
+    """LifeMD sold a business. Its nine months were first 187 and later 147, against a full year of
+    194, so the year between can't be worked out."""
+    got = by_metric(company_figures(facts(Revenues=year_so_far(194, 187, 142, 147)), NOW))
+    assert (got["revenue"]["value"], got["revenue"]["basis"]) == (194, "last full year")
+
+
+def test_a_quarterly_filers_year_end_balance_is_old_by_autumn():
+    """Baxter's September report leaves out its long-term debt line, which it gives in December."""
+    table = facts(
+        Revenues=sales(),
+        LongTermDebtNoncurrent=[fact(9_473, None, "2025-12-31", "k25", "10-K", "2026-02-20")],
+        StockholdersEquity=[fact(7, None, "2026-09-30", "q3")],
+    )
+    got = by_metric(company_figures(table, NOW))
+    assert got["long_term_debt"]["reason"] == "last reported for 2025-12-31"
+    assert got["equity"]["value"] == 7
+
+
+def test_one_company_keeps_one_currency():
+    """Burning Rock reports in yuan and adds a dollar column for the newest year only."""
+
+    def year(value, n, filed="2026-04-20"):
+        return fact(value, f"{n}-01-01", f"{n}-12-31", f"a{n}", "20-F", filed)
+
+    raw = {
+        "Revenues": {"units": {
+            "CNY": [year(500, 2023), year(510, 2024), year(530, 2025)], "USD": [year(76, 2025)]}},
+        "StockholdersEquity": {"units": {
+            "CNY": [fact(700, None, "2025-12-31", "a2025", "20-F", "2026-04-20")]}},
+    }  # fmt: skip
+    table = parse_facts({"cik": 1, "facts": {"us-gaap": raw}}, {}, NOW)
+    got = by_metric(company_figures(table, NOW))
+    assert (got["revenue"]["value"], got["revenue"]["unit"]) == (530, "CNY")
+    assert got["equity"]["unit"] == "CNY"
+
+
+def cover(shares, public_float):
+    front = {
+        "EntityCommonStockSharesOutstanding": {
+            "units": {"shares": [fact(shares, None, "2026-10-30", "q3")]}},
+        "EntityPublicFloat": {
+            "units": {"USD": [fact(public_float, None, "2025-06-30", "k", "10-K", "2026-02-20")]}},
+    }  # fmt: skip
+    return by_metric(
+        company_figures(parse_facts({"cik": 1, "facts": {"dei": front}}, {}, NOW), NOW)
+    )
+
+
+def test_no_company_has_zero_shares():
+    got = cover(0, 5e8)
+    assert got["shares_outstanding"]["value"] is None
+
+
+def test_a_float_worth_thousands_of_dollars_a_share_is_a_typing_mistake():
+    """Novanta's filing says $3.5 trillion for 37.8 million shares."""
+    got = cover(37_800_000, 3.5e12)
+    assert got["public_float"]["value"] is None
+    assert "can't be right" in got["public_float"]["reason"]
+    assert cover(37_800_000, 3.5e9)["public_float"]["value"] == 3.5e9
+
+
+def test_gross_profit_above_revenue_is_not_shown():
+    """Healthcare Triangle filed $1,235 million of gross profit on $31 million of revenue."""
+    got = by_metric(company_figures(facts(Revenues=sales(10), GrossProfit=sales(400)), NOW))
+    assert got["revenue"]["value"] == 40
+    assert "can't be right" in got["gross_profit"]["reason"]

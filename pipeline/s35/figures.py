@@ -15,7 +15,15 @@ from typing import Any
 
 import polars as pl
 
-from s35.financials import FACTS_URL, metric_tags, parse_facts, quarters, trailing_year, years
+from s35.financials import (
+    FACTS_URL,
+    metric_tags,
+    parse_facts,
+    quarters,
+    rolled_forward,
+    trailing_year,
+    years,
+)
 from s35.settings import load_settings
 from s35.sources.bulk import BulkZip, download
 
@@ -44,22 +52,68 @@ def _filing(cik: int, accession: str) -> str:
 def _newest(facts: pl.DataFrame, metric: str) -> tuple[dict[str, Any], str] | None:
     """The best current candidate for one metric, and how it was made."""
     mine = facts.filter(pl.col("metric") == metric, ~pl.col("suspect"))
+    if metric in ("shares_outstanding", "public_float"):
+        mine = mine.filter(pl.col("value") > 0)  # Nobody has none. A blank was filed as zero.
     if mine["start"].is_null().all():
         # Within one date, the preferred tag. Within one tag, the latest version.
         order = mine.sort("end", "rank", "known_at", descending=[True, False, True])
         return (order.row(0, named=True) | {"derived": False}, "balance") if len(order) else None
-    singles = quarters(facts, metric)
-    total = trailing_year(singles)
     full = years(facts, metric).sort("end").tail(1).to_dicts()
-    if total and not (full and full[0]["end"] > total["end"]):
-        last = singles.sort("end").tail(1).row(0, named=True)
-        return last | total, "last four quarters"
+    rolled = rolled_forward(facts, metric)
+    if rolled:
+        total = rolled[0] if rolled[1] else None
+    else:
+        # A newly listed company can have four quarters and no full year yet. Quarters under two
+        # tags don't add up to a year of anything.
+        singles = quarters(facts, metric).sort("end")
+        added = trailing_year(singles) if singles.tail(4)["tag"].n_unique() == 1 else None
+        total = singles.tail(1).row(0, named=True) | added if added else None
+    # A year the company added up itself beats ours.
+    if total and not (full and full[0]["end"] >= total["end"]):
+        return total, "last four quarters"
     return (full[0], "last full year") if full else None
+
+
+def _one_currency(facts: pl.DataFrame) -> pl.DataFrame:
+    """Some foreign companies add a dollar column for their newest year. The currency with the most
+    figures lately is the one they keep their books in."""
+    money = (pl.col("unit") != "shares") & (pl.col("metric") != "public_float")
+    recent = facts.filter(money, pl.col("end") > pl.col("end").max() - timedelta(days=1100))
+    if recent["unit"].n_unique() < 2:
+        return facts
+    counts = recent.unique(["metric", "start", "end", "unit"]).group_by("unit").len()
+    main = counts.sort("len", "unit", descending=True)["unit"][0]
+    return facts.filter(~money | (pl.col("unit") == main))
+
+
+# The dearest US healthcare shares trade far below this.
+MOST_A_SHARE = 10_000
+
+
+def _contradictions(rows: dict[str, dict[str, Any]]) -> dict[str, str]:
+    """Figures that can't be right next to the company's own others."""
+    out = {}
+    sales, gross = rows["revenue"], rows["gross_profit"]
+    same = sales["period"] == gross["period"] and sales["unit"] == gross["unit"]
+    if sales["value"] is not None and gross["value"] is not None and same:
+        if gross["value"] > sales["value"] * 1.02:
+            out["gross_profit"] = "the filing's figure can't be right: it is more than revenue"
+    shares, held = rows["shares_outstanding"]["value"], rows["public_float"]["value"]
+    if shares and held and held / shares > MOST_A_SHARE:
+        out["public_float"] = (
+            f"the filing's figure can't be right: over ${MOST_A_SHARE:,} for each share"
+        )
+    return out
 
 
 def company_figures(facts: pl.DataFrame, now: datetime) -> list[dict[str, Any]]:
     out = []
     empty = dict.fromkeys(FIGURES)
+    quarterly = False
+    if not facts.is_empty():
+        facts = _one_currency(facts)
+        lately = pl.col("known_at") > now - timedelta(days=290)
+        quarterly = not facts.filter(lately, pl.col("form").str.starts_with("10-Q")).is_empty()
     for metric in METRICS:
         row = empty | {"metric": metric, "source": "SEC"}
         if facts.is_empty():
@@ -72,7 +126,7 @@ def company_figures(facts: pl.DataFrame, now: datetime) -> list[dict[str, Any]]:
             out.append(row | {"reason": "not in this company's SEC data"})
             continue
         best, basis = found
-        yearly = basis == "last full year" or best.get("form") in ("10-K", "20-F", "40-F")
+        yearly = basis == "last full year" or not quarterly
         limit = YEARLY_LIMIT if yearly else QUARTERLY_LIMIT
         if metric == "public_float":
             limit = FLOAT_LIMIT
@@ -95,6 +149,10 @@ def company_figures(facts: pl.DataFrame, now: datetime) -> list[dict[str, Any]]:
                 "fetched_at": facts["fetched_at"][0],
             }
         )
+    for metric, why in _contradictions({row["metric"]: row for row in out}).items():
+        n = METRICS.index(metric)
+        kept = {name: out[n][name] for name in ("metric", "source", "cik", "source_url")}
+        out[n] = empty | kept | {"reason": why}
     return out
 
 

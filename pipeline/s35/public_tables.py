@@ -140,7 +140,7 @@ def figures(universe: Path, day: date) -> Rows:
     table, origin = _read(universe, "figures", day)
     # A figure a company never reports is absent here, and the page says so.
     kept = table.filter(
-        pl.col("value").is_not_null() | pl.col("reason").str.starts_with("last reported")
+        pl.col("value").is_not_null() | ~pl.col("reason").str.starts_with("not in this")
     )
     rows = kept.drop("source").rename({"source_url": "url"}).sort("cik", "metric").to_dicts()
     for row in rows:
