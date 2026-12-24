@@ -226,3 +226,12 @@ def test_ending_a_loan_does_not_end_the_deal():
     said = "The parties agreed to terminate the Merger Agreement, effective immediately."
     over = confirm(events, NIGHT, lambda url: TARGET + said)
     assert not deal_pending(over, NIGHT)
+
+
+def test_a_stock_already_over_the_counter_can_be_bought_without_a_form_25():
+    """Aptose had left Nasdaq a year before it was bought, so only a Form 15 marks the end."""
+    events = made(
+        ("2026-07-01", "15-12G", ""), ("2026-07-01", "8-K", "2.01,3.03,5.01"),
+        ("2025-08-20", "10-Q", ""), ("2025-06-10", "25-NSE", ""),
+    )  # fmt: skip
+    assert exit_of(events).detail == "acquired"

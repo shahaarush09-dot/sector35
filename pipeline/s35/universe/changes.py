@@ -149,20 +149,24 @@ def _exits(filings: list[Filing]) -> list[tuple[Kind, Filing, str]]:
     """A Form 25 can be for one bond. The company left only if something else says so too."""
     out: list[tuple[Kind, Filing, str]] = []
     for f in filings:
-        if f.form not in DELIST:
+        # A stock already over the counter has no exchange left to leave, so a Form 15 ends it.
+        # One that follows a recent Form 25 belongs to that Form 25.
+        paired = any(e.form in DELIST for e in _near(filings, f.filed, SOON, timedelta(0)))
+        if f.form not in DELIST and (paired or f.form not in DEREGISTER):
             continue
         if any(n.form in REPORTS and n.filed > f.filed + SOON for n in filings):
             continue  # Still reporting, so this was one bond, right or warrant
         close = _near(filings, f.filed, NEAR, NEAR)
-        bought = any("3.01" in c.items and c.items & {"2.01", "5.01"} for c in close)
+        both = {"2.01", "5.01"}
+        sold = any(c.items >= both or ("3.01" in c.items and c.items & both) for c in close)
         ended = any(e.form in DEREGISTER for e in _near(filings, f.filed, timedelta(0), SOON))
         warned = any("3.01" in w.items for w in _near(filings, f.filed, SOON * 3, NEAR))
         trouble = _near(filings, f.filed, TROUBLE_WINDOW, timedelta(0))
-        if bought or ended:
+        if sold or (ended and f.form in DELIST):
             broke = any("1.03" in t.items for t in trouble)
-            detail = "acquired" if bought else "bankruptcy" if broke else "delisted"
+            detail = "acquired" if sold else "bankruptcy" if broke else "delisted"
             out.append(("left the market", f, detail))
-        elif warned:
+        elif warned and f.form in DELIST:
             out.append(("left its exchange", f, "may still trade over the counter"))
     return out
 

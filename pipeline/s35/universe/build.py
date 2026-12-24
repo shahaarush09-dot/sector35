@@ -20,9 +20,18 @@ from s35.sources.fda import BULK as FDA_BULK
 from s35.sources.fda import DATASETS, applicants
 from s35.sources.finra import latest_short_interest
 from s35.sources.funds import fund_holdings
-from s35.sources.sec import BULK, NAMES, bulk_companies, name_index, sec_client, ticker_list
+from s35.sources.sec import (
+    BULK,
+    NAMES,
+    bulk_companies,
+    main_records,
+    name_index,
+    sec_client,
+    ticker_list,
+)
 from s35.sources.subsidiaries import owners, read_lists
 from s35.universe.evidence import Records, Signal, Verdict, judge, match_names, rules
+from s35.universe.gaps import CLOSED, count_moved
 from s35.universe.gather import Company, gather
 from s35.universe.names import plain_name
 
@@ -113,37 +122,62 @@ def carry_dates(before: pl.DataFrame | None, today: pl.DataFrame) -> pl.DataFram
     return pl.concat([kept.drop("was"), gone.select(today.columns)]).sort("key")
 
 
-def coverage(
-    verdicts: list[Verdict],
-    funds: Mapping[str, AbstractSet[str]],
+def expected(
+    names: Mapping[str, tuple[str, AbstractSet[str]]],
+    companies: list[Company],
     former: Mapping[int | None, list[str]],
-) -> list[dict[str, Any]]:
-    """For each fund, how many of its stocks we have, and the names of any we don't."""
-    good = {v.company for v in verdicts if v.status in ("confirmed", "likely")}
-    out = []
-    for fund, names in sorted(funds.items()):
-        matched = match_names(names, [v.company for v in verdicts], former)
-        missing = sorted(
-            name for name in names if name not in matched or matched[name].company not in good
-        )
-        found = len(names) - len(missing)
-        out.append({"fund": fund, "held": len(names), "found": found, "missing": missing})
-    return out
+    owned: Mapping[str, int],
+) -> pl.DataFrame:
+    """Every name that should be on the list, and the company it matched. s35.universe.gaps
+    explains the rest."""
+    rows = []
+    for found_in, (url, wanted) in names.items():
+        matched = match_names(wanted, companies, former, owned)
+        for name in sorted(wanted):
+            match = matched.get(name)
+            rows.append((name, found_in, url, key_of(match.company) if match else None))
+    schema = {column: pl.String for column in ("name", "found_in", "source_url", "key")}
+    return pl.DataFrame(rows, schema=schema, orient="row")
 
 
-def trial_sponsors(root: Path) -> dict[str, int]:
+def save(out: Path, frames: Mapping[str, pl.DataFrame], accept: bool) -> str | None:
+    """Replaces the saved list, unless its size jumped. Then the new one waits in `held`."""
+    stored = out / "companies.parquet"
+
+    def count(table: pl.DataFrame) -> int:
+        return table["status"].is_in(["confirmed", "likely"]).sum()
+
+    before = count(pl.read_parquet(stored)) if stored.exists() else 0
+    held = None if accept else count_moved(before, count(frames["companies"]))
+    folder = out / "held" if held else out
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, frame in frames.items():
+        frame.write_parquet(folder / f"{name}.parquet")
+    return held
+
+
+def _latest_trials(root: Path) -> pl.DataFrame:
     paths = sorted(root.glob("trials/date=*/part.parquet"))
     if not paths:
         raise FileNotFoundError(f"no trial snapshot under {root}")
-    counts = pl.read_parquet(paths[-1])["sponsor"].drop_nulls().value_counts()
-    return dict(counts.iter_rows())
+    return pl.read_parquet(paths[-1])
+
+
+def trial_sponsors(root: Path) -> dict[str, int]:
+    return dict(_latest_trials(root)["sponsor"].drop_nulls().value_counts().iter_rows())
+
+
+def active_sponsors(root: Path) -> set[str]:
+    """Sponsors of Phase 2 and 3 trials that haven't finished or stopped."""
+    running = _latest_trials(root).filter(~pl.col("status").is_in(CLOSED))
+    return set(running["sponsor"].drop_nulls())
 
 
 def read_names(path: Path) -> dict[str, set[int]]:
     return name_index(path.read_text("latin-1"))
 
 
-def build(cache: Path, trials: Path, out: Path, day: date) -> list[dict[str, Any]]:
+def build(cache: Path, trials: Path, out: Path, day: date, accept: bool = False) -> str | None:
     settings = load_settings()
     sec = sec_client(settings)
     week = timedelta(days=6)
@@ -156,25 +190,28 @@ def build(cache: Path, trials: Path, out: Path, day: date) -> list[dict[str, Any
         for name, (path, _, _) in DATASETS.items()
     }
     listed = ticker_list(sec)
+    archive = main_records(bulk)
     # Each of these reads one large file and shares nothing, so they run side by side.
-    with ProcessPoolExecutor(5) as pool:
+    with ProcessPoolExecutor(6) as pool:
         counting = {
             name: pool.submit(applicants, path, DATASETS[name][1])
             for name, path in fda_files.items()
         }
-        filing = pool.submit(bulk_companies, bulk, {row.cik for row in listed})
+        ciks = sorted({row.cik for row in listed})
+        records = archive.only({f"CIK{cik:010d}.json" for cik in ciks})
+        filing = [pool.submit(bulk_companies, records, ciks[n::6]) for n in range(6)]
         naming = pool.submit(read_names, names)
         _, otc, finra_url = latest_short_interest(SourceClient("finra", 1))
         holdings = fund_holdings(sec, rules()["reference_funds"])
         fda = {name: count.result() for name, count in counting.items()}
-        filers, index = filing.result(), naming.result()
+        filers, index = pl.concat([f.result() for f in filing]), naming.result()
 
     # Read each filer's record, then look again at names the ticker list left out.
     former = dict(zip(filers["cik"], filers["former_names"].to_list(), strict=True))
     first = gather(listed, otc, former)
     asked = {plain_name(c.name) for c in first if c.cik is None}
     single = {k: next(iter(index[k])) for k in asked if len(index.get(k, ())) == 1}
-    extra = bulk_companies(bulk, set(single.values()) - set(former))
+    extra = bulk_companies(archive, set(single.values()) - set(former))
     public = {
         row["cik"] for row in extra.iter_rows(named=True) if PUBLIC_FORMS & set(row["recent_forms"])
     }
@@ -199,21 +236,23 @@ def build(cache: Path, trials: Path, out: Path, day: date) -> list[dict[str, Any
         "name": finra_url,
     } | {f"fund:{held.fund}": held.url for held in holdings}
     table, signals = tables(verdicts, sics, links, day)
-    out.mkdir(parents=True, exist_ok=True)
     stored = out / "companies.parquet"
     table = carry_dates(pl.read_parquet(stored) if stored.exists() else None, table)
-    table.write_parquet(stored)
-    pl.DataFrame(
-        [(c.name, c.cik, c.primary, list(c.symbols), c.exchange) for c in companies],
-        schema=EVERYONE,
-        orient="row",
-    ).write_parquet(out / "everyone.parquet")
-    filers.unique("cik").sort("cik").write_parquet(out / "filers.parquet")
-    signals.write_parquet(out / "signals.parquet")
+    everyone = [(c.name, c.cik, c.primary, list(c.symbols), c.exchange) for c in companies]
+    sponsors = active_sponsors(trials)
+    wanted = {f"fund {held.fund}": (held.url, held.names) for held in holdings}
+    wanted["trial sponsor"] = (TRIALS, sponsors)
+    frames = {
+        "companies": table,
+        "everyone": pl.DataFrame(everyone, schema=EVERYONE, orient="row"),
+        "filers": filers.unique("cik").sort("cik"),
+        "signals": signals,
+        "expected": expected(wanted, companies, past, owned),
+    }
     print(f"{len(companies):,} companies with a US ticker")
     for status, count in sorted(table["status"].value_counts().iter_rows()):
         print(f"  {status}: {count:,}")
-    return coverage(verdicts, funds, past)
+    return save(out, frames, accept)
 
 
 def main() -> int:
@@ -221,11 +260,13 @@ def main() -> int:
     parser.add_argument("--cache", type=Path, default=Path("data/cache"))
     parser.add_argument("--trials", type=Path, default=Path("private/sector35-data"))
     parser.add_argument("--out", type=Path, default=Path("data/universe"))
+    parser.add_argument("--accept", action="store_true", help="keep a list that was held")
     args = parser.parse_args()
     today = datetime.now(NEW_YORK).date()
-    for row in build(args.cache, args.trials, args.out, today):
-        print(f"{row['fund']}: {row['found']} of {row['held']}. Missing: {row['missing']}")
-    return 0
+    held = build(args.cache, args.trials, args.out, today, args.accept)
+    if held:
+        print(f"Held, and the last good list kept: {held}. Use --accept after checking it.")
+    return 1 if held else 0
 
 
 if __name__ == "__main__":

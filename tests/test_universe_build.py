@@ -2,7 +2,7 @@ from datetime import date
 
 import polars as pl
 
-from s35.universe.build import carry_dates, coverage, tables
+from s35.universe.build import COMPANIES, carry_dates, expected, save, tables
 from s35.universe.evidence import Records, judge
 from s35.universe.gather import Company
 
@@ -33,13 +33,6 @@ def test_companies_that_are_not_healthcare_are_not_published():
     assert companies.is_empty()
 
 
-def test_coverage_names_what_is_missing():
-    verdicts, funds, _ = built()
-    [row] = coverage(verdicts, funds, {})
-    assert (row["fund"], row["held"], row["found"]) == ("FUNDA", 2, 1)
-    assert row["missing"] == ["Gone Health Inc"]
-
-
 def test_first_seen_is_kept_and_a_reused_symbol_is_a_new_company():
     _, _, (today, _) = built()
     before = today.with_columns(first_seen=pl.lit(date(2026, 1, 5)))
@@ -50,3 +43,37 @@ def test_first_seen_is_kept_and_a_reused_symbol_is_a_new_company():
     gone = both.filter(pl.col("key") == "cik:999")
     assert gone["last_seen"].to_list() == [DAY]
     assert gone["status"].to_list() == ["gone"]
+
+
+def frame(count, status="confirmed"):
+    row = {"cik": 1, "primary": "A", "symbols": ["A"], "exchange": "NYSE", "sic": None}
+    day = {"first_seen": DAY, "last_seen": DAY}
+    rows = [{"key": f"cik:{n}", "name": f"C{n}", "status": status, **row, **day}
+            for n in range(count)]  # fmt: skip
+    return pl.DataFrame(rows, schema=COMPANIES)
+
+
+def test_held_update_keeps_last_good_universe(tmp_path):
+    assert save(tmp_path, {"companies": frame(100)}, accept=False) is None
+    held = save(tmp_path, {"companies": frame(110)}, accept=False)
+    assert held.startswith("the company count moved 10.0%")
+    assert pl.read_parquet(tmp_path / "companies.parquet").height == 100
+    assert pl.read_parquet(tmp_path / "held" / "companies.parquet").height == 110
+    assert save(tmp_path, {"companies": frame(110)}, accept=True) is None
+    assert pl.read_parquet(tmp_path / "companies.parquet").height == 110
+
+
+def test_companies_that_only_might_be_healthcare_do_not_hold_the_update(tmp_path):
+    save(tmp_path, {"companies": frame(100)}, accept=False)
+    more = pl.concat([frame(100), frame(50, "review")])
+    assert save(tmp_path, {"companies": more}, accept=False) is None
+
+
+def test_every_expected_name_is_listed_with_the_company_it_matched():
+    company = Company("Acme Inc", 7, "ACME", ("ACME",), "NYSE")
+    names = {"fund XBI": ("https://x", {"Acme Inc", "Lost Co"})}
+    rows = expected(names, [company], {}, {}).sort("name").to_dicts()
+    assert [(r["name"], r["found_in"], r["key"]) for r in rows] == [
+        ("Acme Inc", "fund XBI", "cik:7"),
+        ("Lost Co", "fund XBI", None),
+    ]
