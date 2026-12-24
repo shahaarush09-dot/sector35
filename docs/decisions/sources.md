@@ -114,11 +114,13 @@ These points are worth confirming with the school, because they affect what gets
 - any required credit, delay, limit or end date
 - for TradingView, whether "price referencing" is allowed
 
-No price is public yet. The publishing step still has to be built and reviewed.
+No price is on the site yet. The publishing step still has to be built and reviewed.
 
-**Open question, 2026-12-24:** Aarush asked to make all data public. The raw archive, every US stock's
-daily prices for two years, stays in `sector35-data` until he confirms that one step on its own, because
-it can't be taken back once copied. Login details, keys and drafts are never public.
+**The raw price archive, 2026-12-24:** Aarush was asked about this step on its own, was told it can't be
+undone, and said to make it public. Every US stock's daily prices from 2024-12-23 to 2026-12-23 are
+published as a release of this repo. Massive's published terms say no, so this rests on the written
+agreement his school holds, which Claude hasn't seen. New nights are still stored only in
+`sector35-data`. Login details, keys and drafts are never public.
 
 ## Rejected
 
