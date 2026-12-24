@@ -10,7 +10,6 @@ from pathlib import Path
 
 import polars as pl
 
-from s35.actions import store_new
 from s35.archive import partition_days, write_partition
 from s35.calendar import is_trading_day, today_in_new_york
 from s35.http import BlockedBySource, SourceClient, SourceFailed
@@ -68,6 +67,26 @@ def backfill_prices(
     return result
 
 
+def backfill_actions(
+    kind: str,
+    first: date,
+    last: date,
+    root: Path,
+    fetch: Callable[[date, date], pl.DataFrame],
+    *,
+    say: Callable[[str], None] = print,
+) -> None:
+    """One month at a time, each saved under its last day. Dividends take over an hour in all, so a
+    stop must not lose the months already read."""
+    while first <= last:
+        end = min(last, (first.replace(day=1) + timedelta(days=32)).replace(day=1) - timedelta(1))
+        if end not in partition_days(root, f"actions/{kind}"):
+            table = fetch(first, end)
+            write_partition(root, f"actions/{kind}", end, table, key="id")
+            say(f"{kind} to {end}: {table.height:,}")
+        first = end + timedelta(days=1)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True, help="a private folder")
@@ -81,8 +100,14 @@ def main() -> None:
     today = today_in_new_york()
     if args.actions:
         for kind, fetch in (("splits", splits), ("dividends", dividends)):
-            table = fetch(today - HISTORY, today + timedelta(days=60), client, key)
-            print(f"{kind}: {store_new(args.root, f'actions/{kind}', today, table):,} stored")
+            backfill_actions(
+                kind,
+                today - HISTORY,
+                today - timedelta(days=1),
+                args.root,
+                lambda start, end, fetch=fetch: fetch(start, end, client, key),
+                say=lambda line: print(line, flush=True),
+            )
         return
     result = backfill_prices(
         today - HISTORY,

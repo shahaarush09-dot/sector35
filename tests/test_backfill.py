@@ -1,9 +1,10 @@
-from datetime import date
+from datetime import UTC, date, datetime
 
 import polars as pl
+import pytest
 
 from s35.archive import partition_days, write_partition
-from s35.backfill import backfill_prices
+from s35.backfill import backfill_actions, backfill_prices
 from s35.http import BlockedBySource, SourceFailed
 
 FIRST, LAST = date(2026, 12, 14), date(2026, 12, 22)  # Seven sessions, one weekend
@@ -94,3 +95,27 @@ def test_progress_never_shows_a_price(tmp_path):
     _, lines = run(tmp_path, day_of_prices)
     assert lines
     assert not any("98.76" in line or "12.34" in line for line in lines)
+
+
+def test_dividends_are_saved_month_by_month_and_a_restart_skips_what_is_done(tmp_path):
+    asked = []
+
+    def fetch(first, last):
+        asked.append((first, last))
+        if len(asked) == 2:
+            raise SourceFailed("timed out")
+        fetched = datetime(2026, 12, 24, tzinfo=UTC)
+        return pl.DataFrame({"id": [str(first)], "fetched_at": [fetched]})
+
+    span = (date(2026, 10, 15), date(2026, 12, 23))
+    with pytest.raises(SourceFailed):
+        backfill_actions("dividends", *span, tmp_path, fetch, say=lambda line: None)
+    backfill_actions("dividends", *span, tmp_path, fetch, say=lambda line: None)
+    november = (date(2026, 11, 1), date(2026, 11, 30))
+    assert asked == [
+        (date(2026, 10, 15), date(2026, 10, 31)), november, november,
+        (date(2026, 12, 1), date(2026, 12, 23)),
+    ]  # fmt: skip
+    assert sorted(p.name for p in tmp_path.glob("actions/dividends/*")) == [
+        "date=2026-10-31", "date=2026-11-30", "date=2026-12-23",
+    ]  # fmt: skip
