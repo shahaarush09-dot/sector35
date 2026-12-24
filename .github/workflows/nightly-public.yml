@@ -12,6 +12,10 @@ on:
       run_date:
         description: "Test a past date (YYYY-MM-DD) without publishing it. Leave empty to publish today."
         default: ""
+      accept:
+        description: "Keep a company list that was held because its size jumped"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -20,9 +24,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 120 # The first run reads 2,000 annual reports. Later ones take minutes.
     outputs:
       done: ${{ steps.log.outputs.done }}
+      universe: ${{ steps.universe.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,10 +42,46 @@ jobs:
           done=$(uv run --no-dev python -m s35.nightly_public --already-done nightly/manifest.json)
           echo "Already done: $done"
           echo "done=$done" >> "$GITHUB_OUTPUT"
+      # Annual reports already read, and last night's list. Losing it only costs a slower night.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ steps.log.outputs.done != 'true' }}
+        with:
+          path: &kept |
+            data/universe
+            data/cache/business
+            data/cache/business-read.json
+            data/cache/subsidiaries
+            data/cache/filing-text
+            data/cache/notes/*.parquet
+          key: universe-${{ github.run_id }}
+          restore-keys: universe-
+      - name: Build the company list, subsectors and figures
+        id: universe
+        if: ${{ steps.log.outputs.done != 'true' }}
+        # A failure here leaves last night's tables on the site, marked stale. The rest still runs.
+        continue-on-error: true
+        timeout-minutes: 95
+        env:
+          SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
+          ACCEPT: ${{ inputs.accept && '--accept' || '' }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ -z "$SEC_CONTACT_EMAIL" ]; then
+            echo "::error::The SEC_CONTACT_EMAIL secret is missing, and the SEC requires a contact."
+            exit 1
+          fi
+          uv run --no-dev python -m s35.universe.nightly --trials data/trials --fetch-trials \
+            --last-good-url "https://$OWNER.github.io/${GITHUB_REPOSITORY#*/}" $ACCEPT
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ steps.log.outputs.done != 'true' }}
+        with:
+          path: *kept
+          key: universe-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Fetch, check and build the public data
         if: ${{ steps.log.outputs.done != 'true' }}
         env:
           RUN_DATE: ${{ inputs.run_date }}
+          SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }} # Only so the check can look for it
           OWNER: ${{ github.repository_owner }}
         run: |
           BASE="https://$OWNER.github.io/${GITHUB_REPOSITORY#*/}"
@@ -102,7 +143,7 @@ jobs:
   alert:
     needs: [build, publish, record]
     # A job that ran out of time counts as cancelled, so check for both.
-    if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+    if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || needs.build.outputs.universe == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

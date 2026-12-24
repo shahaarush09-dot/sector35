@@ -1,0 +1,166 @@
+"""Turns tonight's company list into public tables. Nothing here comes from a licensed source."""
+
+from collections import defaultdict
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Any
+
+import polars as pl
+
+from s35.calendar import NEW_YORK
+from s35.http import SourceFailed
+from s35.provenance import Provenance
+from s35.universe.changes import CorporateEvent, deal_pending, exit_of
+
+SEC = "https://www.sec.gov/search-filings/edgar-application-programming-interfaces"
+Rows = tuple[list[dict[str, Any]], Provenance]
+
+
+def _read(universe: Path, name: str, day: date) -> tuple[pl.DataFrame, Provenance]:
+    path = universe / f"{name}.parquet"
+    if not path.exists():
+        raise SourceFailed(f"the {name} table wasn't built")
+    built = datetime.fromtimestamp(path.stat().st_mtime, UTC)
+    if built.astimezone(NEW_YORK).date() < day:
+        raise SourceFailed(f"the {name} table wasn't rebuilt tonight")
+    origin = Provenance(
+        source="SEC EDGAR, FDA, FINRA and ClinicalTrials.gov",
+        source_url=SEC,
+        period=str(day),
+        known_at=built,
+        fetched_at=built,
+    )
+    return pl.read_parquet(path), origin
+
+
+def _history(universe: Path) -> dict[int, list[CorporateEvent]]:
+    out: dict[int, list[CorporateEvent]] = defaultdict(list)
+    path = universe / "events.parquet"
+    if path.exists():
+        for row in pl.read_parquet(path).iter_rows(named=True):
+            out[row["cik"]].append(CorporateEvent(**row))
+    return out
+
+
+BANDS = ((10e9, "over $10B"), (2e9, "$2B to $10B"), (3e8, "$300M to $2B"), (0, "under $300M"))
+
+
+def _sizes(universe: Path) -> dict[int, str]:
+    """From the value of shares held by outsiders, which each 10-K states once a year. A market
+    value would need a licensed price."""
+    path = universe / "figures.parquet"
+    if not path.exists():
+        return {}
+    stated = pl.read_parquet(path).filter(pl.col("metric") == "public_float", pl.col("value") > 0)
+    return {
+        cik: next(band for floor, band in BANDS if value >= floor)
+        for cik, value in stated.select("cik", "value").iter_rows()
+    }
+
+
+def _gone(row: dict[str, Any]) -> dict[str, Any]:
+    """A company that dropped off every list. Kept, so the record never forgets the losers."""
+    unknown = ("address", "runner_up", "theme", "healthcare_share", "filing_url", "filed", "size")
+    return dict.fromkeys(unknown) | {
+        "key": row["key"],
+        "name": row["name"],
+        "ticker": row["primary"],
+        "other_tickers": [s for s in row["symbols"] if s != row["primary"]],
+        "exchange": row["exchange"],
+        "status": "gone",
+        "reasons": ["no longer has a US ticker on any list we read"],
+        "first_seen": str(row["first_seen"]),
+        "deal_pending": False,
+        "left_on": str(row["last_seen"]),
+    }
+
+
+def _status(row: dict[str, Any]) -> str:
+    if row["address"] or row["confidence"] == "exposure only":
+        return str(row["confidence"])
+    # One weak clue, such as a single device record, puts Fujitsu here. It isn't proof.
+    return "one weak clue" if row["found_by"] == "review" else "no subsector yet"
+
+
+def companies(universe: Path, day: date) -> Rows:
+    placed, origin = _read(universe, "placements", day)
+    listed = pl.read_parquet(universe / "companies.parquet")
+    seen = {row["key"]: row for row in listed.iter_rows(named=True)}
+    history = _history(universe)
+    sizes = _sizes(universe)
+    rows = [
+        _gone(row)
+        for row in listed.filter(pl.col("status") == "gone").iter_rows(named=True)
+        if row["last_seen"]
+    ]
+    for row in placed.iter_rows(named=True):
+        if row["confidence"] == "not healthcare":
+            continue
+        more = seen.get(row["key"], {})
+        cik = int(row["key"][4:]) if row["key"].startswith("cik:") else 0
+        past = history.get(cik, [])
+        gone = exit_of(past)
+        first = more.get("first_seen")
+        rows.append(
+            {
+                "key": row["key"],
+                "name": row["name"],
+                "ticker": row["primary"],
+                "other_tickers": [s for s in more.get("symbols", []) if s != row["primary"]],
+                "exchange": more.get("exchange"),
+                "address": row["address"],
+                "status": _status(row),
+                "reasons": row["reasons"],
+                "runner_up": row["runner_up"],
+                "theme": row["theme"],
+                "healthcare_share": row["healthcare_share"],
+                "filing_url": row["source_url"],
+                "filed": row["filed"],
+                "first_seen": str(first) if first else None,
+                "size": sizes.get(cik),
+                "deal_pending": deal_pending(past, datetime.now(UTC)),
+                "left_on": str(gone.effective_on) if gone else None,
+            }
+        )
+    return sorted(rows, key=lambda r: (r["ticker"], r["key"])), origin
+
+
+def figures(universe: Path, day: date) -> Rows:
+    table, origin = _read(universe, "figures", day)
+    # A figure a company never reports is absent here, and the page says so.
+    kept = table.filter(
+        pl.col("value").is_not_null() | pl.col("reason").str.starts_with("last reported")
+    )
+    rows = kept.drop("source").rename({"source_url": "url"}).sort("cik", "metric").to_dicts()
+    for row in rows:
+        for name in ("known_at", "fetched_at"):
+            row[name] = row[name].isoformat() if row[name] else None
+    return rows, origin
+
+
+def events(universe: Path, day: date) -> Rows:
+    table, origin = _read(universe, "events", day)
+    rows = [
+        {
+            "cik": row["cik"],
+            "kind": row["kind"],
+            "date": str(row["effective_on"]),
+            "announced_at": row["announced_at"].isoformat(),
+            "detail": row["detail"],
+            "confirmed": row["confirmed"],
+            "url": row["source_url"],
+        }
+        for row in table.iter_rows(named=True)
+    ]
+    return rows, origin
+
+
+def gaps(universe: Path, day: date) -> Rows:
+    table, origin = _read(universe, "gaps", day)
+    return table.rename({"source_url": "url"}).to_dicts(), origin
+
+
+def coverage(universe: Path, day: date) -> Rows:
+    table, origin = _read(universe, "coverage", day)
+    columns = ["found_in", "expected", "on_list", "source_url"]
+    return table.select(columns).rename({"source_url": "url"}).to_dicts(), origin

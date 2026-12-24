@@ -8,10 +8,12 @@ import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from functools import partial
 from pathlib import Path
 
 import httpx
 
+from s35 import public_tables
 from s35.calendar import today_in_new_york
 from s35.http import SourceClient, SourceFailed
 from s35.provenance import Provenance
@@ -41,7 +43,10 @@ def _load(path: Path) -> SourceFile | None:
 
 def _save(path: Path, model: SourceFile | Manifest) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(model.model_dump(mode="json", by_alias=True), ensure_ascii=False, indent=1)
+    body = model.model_dump(mode="json", by_alias=True)
+    # A big table on many lines is twice the download for the reader.
+    small = isinstance(model, Manifest) or len(model.rows) < 500
+    text = json.dumps(body, ensure_ascii=False, indent=1 if small else None)
     path.write_text(text + "\n", encoding="utf-8", newline="\n")
 
 
@@ -122,11 +127,28 @@ def download_last_good(base_url: str, into: Path) -> None:
             path.write_bytes(response.content)
 
 
+def universe_sources(universe: Path) -> list[PublicSource]:
+    """The company list and its figures, built earlier tonight by s35.universe.nightly."""
+    titles = {
+        "companies": "Healthcare companies and subsectors",
+        "figures": "Reported financials",
+        "events": "Deals, exits, listings and name changes",
+        "gaps": "Names not on the list, and why",
+        "coverage": "Check against funds and trial sponsors",
+    }
+    return [
+        # Rebuilt nightly, and a night that isn't raises. So unchanged rows aren't old ones.
+        PublicSource(name, title, partial(getattr(public_tables, name), universe), 400)
+        for name, title in titles.items()
+    ]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--already-done", type=Path, help="does this log cover tonight?")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--last-good", type=Path)
+    parser.add_argument("--universe", type=Path, default=Path("data/universe"))
     parser.add_argument("--last-good-url", default=None)
     parser.add_argument("--run-date", type=date.fromisoformat, default=None)
     args = parser.parse_args()
@@ -159,6 +181,7 @@ def main() -> None:
                 "CMS and FDA rules",
                 lambda day: federal_register.health_rules(day, register),
             ),
+            *universe_sources(args.universe),
         ],
     )
     require_clean(args.out, [os.environ.get(name, "") for name in SECRET_NAMES])

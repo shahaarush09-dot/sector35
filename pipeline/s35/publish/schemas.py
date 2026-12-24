@@ -29,9 +29,87 @@ class RuleRow(Public):
     url: Annotated[str, StringConstraints(pattern=r"^https://www\.federalregister\.gov/")]
 
 
+Address = Annotated[str, StringConstraints(pattern=r"^[A-G][1-9]$")]
+Key = Annotated[str, StringConstraints(pattern=r"^(cik:\d+|name:[a-z0-9 ]+)$")]
+SecUrl = Annotated[str, StringConstraints(pattern=r"^https://(www|data)\.sec\.gov/")]
+OpenUrl = Annotated[
+    str,
+    StringConstraints(pattern=r"^($|https://(www|data)\.sec\.gov/|https://clinicaltrials\.gov/)"),
+]
+
+
+class CompanyRow(Public):
+    key: Key
+    name: str
+    ticker: Annotated[str, StringConstraints(pattern=r"^[A-Z0-9.\-]{1,12}$")]
+    other_tickers: list[str]
+    exchange: str | None
+    address: Address | None
+    status: Literal["high", "review", "no subsector yet", "one weak clue", "exposure only", "gone"]
+    reasons: list[str]
+    runner_up: str | None
+    theme: str | None
+    healthcare_share: Annotated[float, Field(ge=0, le=1)] | None
+    filing_url: SecUrl | None
+    filed: Day | None
+    first_seen: Day | None
+    size: Literal["over $10B", "$2B to $10B", "$300M to $2B", "under $300M"] | None
+    deal_pending: bool
+    left_on: Day | None
+
+
+class FigureRow(Public):
+    cik: int
+    metric: Literal[
+        "revenue", "gross_profit", "research_and_development", "operating_income", "net_income",
+        "operating_cash_flow", "capital_spending", "cash", "short_term_investments",
+        "long_term_investments", "long_term_debt", "current_debt", "equity", "premiums",
+        "medical_costs", "claims_payable", "shares_outstanding", "public_float",
+    ]  # fmt: skip
+    value: float | None
+    unit: str | None
+    period: str | None
+    basis: Literal["last four quarters", "last full year", "balance"] | None
+    worked_out: bool | None
+    tag: str | None
+    known_at: AwareDatetime | None
+    fetched_at: AwareDatetime | None
+    url: SecUrl
+    reason: str | None
+
+
+class EventRow(Public):
+    cik: int
+    kind: str
+    date: Day
+    announced_at: AwareDatetime
+    detail: str
+    confirmed: bool | None
+    url: SecUrl
+
+
+class GapRow(Public):
+    name: str
+    found_in: str
+    reason: str
+    url: OpenUrl
+
+
+class CoverageRow(Public):
+    found_in: str
+    expected: int
+    on_list: int
+    url: OpenUrl
+
+
 ROW_TYPES: dict[str, type[Public]] = {
     "treasury_real_yields": YieldRow,
     "health_rules": RuleRow,
+    "companies": CompanyRow,
+    "figures": FigureRow,
+    "events": EventRow,
+    "gaps": GapRow,
+    "coverage": CoverageRow,
 }
 
 
