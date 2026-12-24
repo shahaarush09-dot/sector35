@@ -1,4 +1,4 @@
-"""Puts a company in one of the 36 subsectors, with the reasons."""
+"""Puts a company in one of the 37 subsectors, with the reasons."""
 
 import json
 from collections.abc import Mapping
@@ -38,6 +38,7 @@ class Placement:
     confidence: Confidence
     reasons: tuple[str, ...]
     runner_up: str | None = None
+    theme: str | None = None  # A group that cuts across subsectors, such as psychedelics
     share: float | None = None  # Missing until a filing splits revenue by business
 
 
@@ -145,6 +146,15 @@ def _support(address: str, f: Facts) -> tuple[list[str], list[str], bool]:
     return good, bad, names_group
 
 
+def is_cannabis(text: Text, sic: str | None, text_only: bool) -> bool:
+    """Grows or sells cannabis. A drug company that tests cannabinoids isn't one."""
+    leaf = rules()["cannabis"]
+    if text.cannabis < leaf["per_thousand"] or text.scores["drug"] >= leaf["drug_score_below"]:
+        return False
+    supplier = (sic or "")[:2] in leaf["supplier_codes"]
+    return not text_only or (text.growing >= leaf["grower_mentions"] and not supplier)
+
+
 def place(f: Facts, override: Override | None = None) -> Placement:
     r = rules()
     if override:
@@ -153,6 +163,10 @@ def place(f: Facts, override: Override | None = None) -> Placement:
     if f.share is not None and f.share < 0.2:
         note = f"{f.share:.0%} of revenue is healthcare"
         return Placement(None, "exposure only", (note,), share=f.share)
+    if f.text and is_cannabis(f.text, f.sic, f.text_only):
+        leaf = r["cannabis"]
+        note = f"grows or sells cannabis: {f.text.cannabis} cannabis words per thousand"
+        return Placement(leaf["address"], "review", (note,), share=f.share)
     backed = f.funds or f.brands + f.generics + f.trials or sum(f.committees.values())
     backed = backed or f.sic in evidence_rules()["core_codes"]
     strong = r["strong_match"]
@@ -239,4 +253,8 @@ def place(f: Facts, override: Override | None = None) -> Placement:
     reasons = reasons or ["the closest match, with little to go on"]
     enough = r["clear_lead"] if names_group else r["fund_lead"]
     sure = bool(f.text) and bool(good) and not bad and lead >= enough
-    return Placement(address, "high" if sure else "review", tuple(reasons), second, f.share)
+    themes = f.text.themes if f.text else ()
+    theme = next((name for name in themes if r["themes"][name]["pillar"] == address[0]), None)
+    return Placement(
+        address, "high" if sure else "review", tuple(reasons), second, theme, share=f.share
+    )

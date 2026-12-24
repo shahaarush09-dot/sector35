@@ -2,7 +2,7 @@
 
 *Working title. 35 is the GICS code for Health Care. Rename it if you find something better.*
 
-A terminal for every corner of healthcare equities. Research rebuilds nightly and prices can run live. It covers every healthcare stock with a US ticker, sorted into 36 subsectors, and serves swing trading, long-term investing, quant research, macro and regulation. One question runs through all of it: **what is already priced in?**
+A terminal for every corner of healthcare equities. Research rebuilds nightly and prices can run live. It covers every healthcare stock with a US ticker, sorted into 37 subsectors, and serves swing trading, long-term investing, quant research, macro and regulation. One question runs through all of it: **what is already priced in?**
 
 This file has two parts.
 
@@ -54,7 +54,7 @@ Write one line on each. Claude Code will ask.
 
 1. **Name.** Keep Sector 35, or your own.
 2. **Your paper risk per trade.** The default is 0.5% of a $20,000 paper account.
-3. **Your first five subsectors to write theses on.** All 36 get full data from the start. This only decides where your own writing begins. Suggested: A5 clinical biotech, A4 commercial biotech, B4 molecular diagnostics, E1 managed care, C5 diabetes devices.
+3. **Your first five subsectors to write theses on.** All 37 get full data from the start. This only decides where your own writing begins. Suggested: A5 clinical biotech, A4 commercial biotech, B4 molecular diagnostics, E1 managed care, C5 diabetes devices.
 
 ## 1.5 Start the build
 
@@ -117,7 +117,7 @@ Plenty of dashboards show healthcare stocks. These six ideas are the product. Pr
 
 1. **Priced In.** Every company page answers "what does today's price assume?" using the right model for that business. Clinical biotech gets implied odds of success. Payers get an implied medical loss ratio. REITs get an implied cap rate.
 2. **The Explained Move.** Each notable move is split into market, healthcare, subsector and company-specific parts. The company-specific part is then matched to filings, trial changes and regulatory events. Moves with no match go on an **Unexplained** list, which is often the most interesting screen in the product.
-3. **The Plate.** All 36 subsectors, and every stock inside them, shown as a laboratory microplate. See 2.8.
+3. **The Plate.** All 37 subsectors, and every stock inside them, shown as a laboratory microplate. See 2.8.
 4. **Receipts.** Click any number to see its source, date, formula and a link to the original.
 5. **The Ledger.** Dated, locked, public calls that get scored, misses included.
 6. **The Graveyard.** Strategies that failed testing stay published with the reason. Nobody else shows this, and it signals real quant discipline.
@@ -128,7 +128,7 @@ Aarush looked at an open-source biotech terminal (`terminal-ui-biotech-GG`). **D
 
 | It does this | We do this |
 |---|---|
-| Biotech only, 40+ stocks | Every US-tickered healthcare stock, 36 subsectors |
+| Biotech only, 40+ stocks | Every US-tickered healthcare stock, 37 subsectors |
 | Updates when you press refresh | Research updates itself nightly, prices stream in Live Mode |
 | Reports 100% precision and recall on 5 events | Reports sample size, error bars and failures |
 | Bloomberg and cyberpunk styling | A visual language taken from the lab |
@@ -155,7 +155,7 @@ Aarush looked at an open-source biotech terminal (`terminal-ui-biotech-GG`). **D
 
 ## 2.3 Who decides what
 
-**Fixed:** the hard rules, the six ideas in 2.1, the 36-subsector taxonomy, the formulas and tests in 2.7, and the phase gates.
+**Fixed:** the hard rules, the six ideas in 2.1, the 37-subsector taxonomy, the formulas and tests in 2.7, and the phase gates.
 
 **Yours to decide:** component design, motion, typography, exact palette, chart types, page composition, libraries, file structure, naming, extra interactions, and better ways to show anything here. If you see a stronger idea that serves the same purpose, build it and tell Aarush why. Include at least one feature per phase that this document didn't ask for, small enough to finish properly.
 
@@ -335,7 +335,7 @@ Handle splits, dividends, ticker changes, mergers and delistings explicitly. Tes
 
 ## 2.6 The universe: every healthcare stock
 
-**Scope: every operating company in any of the 36 subsectors that has a US ticker.** That means NYSE, Nasdaq, NYSE American and other US exchanges, foreign companies listed here, and over-the-counter stocks including foreign ADRs. Any size. Nobody is left out for being small, unprofitable or obscure.
+**Scope: every operating company in any of the 37 subsectors that has a US ticker.** That means NYSE, Nasdaq, NYSE American and other US exchanges, foreign companies listed here, and over-the-counter stocks including foreign ADRs. Any size. Nobody is left out for being small, unprofitable or obscure.
 
 There is **no starting ticker list**. Aarush doesn't want one, and a typed list would be wrong within weeks. The pipeline discovers the universe and rebuilds it every night.
 
@@ -366,7 +366,7 @@ Assign the primary subsector with transparent rules on segment revenue, business
 - **High confidence:** two or more independent signals agree. Goes live automatically.
 - **Low confidence:** goes live marked "placement under review" and joins a review queue sorted by company size.
 - **Overrides:** when Aarush corrects one, save it with a reason and date. Overrides beat rules, and each one becomes a test case.
-- **Broad companies:** include a company from outside healthcare only when at least 20% of revenue comes from these 36 subsectors. Below that, list it as "exposure only" so it never distorts peer groups.
+- **Broad companies:** include a company from outside healthcare only when at least 20% of revenue comes from these 37 subsectors. Below that, list it as "exposure only" so it never distorts peer groups.
 
 ### Step 4: Prove nothing is missing
 
@@ -469,6 +469,9 @@ Every subsector has a plate address: a letter for the pillar and a number for th
 | G1 | Distributors | Wholesales drugs and supplies | Specialty drug mix, contracts, price resets | Operating profit growth, buybacks, P/E |
 | G2 | Retail pharmacy | Drug stores | Reimbursement, closures, front-of-store sales | Same-store scripts, margin |
 | G3 | Healthcare REITs | Owns medical, senior housing or lab property | Real yields, occupancy, tenant health | Implied cap rate, P/FFO, lease expiry |
+| G4 | Cannabis | Grows or sells cannabis | Federal and state law, retail prices, new state markets | Same-store sales, gross margin, cash taxes, debt due |
+
+G4 was added on 2026-12-23. Companies that test cannabinoids or psychedelics as medicines stay with the drugmakers, because trials and the FDA drive them. Psychedelics companies also carry a theme label, so they can be viewed as a group.
 
 ### Exposure vectors, not just tags
 
@@ -770,7 +773,7 @@ Test every source with small scripts. Read the price terms and draft the permiss
 
 Full universe discovery and placement, corporate changes, prices, fundamentals, `known_at` storage, provenance, validation, nightly job. **Start trial snapshots now.**
 
-**Gate:** all 36 addresses populated or marked thin. Every completeness check in 2.6 passes with zero unexplained gaps. Aarush reviews the 300 largest placements plus 100 random ones, and at least 95% of the random ones are right. Golden set matches. Two unattended nights in a row. Running a day twice changes nothing.
+**Gate:** all 37 addresses populated or marked thin. Every completeness check in 2.6 passes with zero unexplained gaps. Aarush reviews the 300 largest placements plus 100 random ones, and at least 95% of the random ones are right. Golden set matches. Two unattended nights in a row. Running a day twice changes nothing.
 
 ### Phase 2: First real product
 

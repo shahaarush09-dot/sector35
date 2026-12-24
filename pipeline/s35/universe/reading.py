@@ -17,7 +17,7 @@ RULES = Path(__file__).parents[3] / "config/placement_rules.json"
 READER_CODE = Path(__file__).parents[1] / "sources/business.py"
 READING_RULES = (
     "opening_letters", "opening_weight", "read_letters", "healthcare_words", "backed_per_thousand",
-    "phrases", "drug_signs",
+    "phrases", "drug_signs", "cannabis", "themes",
 )  # fmt: skip
 
 
@@ -52,6 +52,9 @@ class Text:
     top: Mapping[str, tuple[str, ...]]
     product: int
     partner: int
+    cannabis: float = 0.0  # Cannabis words in every thousand
+    growing: int = 0  # Mentions of dispensaries and cultivation
+    themes: tuple[str, ...] = ()
 
 
 Reading = tuple[Text | None, str, str]  # The counts, the filing's link and its date
@@ -64,9 +67,16 @@ def read_text(text: str) -> Text:
     words = max(len(body.split()), 1)
     healthcare = len(re.findall(rf"\b(?:{r['healthcare_words']})\b", body))
     density = round(1000 * healthcare / words, 1)
-    if density < r["backed_per_thousand"]:  # Never placed, so there's no need to score it
+    leaf = r["cannabis"]
+    cannabis = round(1000 * len(re.findall(rf"\b(?:{leaf['words']})\b", body)) / words, 1)
+    growing = len(re.findall(rf"\b(?:{leaf['grower_words']})\b", body))
+    if (
+        density < r["backed_per_thousand"] and cannabis < leaf["per_thousand"]
+    ):  # Never placed, so there's no need to score it
         names = patterns()
-        return Text(density, dict.fromkeys(names, 0.0), dict.fromkeys(names, 0), {}, 0, 0)
+        return Text(
+            density, dict.fromkeys(names, 0.0), dict.fromkeys(names, 0), {}, 0, 0, cannabis, growing
+        )
     scores, early, top = {}, {}, {}
     for name, group in patterns().items():
         found = {}
@@ -88,7 +98,19 @@ def read_text(text: str) -> Text:
         top,
         len(PRODUCT.findall(body)),
         len(PARTNER.findall(body)),
+        cannabis,
+        growing,
+        _themes(body, words),
     )
+
+
+def _themes(body: str, words: int) -> tuple[str, ...]:
+    out = []
+    for name, theme in rules()["themes"].items():
+        found = len(re.findall(rf"\b(?:{theme['words']})\b", body))
+        if found >= theme["mentions"] and 1000 * found / words >= theme["per_thousand"]:
+            out.append(name)
+    return tuple(out)
 
 
 def _count(pattern: re.Pattern[str], text: str) -> int:
@@ -148,4 +170,5 @@ def read_all(folder: Path, saved: Path, workers: int = 6) -> dict[int, Reading]:
 def _text(row: dict[str, Any] | None) -> Text | None:
     if row is None:
         return None
-    return Text(**{**row, "top": {name: tuple(words) for name, words in row["top"].items()}})
+    top = {name: tuple(words) for name, words in row["top"].items()}
+    return Text(**{**row, "top": top, "themes": tuple(row["themes"])})

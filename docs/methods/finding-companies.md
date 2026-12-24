@@ -57,7 +57,7 @@ China fund, is 20 of 40, since many of its stocks trade only in China.
 - **Some real companies wait in review,** such as foreign ones known only by a short name.
 - **FINRA cuts names at 30 letters.** The rules handle cut words, but some foreign names stay unmatched.
 - **"Likely" can be wrong.** Industry codes are assigned once and go stale. Placement then reads each
-  company's own business description (`placing-companies.md`), which removed 138 and added 62.
+  company's own business description (`placing-companies.md`), which removed 132 and added 79.
 - **Trials run by a subsidiary** aren't linked to the parent yet. That needs the subsidiary lists in
   annual reports.
 - **Only current companies.** Companies that delisted before December 2026 aren't here yet. A backtest

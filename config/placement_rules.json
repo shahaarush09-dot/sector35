@@ -1,5 +1,5 @@
 {
-  "_note": "How a company is placed in one of the 36 subsectors. Phrases are regular expressions matched in the company's own business description. A phrase in the opening counts four times. Change a rule here, never by naming a ticker.",
+  "_note": "How a company is placed in one of the 37 subsectors. Phrases are regular expressions matched in the company's own business description. A phrase in the opening counts four times. Change a rule here, never by naming a ticker.",
   "opening_letters": 5000,
   "opening_weight": 4,
   "read_letters": 150000,
@@ -19,6 +19,25 @@
   "large_pharma_brands_alone": 30,
   "records_alone": 3,
   "commercial_revenue": 25000000,
+  "cannabis": {
+    "_note": "Aarush, 2026-12-23: growers and retailers get their own subsector, because cannabis law and retail sales drive them.",
+    "address": "G4",
+    "words": "cannabis|marijuana|dispensar(?:y|ies)|hemp|cannabinoids?|cbd|thc",
+    "grower_words": "dispensar(?:y|ies)|cultivat\\w*",
+    "per_thousand": 10,
+    "drug_score_below": 12,
+    "grower_mentions": 10,
+    "supplier_codes": ["20", "21", "51", "60", "61", "62", "63", "64", "65", "67", "73"]
+  },
+  "themes": {
+    "psychedelics": {
+      "_note": "Aarush, 2026-12-23: these stay with the drugmakers, because trials and the FDA drive them. The theme groups them.",
+      "pillar": "A",
+      "words": "psychedelics?|psilocybin|psilocin|mdma|lsd|lysergide|ibogaine|noribogaine|dmt|mebufotenin|5-meo-dmt|entactogens?|neuroplastogens?|ayahuasca|mescaline",
+      "per_thousand": 1.5,
+      "mentions": 10
+    }
+  },
   "clear_lead": 1.35,
   "fund_lead": 2,
   "service_codes": ["50", "59", "63", "73", "80"],
@@ -37,7 +56,8 @@
     "D4": "Specialty clinics", "D5": "Value-based care", "D6": "Telehealth and DTC",
     "E1": "Diversified managed care", "E2": "Government and tech payers", "E3": "PBM and specialty pharmacy", "E4": "Benefits and navigation",
     "F1": "EHR and clinical workflow", "F2": "Revenue cycle and payer tech", "F3": "Life sciences cloud",
-    "G1": "Distributors", "G2": "Retail pharmacy", "G3": "Healthcare REITs"
+    "G1": "Distributors", "G2": "Retail pharmacy", "G3": "Healthcare REITs",
+  "G4": "Cannabis"
   },
   "phrases": {
     "drug": ["product candidates?", "drug candidates?", "clinical[- ]stage", "phase [123]", "investigational new drug", "biopharmaceutical", "pharmaceutical company", "biotechnology company", "new drug application", "orphan drug", "prescription (?:drugs?|medicines?|products)", "active pharmaceutical ingredient", "biosimilars?", "generic (?:drugs?|products|pharmaceuticals?|medicines?)", "our medicines", "plasma[- ]derived (?:medicines|therap|products|protein)"],

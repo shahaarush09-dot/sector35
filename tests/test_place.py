@@ -13,7 +13,7 @@ BIOTECH = (
 )
 RULES = json.loads(Path("config/placement_rules.json").read_text("utf-8"))
 
-# One plain-English description for each of the 36 addresses.
+# One plain-English description for each of the 37 addresses.
 WORKED = {
     "A1": (
         "We are a global pharmaceutical company. We sell prescription medicines and our medicines "
@@ -101,6 +101,7 @@ WORKED = {
         "We are a real estate investment trust owning senior housing and medical office buildings.",
         {},
     ),
+    "G4": ("We sell cannabis. We cultivate cannabis and run dispensaries. " * 4, {"sic": "2833"}),
 }
 
 
@@ -437,3 +438,65 @@ def test_every_placement_says_why():
     records = place(Facts(text=None, brands=9))
     assert "sells its own products" not in records.reasons
     assert "it holds its own drug approvals" in records.reasons
+
+
+GROWER = (
+    "We grow and sell cannabis. We operate dispensaries and cultivation sites in six states. "
+    "Our dispensaries sell cannabis flower, and we cultivate cannabis indoors. "
+) * 4
+
+
+def test_cannabis_growers_and_retailers_have_their_own_subsector():
+    v = place(facts(GROWER, sic="2833"))
+    assert (v.address, v.confidence) == ("G4", "review")
+    assert "cannabis" in v.reasons[0]
+
+
+def test_a_grower_under_a_farming_code_is_treated_the_same():
+    assert place(facts(GROWER, sic="0100", text_only=True)).address == "G4"
+
+
+def test_a_drug_company_testing_cannabinoids_stays_a_drug_company():
+    text = BIOTECH + (
+        "Our product candidate is a cannabinoid, not cannabis. Cannabinoids and cbd were tested "
+        "in a phase 1 trial and a phase 2 trial under an investigational new drug application. "
+    )
+    v = place(facts(text * 3, sic="2834", trials=4))
+    assert v.address == "A5"
+
+
+@pytest.mark.parametrize("code", ["6798", "7372", "5190", "2080"])
+def test_landlords_software_and_suppliers_to_growers_stay_out(code):
+    assert place(facts(GROWER, sic=code, text_only=True)).address is None
+
+
+def test_selling_a_few_hemp_items_does_not_bring_a_company_in():
+    text = "Our drinks contain hemp and cbd. Hemp drinks with thc sell well in stores. " * 4
+    assert place(facts(text, sic="5990", text_only=True)).address is None
+
+
+def test_override_still_beats_the_cannabis_rule():
+    fix = Override("G2", "Mostly pharmacies", "2026-12-24", "Aarush")
+    assert place(facts(GROWER, sic="2833"), fix).address == "G2"
+
+
+def test_a_dispensary_owner_that_rarely_says_cannabis_still_counts():
+    shops = "Our dispensary in Reno opened. Each dispensary has a loyal local following today. " * 6
+    text = shops + "We sell cannabis. " + "Our staff and stores serve the wider community. " * 15
+    reading = read_text(text)
+    assert reading.cannabis >= 10
+    assert place(Facts(text=reading, sic="2833")).address == "G4"
+
+
+def test_a_psychedelics_developer_is_a_biotech_with_a_theme():
+    text = BIOTECH + "We study psilocybin, a psychedelic, and mdma for patients with depression. "
+    v = place(facts(text * 6, sic="2834", trials=4))
+    assert (v.address, v.confidence, v.theme) == ("A5", "high", "psychedelics")
+
+
+def test_a_passing_mention_or_another_field_gets_no_theme():
+    once = BIOTECH * 6 + "Some rivals study psilocybin. "
+    assert place(facts(once, sic="2834")).theme is None
+    tools = "Our syringes and needles serve hospitals and patients. LSD labels are printed. " * 12
+    v = place(facts(tools, sic="3841"))
+    assert (v.address, v.theme) == ("C7", None)

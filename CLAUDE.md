@@ -1,6 +1,6 @@
 # Sector 35 Terminal
 
-A research terminal for every US-tickered healthcare stock, in 36 subsectors. One question runs
+A research terminal for every US-tickered healthcare stock, in 37 subsectors. One question runs
 through it: **what is already priced in?** Aarush will be questioned on every number, so correct
 beats impressive.
 

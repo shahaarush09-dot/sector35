@@ -19,8 +19,10 @@
 ## Started on the `phase-1` branch, not on `main`
 - Price backfill, dated financials, and the step that finds healthcare companies
   (`docs/methods/`). Run it with `uv run python -m s35.universe.build`
-- Placement in the 36 subsectors: 1,491 companies placed, 537 with high confidence. Blind accuracy 81%, or
+- Placement in 37 subsectors, cannabis now its own: 1,514 companies placed, 537 with high confidence. Blind accuracy 81%, or
   88% where confidence is high. The 95% target isn't met (`docs/methods/placing-companies.md`)
+- Two years of daily closes: 501 sessions, 2024-12-23 to 2026-12-22, no trading day missing. The 496
+  older ones are only on this computer (`private/backfill`), so they need a copy in `sector35-data`
 - Left: subsidiary lists, revenue by segment, and Aarush's review of the placements
 
 ## Not proven yet
@@ -36,4 +38,4 @@
 ## Next
 - Aarush: GitHub spending limit check
 - One unattended night, then the gate demo
-- Aarush decides where cannabis companies go, and reviews the answer key and placements
+- Aarush reviews the answer key and placements

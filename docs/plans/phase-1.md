@@ -4,7 +4,7 @@
 backfill (part of Task 1) and the financials core (part of Task 6) are built on the `phase-1` branch.
 Nothing from it reaches `main` until Phase 0 passes its gate and this plan is approved.
 
-**Goal:** every US-tickered healthcare company found by rule, placed in one of 36 subsectors, with
+**Goal:** every US-tickered healthcare company found by rule, placed in one of 37 subsectors, with
 prices and financials that record when each number became public.
 
 **Spec:** `docs/PLAN.md` 2.4 to 2.7 and Phase 1 in 2.9.
@@ -50,8 +50,8 @@ Healthcare-sounding was a word match on names, so those two counts are rough.
 | Foreign stocks found only through FINRA | Public. Aarush has FINRA's permission |
 | Line between A4 and A5 biotech | Commercial (A4) when product sales are the largest revenue line and above $25 million over 12 months. Otherwise clinical-stage (A5) |
 | Company that fits A6 or A7 as well as A5 | A6 or A7 wins, because the method drives the risk |
-
-Still open: where cannabis companies go. The plan's 36 subsectors don't mention them.
+| Cannabis growers and retailers | Their own subsector, G4, because cannabis law and retail sales drive them |
+| Psychedelics developers | Stay with the drugmakers, with a theme label that groups them |
 
 Still open: Aarush reviews the 300 largest placements plus 100 random ones, on a page that shows the
 reason and filing link for each.
@@ -100,7 +100,7 @@ needs 2. Task 8 needs everything.
   `config/placement_rules.json`, and corrections in `config/overrides.json` with a reason and date.
 - High confidence needs two independent signals. An industry code and text from the same filing count
   as one.
-- Tests: one worked example for each of the 36 addresses, `test_override_beats_rule`,
+- Tests: one worked example for each of the 37 addresses, `test_override_beats_rule`,
   `test_broad_company_under_20_percent_is_exposure_only`, `test_missing_segments_show_primary_only`.
 
 **Built 2026-12-23**, results in `docs/methods/placing-companies.md`. Still to do: revenue by segment, so
@@ -142,7 +142,7 @@ broad companies can be moved to "exposure only".
 
 | Item | Proof Aarush checks himself |
 |---|---|
-| All 36 addresses filled or marked thin | Count per address on the Data Health page |
+| All 37 addresses filled or marked thin | Count per address on the Data Health page |
 | Nothing missing without a reason | The gap list, with zero blank reasons |
 | 95% of 100 random placements right | His own review, with the range shown |
 | 12 golden companies match | His hand-checked numbers against ours, covering all seven pillars |

@@ -1,6 +1,6 @@
 # Placing each company in a subsector
 
-**Question:** which of the 36 subsectors is this company's main business, and how sure are we?
+**Question:** which of the 37 subsectors is this company's main business, and how sure are we?
 
 Run it with `uv run python -m s35.sources.business` (reads the filings, resumable), then
 `uv run python -m s35.universe.sort`. Rules are in `config/placement_rules.json`.
@@ -17,7 +17,12 @@ Run it with `uv run python -m s35.sources.business` (reads the filings, resumabl
    opening of the section counts for more. Industry codes and FDA device specialties add to the score.
 4. **Drug companies** go through ordered questions: large pharma, generics, discovery platform, gene or
    cell methods, then whether it sells its own products (above $25 million) or is clinical-stage.
-5. **Reasons are saved** with every placement, including the evidence against it.
+5. **Cannabis growers and retailers** go to G4, checked before anything else: at least 10 cannabis words
+   in every 1,000 and little drug development. A company without a healthcare code or record also needs 10
+   mentions of dispensaries or cultivation. Landlords, lenders, software and equipment suppliers stay out.
+6. **Themes** cut across subsectors. Psychedelics is the first: a drugmaker with at least 10 mentions and
+   1.5 in every 1,000 words. It changes no placement.
+7. **Reasons are saved** with every placement, including the evidence against it.
 
 ## Confidence
 
@@ -54,7 +59,9 @@ The target is 95% of 100 random placements in Aarush's own review. **That isn't 
 - **Known wrong and marked high:** LivaNova, Solventum, Merit Medical, Stereotaxis.
 - **Broad companies** such as Ecolab and Ametek are marked for review. The rule that sends a company under
   20% healthcare to "exposure only" is built and tested, but needs revenue by segment to run.
-- **Cannabis companies** have no subsector in the plan and are scattered across several, all in review.
+- **Cannabis (G4)** has 50 companies, all in review, because no record outside the filing confirms them.
+  It was added after the answer key, so its accuracy hasn't been tested. A few are tiny or inactive.
+- **The psychedelics theme** has 15 companies and misses any whose filing couldn't be read.
 - **About 330 companies have no subsector.** Most are foreign companies that file nothing with the SEC,
   including CSL, Lonza, WuXi Biologics, Sartorius and EssilorLuxottica.
 - **Records filed by a subsidiary** aren't linked to the parent. That hides ImmunityBio's approval.

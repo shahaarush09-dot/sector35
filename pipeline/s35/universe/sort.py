@@ -18,7 +18,7 @@ from s35.sources.sec import sec_client
 from s35.universe.evidence import match_names
 from s35.universe.gather import Company
 from s35.universe.names import plain_name
-from s35.universe.place import Facts, Placement, place, read_overrides
+from s35.universe.place import Facts, Placement, is_cannabis, place, read_overrides
 from s35.universe.reading import Reading, read_all, rules
 
 FRAMES = "https://data.sec.gov/api/xbrl/frames/us-gaap/{tag}/USD/CY{year}.json"
@@ -33,8 +33,8 @@ COMMITTEE = "advisory_committee_description"
 PLACEMENTS = {
     "key": pl.String, "name": pl.String, "primary": pl.String, "found_by": pl.String,
     "address": pl.String, "confidence": pl.String, "reasons": pl.List(pl.String),
-    "runner_up": pl.String, "healthcare_share": pl.Float64, "revenue": pl.Float64,
-    "revenue_year": pl.Int64,
+    "runner_up": pl.String, "theme": pl.String, "healthcare_share": pl.Float64,
+    "revenue": pl.Float64, "revenue_year": pl.Int64,
     "healthcare_words": pl.Float64, "source_url": pl.String, "filed": pl.String,
 }  # fmt: skip
 
@@ -68,6 +68,7 @@ def candidates(
     found: pl.DataFrame,
     density: Mapping[int, float],
     enough: float,
+    growers: AbstractSet[int] = frozenset(),
 ) -> list[tuple[Company, str]]:
     """The companies already found, plus any whose own description reads like healthcare."""
     status = dict(zip(found["key"], found["status"], strict=True))
@@ -76,7 +77,11 @@ def candidates(
         known = status.get(key_of(company))
         if known in ("confirmed", "likely", "review"):
             out.append((company, known))
-        elif known is None and company.cik and density.get(company.cik, 0) >= enough:
+        elif (
+            known is None
+            and company.cik
+            and (density.get(company.cik, 0) >= enough or company.cik in growers)
+        ):
             out.append((company, "business text"))
     return out
 
@@ -144,7 +149,12 @@ def sort(universe: Path, cache: Path, trials: Path, client: SourceClient) -> pl.
     forms = dict(zip(filers["cik"], filers["annual_form"], strict=True))
     sics = dict(zip(filers["cik"], filers["sic"], strict=True))
     density = {cik: text.per_thousand for cik, (text, _, _) in texts.items() if text}
-    chosen = candidates(everyone, found, density, rules()["landlord_per_thousand"])
+    growers = {
+        cik
+        for cik, (text, _, _) in texts.items()
+        if text and is_cannabis(text, sics.get(cik), True)
+    }
+    chosen = candidates(everyone, found, density, rules()["landlord_per_thousand"], growers)
     trusted = {company for company, how in chosen if how in ("confirmed", "likely")}
 
     def gather_records(raw: Mapping[str, Mapping[str, int]]) -> dict[Company, Counter[str]]:
@@ -193,6 +203,7 @@ def sort(universe: Path, cache: Path, trials: Path, client: SourceClient) -> pl.
                 "confidence": result.confidence,
                 "reasons": list(result.reasons),
                 "runner_up": result.runner_up,
+                "theme": result.theme,
                 "healthcare_share": result.share,
                 "revenue": facts.revenue,
                 "revenue_year": money[1] if money else None,
