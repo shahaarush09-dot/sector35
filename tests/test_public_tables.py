@@ -203,6 +203,19 @@ def test_companies_carry_their_reasons_and_pending_deals(universe):
     assert all(CompanyRow.model_validate(row) for row in rows)
 
 
+def test_a_company_found_by_its_filing_alone_still_shows_its_exchange(universe):
+    """CareTrust has an odd industry code, so only its own 10-K brings it in."""
+    pl.DataFrame(
+        [{"name": "DHL", "cik": None, "primary": "DHLGY", "symbols": ["DHLGY", "DPSTF"],
+          "exchange": "OTC"}],
+        schema_overrides={"cik": pl.Int64},
+    ).write_parquet(universe / "everyone.parquet")  # fmt: skip
+    listed = pl.read_parquet(universe / "companies.parquet")
+    listed.filter(pl.col("key") != "name:dhl").write_parquet(universe / "companies.parquet")
+    [row] = [r for r in companies(universe, DAY)[0] if r["key"] == "name:dhl"]
+    assert (row["exchange"], row["other_tickers"]) == ("OTC", ["DPSTF"])
+
+
 def test_a_figure_that_was_never_reported_is_left_out_but_an_old_one_says_when(universe):
     rows, _ = figures(universe, DAY)
     assert [(r["metric"], r["value"], r["reason"]) for r in rows] == [

@@ -10,7 +10,9 @@ import polars as pl
 from s35.calendar import NEW_YORK
 from s35.http import SourceFailed
 from s35.provenance import Provenance
+from s35.universe.build import key_of
 from s35.universe.changes import CorporateEvent, deal_pending, exit_of
+from s35.universe.gather import Company
 
 SEC = "https://www.sec.gov/search-filings/edgar-application-programming-interfaces"
 Rows = tuple[list[dict[str, Any]], Provenance]
@@ -58,6 +60,14 @@ def _sizes(universe: Path) -> dict[int, str]:
     }
 
 
+def _markets(universe: Path) -> dict[str, dict[str, Any]]:
+    """Tickers and exchange for every US-tickered company, including the ones that only their own
+    filing shows to be healthcare."""
+    path = universe / "everyone.parquet"
+    rows = pl.read_parquet(path).to_dicts() if path.exists() else []
+    return {key_of(Company(**(row | {"symbols": tuple(row["symbols"])}))): row for row in rows}
+
+
 def _gone(row: dict[str, Any]) -> dict[str, Any]:
     """A company that dropped off every list. Kept, so the record never forgets the losers."""
     unknown = ("address", "runner_up", "theme", "healthcare_share", "filing_url", "filed", "size")
@@ -86,6 +96,7 @@ def companies(universe: Path, day: date) -> Rows:
     placed, origin = _read(universe, "placements", day)
     listed = pl.read_parquet(universe / "companies.parquet")
     seen = {row["key"]: row for row in listed.iter_rows(named=True)}
+    markets = _markets(universe)
     history = _history(universe)
     sizes = _sizes(universe)
     rows = [
@@ -96,7 +107,7 @@ def companies(universe: Path, day: date) -> Rows:
     for row in placed.iter_rows(named=True):
         if row["confidence"] == "not healthcare":
             continue
-        more = seen.get(row["key"], {})
+        more = seen.get(row["key"]) or markets.get(row["key"], {})
         cik = int(row["key"][4:]) if row["key"].startswith("cik:") else 0
         past = history.get(cik, [])
         gone = exit_of(past)
