@@ -436,3 +436,34 @@ def test_a_small_real_quarter_is_not_called_a_mistake():
         said(-56_000, "2026-01-01", "2026-03-31", "d", "10-Q", "2026-05-01"),
     ])  # fmt: skip
     assert quarters(facts, "net_income")["value"].to_list()[-1] == -56_000
+
+
+def test_minority_owners_profit_is_not_counted_when_the_filing_separates_it():
+    """Tenet tags its bottom line only as profit for common shareholders. The larger total includes
+    what belongs to the doctors who co-own its surgery centers."""
+    facts = filer(
+        ProfitLoss=[said(2_300, *YEAR, "k", "10-K", "2026-06-18")],
+        NetIncomeLossAvailableToCommonStockholdersBasic=[
+            said(1_400, *YEAR, "k", "10-K", "2026-06-18")
+        ],
+    )
+    assert years(facts, "net_income")["value"].to_list() == [1_400]
+
+
+@pytest.mark.parametrize(
+    ("metric", "tag"),
+    [
+        ("equity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"),
+        ("cash", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"),
+        ("cash", "Cash"),
+    ],
+)
+def test_a_wider_line_is_used_only_when_the_exact_one_is_missing(metric, tag):
+    row = {"val": 90, "end": "2026-09-30", "accn": "q", "form": "10-Q", "filed": "2026-11-01"}
+    facts = filer(**{tag: [row]})
+    assert as_of(facts, datetime(2026, 12, 1, tzinfo=UTC)).select("metric", "value").rows() == [
+        (metric, 90.0)
+    ]
+    exact = {"equity": "StockholdersEquity", "cash": "CashAndCashEquivalentsAtCarryingValue"}
+    both = filer(**{tag: [row], exact[metric]: [row | {"val": 80}]})
+    assert as_of(both, datetime(2026, 12, 1, tzinfo=UTC))["value"][0] == 80
