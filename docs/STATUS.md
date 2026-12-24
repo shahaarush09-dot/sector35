@@ -10,6 +10,7 @@
   aren't on the list, and each has a reason from the records
 - **Financials for 1,439 companies.** 83 figures match 12 printed annual reports (`tests/test_golden.py`)
 - **An independent review** found 14 problems. 13 are fixed, each with a test. The last is under weak spots
+- **Provider switches:** `config/providers.json` can pull any provider from the public site in minutes
 - **Company changes:** 2,854 listings, deals, bankruptcies, name changes and exits, each linked to its filing
 - **Pages on localhost:** `/health` (Data Health) and `/review` (454 placements to check)
 - **Nightly jobs** now build all of it. The company list has only been built on this computer so far

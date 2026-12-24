@@ -30,12 +30,11 @@ After a fresh clone, run `git config core.hooksPath .githooks` once.
 2. Never invent data. Missing shows as missing, with the reason. Fixtures live only in `tests/`.
 3. Every figure carries `source`, `source_url`, `period`, `known_at`, `fetched_at`.
 4. No lookahead. Historical work keys on `known_at`, never on period end.
-5. The site may show prices from Massive, Alpaca, Tiingo and TradingView, and figures calculated from
-   them, once that has its own reviewed publishing step (`docs/decisions/sources.md`). Until then, and
-   always for any other licensed source, none go public: not in this repo, the site bundle, public
-   data, logs, artifacts or error messages. Aarush released the raw
-   daily prices from 2024-12-23 to 2026-12-23 on 2026-12-24. Later nights stay private. FINRA data is public in Open Mode (Aarush, 2026-12-24).
-6. No secrets in code, commits, logs or chat. Aarush types every key himself.
+5. Every provider's data may be stored and shown publicly, raw prices and anything calculated from them
+   included (Aarush's statement, `docs/decisions/sources.md`). Each has a switch in
+   `config/providers.json`, and a new public table must name its providers. `sector35-data` stays private.
+6. No secrets in code, commits, logs, chat, the browser or public data. Aarush types every key himself.
+   Live prices use the visitor's own Alpaca key.
 7. Respect every source. Identify, throttle, cache. If a site blocks automation, stop using it.
 8. A failed source never blanks the site. Keep the last good data and mark it stale.
 9. No trade execution, live or paper.
@@ -60,19 +59,19 @@ site/           React app
 config/         Reviewed rules, overrides and source test cases
 docs/           PLAN, STATUS, plans, methods, decisions
 tests/          Python tests and all fixtures
-private/ data/  Git-ignored. Licensed prices and private research
+private/ data/  Git-ignored. The price archive and private research
 ```
 
 ## How the two repos split
 
 - `sector35` (public): code, methods, public data. Its Actions logs are public.
-- `sector35-data` (private): raw prices and trial snapshots. **Any job that touches a licensed price
-  runs there, never here.**
+- `sector35-data` (private): the price archive and trial snapshots. **Any job that uses a price key runs
+  there, never here,** because these logs are public.
 
 ## Working rules
 
 - Test first. Watch it fail, then make it pass.
 - Commit messages: short, plain, one change each.
-- `source_url` and error text never contain a key. Logs hold counts, never price values.
+- `source_url` and error text never contain a key. Logs hold counts, not values.
 - No email address in code, commands or commits. The SEC contact comes from `SEC_CONTACT_EMAIL`.
 - One phase at a time. Stop at each gate, demo it, list what is weak, and wait.

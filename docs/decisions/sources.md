@@ -61,12 +61,12 @@ provider's published terms. The section below it records permission beyond them.
 
 | Source | Store it | Show it publicly | What the terms say |
 |---|---|---|---|
-| Massive | Yes, delete within 30 days of the license ending | Approved, see below. Published terms: **No** | Personal, non-business, non-commercial use. Account holder must be 18 or older. No index or benchmark without a separate license. No machine-learning training unless expressly permitted. [Data terms](https://massive.com/legal/market-data-terms-of-service), [individual terms](https://massive.com/legal/individuals-terms-of-service) |
-| Alpaca | Not settled | Approved, see below. Published terms: **No** | "You cannot redistribute Alpaca API data." [Support page](https://alpaca.markets/support/redistribute-alpaca-api). The full customer agreement still has to be read by Aarush, including its age rule |
-| Tiingo | Not settled | Approved, see below. Published terms: not read | The terms link we had is dead. Read them at signup before using the source |
-| TradingView widgets | **Never** | Yes, as widgets, with their branding. More approved, see below | Stock data in widgets is delayed. No non-display use, which includes "price referencing". So no number may be read from a widget, by code or by hand, into the Ledger. [Policies](https://www.tradingview.com/policies/), [data FAQ](https://www.tradingview.com/widget-docs/faq/data/) |
-| FINRA short interest and volume | Yes | Approved, see below. Published terms: **No** | Website terms allow personal, non-commercial use and bar derivative works. [Terms](https://www.finra.org/terms-of-use) |
-| Ken French library | Private only | Statistics and charts we make from it, not the data | "We do not allow redistribution of the data in any form." [Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) |
+| Massive | Yes, delete within 30 days of the license ending | Yes, per Aarush. Published terms: **No** | Personal, non-business, non-commercial use. Account holder must be 18 or older. No index or benchmark without a separate license. No machine-learning training unless expressly permitted. [Data terms](https://massive.com/legal/market-data-terms-of-service), [individual terms](https://massive.com/legal/individuals-terms-of-service) |
+| Alpaca | Not settled | Yes, per Aarush. Published terms: **No** | "You cannot redistribute Alpaca API data." [Support page](https://alpaca.markets/support/redistribute-alpaca-api). The full customer agreement still has to be read by Aarush, including its age rule |
+| Tiingo | Not settled | Yes, per Aarush. Published terms: not read | The terms link we had is dead. Read them at signup before using the source |
+| TradingView widgets | **Never** | Yes, as widgets, with their branding. More, per Aarush | Stock data in widgets is delayed. No non-display use, which includes "price referencing". So no number may be read from a widget, by code or by hand, into the Ledger. [Policies](https://www.tradingview.com/policies/), [data FAQ](https://www.tradingview.com/widget-docs/faq/data/) |
+| FINRA short interest and volume | Yes | Yes, per Aarush. Published terms: **No** | Website terms allow personal, non-commercial use and bar derivative works. [Terms](https://www.finra.org/terms-of-use) |
+| Ken French library | Yes | Yes, per Aarush. Published terms: statistics and charts we make from it, not the data | "We do not allow redistribution of the data in any form." [Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) |
 | openFDA | Yes | Yes | Public domain (CC0) unless a record is marked otherwise. [Terms](https://open.fda.gov/terms/) |
 | New York Fed | Yes | Yes, with their attribution line | Copying, storing and derivative works allowed with credit and no implied endorsement. [Terms](https://www.newyorkfed.org/privacy/termsofuse) |
 | SEC | Yes | Yes, naming the SEC as source | Public information, free to copy and share. At most 10 requests a second in total, with a contact email. No SEC seal, and no "SEC" or "EDGAR" in a site name. [Access rules](https://www.sec.gov/os/accessing-edgar-data) |
@@ -80,47 +80,49 @@ provider's published terms. The section below it records permission beyond them.
 | Congress.gov | Yes | Yes | Described as open for re-use. Credit suggested. 5,000 requests an hour. [README](https://github.com/LibraryOfCongress/api.congress.gov) |
 | Nasdaq Trader symbol files | **No** | **No** | The site's copyright page bars storing content for later use without written consent. It doesn't name these files, so this is the cautious reading. The SEC's list can replace them, see the Phase 1 plan. [Terms](https://www.nasdaqtrader.com/Trader.aspx?id=CopyDisclaimMain) |
 
-## Permission to show prices publicly
+## Permission
 
-Recorded 2026-12-23, updated 2026-12-24.
+Aarush's statement, 2026-12-24, in his words:
 
-| Provider | Status |
-|---|---|
-| Massive | Approved and cleared, per Aarush, 2026-12-24; written agreement held by the school |
-| Alpaca | Approved and cleared, per Aarush, 2026-12-24; written agreement held by the school |
-| Tiingo | Approved, per Aarush; written agreement held by the school |
-| TradingView | Approved, per Aarush; written agreement held by the school |
-| FINRA | Approved for everything this project needs, including the public site, per Aarush, 2026-12-24. See below |
+> I have permission from every data provider this project uses, including Massive, Alpaca and FINRA, to
+> store their data and show it publicly, including raw prices and anything calculated from them.
 
-### FINRA
+- **How he got it:** not recorded yet. His message left the place for who said yes at each company,
+  when, and how still to be filled in.
+- **What he said earlier about FINRA, 2026-12-24:** a FINRA representative told him in person that he may
+  use FINRA's data for everything this project needs, including on the public site. The written
+  agreement is held by his school, which can't share a copy because of its privacy rules. He and his
+  advisor verified it.
+- **Claude hasn't seen any of these documents and hasn't verified them.** Several providers' published
+  terms, in the table above, say no. For those, everything public rests on this statement.
 
-- **Permission:** a FINRA representative told Aarush in person that he may use FINRA's data for
-  everything this project needs, including showing it on the public site. This was verbal, to Aarush.
-- **Written agreement:** held by Aarush's school, which can't share a copy with him because of its
-  privacy rules. Neither Aarush nor Claude has seen the copy.
-- **Verified by:** Aarush and his advisor, as Aarush reported on 2026-12-24. Claude hasn't verified it.
-- **Effect:** stocks found through FINRA (Roche, Bayer, Astellas and the rest) appear in Open Mode like
-  every other stock.
+**What it changes**
 
-### Massive and Alpaca
+- Open Mode may show closing prices, charts, percent moves, scores and study results. Each arrives in
+  the phase it already belongs to. Visitors need no key for them.
+- FINRA-sourced stocks (Roche, Bayer, Astellas and the rest) appear like every other stock.
+- The raw daily prices from 2024-12-23 to 2026-12-23 stay up as the release `prices-2026-12-23`. Later
+  nights are stored in `sector35-data`, which stays private because of its logs and history.
+- Live prices still need the visitor's own Alpaca key. Showing them to everyone without exposing
+  Aarush's key needs a server, so the options and their cost come in Phase 8.
+- Keys, passwords, login details and drafts are never public.
 
-Aarush confirmed on 2026-12-24 that both are cleared for public use. Their prices, and figures
-calculated from them, may appear on the public site. Claude hasn't seen these agreements.
+**Still not covered by the statement:** training a model on Massive prices, which its terms treat apart
+from storing and showing. Ask before Phase 5 trains the raise-risk model on them.
 
-These points are worth confirming with the school, because they affect what gets built:
+## Pulling a provider from the public site
 
-- they cover Aarush and this public site, not only the school
-- they cover calculated figures as well as display
-- any required credit, delay, limit or end date
-- for TradingView, whether "price referencing" is allowed
+Each provider has a switch in `config/providers.json`. Set `"public": false` and push to `main`. The
+`providers` workflow then republishes the site's data in a few minutes, without waiting for the night.
 
-No price is on the site yet. The publishing step still has to be built and reviewed.
-
-**The raw price archive, 2026-12-24:** Aarush was asked about this step on its own, was told it can't be
-undone, and said to make it public. Every US stock's daily prices from 2024-12-23 to 2026-12-23 are
-published as a release of this repo. Massive's published terms say no, so this rests on the written
-agreement his school holds, which Claude hasn't seen. New nights are still stored only in
-`sector35-data`. Login details, keys and drafts are never public.
+- Tables that need the provider go blank and say it is switched off. In mixed tables, only its rows,
+  tickers and quoted reasons go. Its widgets or Live Mode panel disappear too.
+- Switching off `massive` also turns the price release into a draft that only Aarush can see. Nothing
+  is deleted, and switching it back on brings the release back.
+- The publish check blocks anything from a provider that is off, old copies included.
+- Data switched back on returns with the next nightly run.
+- **It can't recall copies people already downloaded.** A subsector placement that FDA or trial records
+  helped decide also stays, without the reason that quotes them.
 
 ## Rejected
 
@@ -132,7 +134,6 @@ agreement his school holds, which Claude hasn't seen. New nights are still store
 
 ## What this changes
 
-1. Subsector baskets and the Explained Move wait until we know the Massive agreement covers indexes.
-2. The raise-risk model can't be trained on Massive prices unless the agreement allows it.
-3. Factor data (Ken French) lives in Owner Mode only, since no permission covers it. FINRA data is public.
-4. Public Ledger entries carry no price until the publishing step exists.
+1. Subsector baskets, the Explained Move and factor results can be public, under Aarush's statement.
+2. The raise-risk model isn't trained on Massive prices until Aarush confirms that use.
+3. Prices reach the site with the features that show them, starting in Phase 2.

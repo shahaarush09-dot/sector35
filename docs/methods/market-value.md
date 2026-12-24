@@ -4,8 +4,9 @@
 
 **Formula:** closing price × shares outstanding.
 
-**Inputs:** the Massive close (licensed) and the share count on the front page of the latest 10-K or
-10-Q. This runs only in the private repo, so no value is public yet.
+**Inputs:** the Massive close and the share count on the front page of the latest 10-K or
+10-Q. This runs in the private repo, where the price
+key is. No page shows the values yet.
 
 **Splits:** if a split took effect after the share count and by the day of the price, the count is
 multiplied by it. *Example: 10 million shares, then a 1-for-10 reverse split, gives 1 million.*

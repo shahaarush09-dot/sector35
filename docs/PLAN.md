@@ -42,7 +42,7 @@ Rules:
 ## 1.3 Create two GitHub repos
 
 1. `sector35`: **public**. Code, methods, your call ledger, and the nightly public data. Recruiters see this one.
-2. `sector35-data`: **private**. Raw prices and snapshots. Raw prices can never go in the public repo, because the free licenses don't allow it.
+2. `sector35-data`: **private**. The price archive and snapshots. It stays private because of its logs and history. What the site shows is published separately.
 
 Then create a fine-grained GitHub token with read and write access to `sector35-data` only. Put its expiry date in your calendar. The nightly job dies the day it expires.
 
@@ -69,15 +69,15 @@ Write one line on each. Claude Code will ask.
 
 ## 1.6 How raw and live prices work
 
-You asked for raw, live prices. Here is the setup that gets you there for free without breaking a license.
+You asked for raw, live prices. Here is the setup that gets you there for free. Aarush has every provider's permission to store and show their data (his statement, `docs/decisions/sources.md`).
 
 | Who | What they see |
 |---|---|
 | **You, logged in** | Everything: raw prices, live updates in market hours, every desk and signal |
-| **Anyone who adds their own free Alpaca key** (Live Mode) | Raw live prices, plus price analytics worked out inside their own browser |
-| **Everyone else** | Raw prices and charts for every supported stock through TradingView's free widgets, delayed about 15 minutes, plus all the filings, FDA, trial, policy and valuation work |
+| **Anyone who adds their own free Alpaca key** (Live Mode) | Everything below, plus raw live prices that update in their own browser |
+| **Everyone else** | Last night's closing prices, charts, percent moves, scores and study results, TradingView's delayed widgets, plus all the filings, FDA, trial, policy and valuation work. No key needed |
 
-Why not live for everyone? Exchanges charge for the right to show live prices to the public, and the free feeds forbid it. Alpaca's staff have said you can't give others its data **or numbers derived from it**. If you ever want live prices for all visitors, that takes a paid display license, and the code is built so you could plug one in.
+Why not live for everyone? A live price has to be fetched with a key, and Aarush's key must never reach a browser. Serving live prices to all visitors therefore needs a server, which costs Netlify credits. Phase 8 lays out the options and their cost.
 
 Until launch, you see all three versions on your own computer.
 
@@ -141,8 +141,8 @@ Aarush looked at an open-source biotech terminal (`terminal-ui-biotech-GG`). **D
 2. **Never invent data.** No mock, sample or placeholder values in anything Aarush sees, on localhost or online. Missing data shows as missing, with the reason. Test fixtures live in `tests/` and can never be bundled.
 3. **Every figure carries provenance:** source, source URL, period, `known_at` and `fetched_at`.
 4. **No lookahead.** Anything historical uses only what was public at that moment, keyed on `known_at`, never on period end.
-5. **Licensed price data, and anything calculated from it, never goes public** without written permission from the provider. Not in the public repo, the site bundle, the public data files, logs, build artifacts or error messages. See the three modes in 2.5.
-6. **No secrets in code, commits, logs or chat.** Use environment variables and GitHub Secrets. Add a secret scanner before the first commit.
+5. **Every provider has its own switch.** Aarush has permission from each one to store its data and show it publicly, raw prices and anything calculated from them included. Each public table names its providers, and `config/providers.json` can pull any one of them from the public site in minutes. See the three modes in 2.5.
+6. **No secrets in code, commits, logs, chat, the browser or public data.** Use environment variables and GitHub Secrets. Add a secret scanner before the first commit.
 7. **Respect every source.** Identify yourself, throttle, cache and honor terms. If a site blocks automation, stop using it. Never work around a block.
 8. **A failed source never blanks the site.** Keep the last good data and mark it stale.
 9. **No trade execution.** No brokerage orders, live or paper.
@@ -229,7 +229,7 @@ GitHub Actions (nightly)
 3. Validate against schemas and sanity checks. Quarantine bad rows and never drop them silently.
 4. Snapshot anything that gets overwritten at the source (trial records, estimates of dates, calendars).
 5. Compute metrics, then signals, then page data.
-6. Run the **publish check**: scan public output for licensed prices, anything calculated from them, and secrets. Any hit stops publishing.
+6. Run the **publish check**: scan public output for secrets, for any table or field that isn't registered, and for data from a provider that is switched off. Any hit stops publishing.
 7. Publish public data to GitHub Pages and private research to the private repo. After launch, also copy private research to Netlify Blobs, which needs no deploy. **Never deploy the site from this job.** Commit the manifest with row counts, timings and source status.
 8. If a step fails twice, open a GitHub issue automatically.
 
@@ -259,21 +259,21 @@ Every price-based view must work in the right mode and say which mode it is in.
 | | Open Mode | Live Mode | Owner Mode |
 |---|---|---|---|
 | Who | Any visitor | Visitor with their own free Alpaca key | Aarush, logged in |
-| Raw prices | TradingView widgets, about 15 minutes delayed | Live from Alpaca | Live, plus nightly consolidated closes |
-| Price analytics | None published. Priced In lets the visitor enter a price | Calculated in their browser from their own data | Full nightly research |
+| Raw prices | Nightly consolidated closes and charts, plus TradingView widgets, about 15 minutes delayed | Adds live prices from Alpaca | Live, plus nightly consolidated closes |
+| Price analytics | Nightly percent moves, scores and study results. Priced In starts from the last close and lets the visitor change it | Updated in their browser from live prices | Full nightly research |
 | Everything not built on prices | Yes | Yes | Yes |
 
-**Open Mode must still feel like a complete product.** SEC, FDA, trial and CMS data is public, so publish all of it: fundamentals, runway, filings, trial changes, catalysts, policy maps, patent cliffs, the Ledger and methods. The Plate opens on a public measure such as events this week, policy pressure or revenue growth. Price states show an inviting "turn on Live Mode" control and never an empty hole. In Priced In, the visitor types or drags a price beside the TradingView quote and the implied number responds instantly.
+**Open Mode must still feel like a complete product.** Publish closing prices, charts, percent moves, scores and study results beside the fundamentals, runway, filings, trial changes, catalysts, policy maps, patent cliffs, the Ledger and methods. A visitor needs no key for any of it. Label every close with its date. In Priced In, the visitor drags the price away from the last close and the implied number responds instantly. If a provider is switched off, its views say so and never leave an empty hole.
 
-**What each feature shows without a price license**
+**What each feature shows**
 
 | Feature | Open Mode | Live and Owner Mode |
 |---|---|---|
-| Plate | Events, policy pressure, growth | Adds moves, momentum, valuation |
-| Explained Move | The events feed for that stock | The split and the match. Live Mode uses the simpler version its data supports |
-| Night Report | Filings, trials, FDA, policy, what is due | Owner Mode adds explained and unexplained moves |
-| Swing and quant | Hypotheses, methods, verdicts | Owner Mode adds signals and full results |
-| Ledger | Everything. Aarush types in the price he saw and its source when making and resolving a call | Same |
+| Plate | Moves, momentum and valuation as of the last close, plus events, policy pressure, growth | Live Mode adds today's move |
+| Explained Move | The split and the match, as of the last close | Live Mode adds a simpler version for today |
+| Night Report | Filings, trials, FDA, policy, what is due, explained and unexplained moves | Same |
+| Swing and quant | Hypotheses, methods, verdicts, signals and full results | Same |
+| Ledger | Everything, including prices. A call records the price, its source and its time | Same |
 
 **TradingView widgets**
 
@@ -300,9 +300,9 @@ Every price-based view must work in the right mode and say which mode it is in.
 
 Do not use Yahoo Finance, `yfinance` or Stooq.
 
-**Asking permission.** In Phase 0, draft a short email for Aarush to send to each provider asking whether a free student project may publish percent moves, scores and aggregate study results. Until there is a written yes, those stay out of Open Mode. Study write-ups there can show the hypothesis, method and verdict without return figures.
+**Permission.** Aarush states he has every provider's permission to store its data and show it publicly. The record, and what Claude hasn't seen, is in `docs/decisions/sources.md`. Each provider has a switch in `config/providers.json`.
 
-**Build for an upgrade.** One adapter interface, so a paid display license could switch Open Mode to live without a rewrite.
+**Build for an upgrade.** One adapter interface, so Open Mode could switch to live without a rewrite.
 
 Handle splits, dividends, ticker changes, mergers and delistings explicitly. Test whether the provider returns history for dead tickers. If it doesn't, every backtest must say so next to its result. A study with under five years of data is labeled exploratory and can't produce live swing cards.
 
@@ -752,7 +752,7 @@ These cover the rotation heatmap, 13F fund tracker, dilution stress test and tor
 - They must look like they belong to the Plate: the same stain colors, type and motion rules. No default chart library look, glow or decoration.
 - Each needs one memorable interaction, a one-sentence takeaway made from the data, a method card, keyboard access, a table view, and proper mobile, empty and stale states.
 - Before building each one, show Aarush two different designs using real data and let him pick.
-- In these four, anything using licensed prices stays out of Open Mode. There, the visitor types in a price.
+- All four show their price-based figures in Open Mode, as of the last close. Where a price is an input, it starts at that close and the visitor can change it.
 
 ### Command bar
 
@@ -821,7 +821,7 @@ Before building, show Aarush three clearly different takes on the Plate using re
 
 Also the **subsector rotation heatmap** and its rotation view (2.7).
 
-**Gate:** a stranger can find a company and explain its page in two minutes. The publish check catches a deliberately planted raw price and a planted percent move. Live Mode runs through a full trading day without hitting a limit or showing a stale price as live. The first real call is locked. For the rotation heatmap, five subsector rows picked at random match values worked out by hand, thin groups and short histories are marked with no score, and Open Mode carries no figure made from a licensed price.
+**Gate:** a stranger can find a company and explain its page in two minutes. The publish check catches a planted secret, a price planted in the wrong table, and a price from a provider that is switched off. Switching a provider off removes it from the public site within minutes. Live Mode runs through a full trading day without hitting a limit or showing a stale price as live. The first real call is locked. For the rotation heatmap, five subsector rows picked at random match values worked out by hand, thin groups and short histories are marked with no score, and Open Mode shows the same scores with no key.
 
 ### Phase 3: The night shift
 
@@ -856,6 +856,8 @@ Scorecards, patent cliff map, thesis pages, macro sensitivities, screener, compa
 ### Phase 8: Interview ready and launch
 
 Performance, accessibility, mobile, a methods page, a README with screenshots, a 90-second guided tour, and a one-page printable company report.
+
+**Live prices for everyone, Aarush decides:** before launch, show him the ways to serve live prices to all visitors without exposing his key, such as a cached Netlify Function or staying with the visitor's own key. Give each one's delay and its cost in Netlify credits at 100, 1,000 and 10,000 visits a month, measured against the free plan's hard cap. Build only the one he picks. Until then, the visitor's own key stays.
 
 **Launch on Netlify, last step, only when Aarush says go:**
 
