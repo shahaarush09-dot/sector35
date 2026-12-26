@@ -52,7 +52,7 @@ Small decisions made while building, with the reason. Aarush can reverse any of 
 | 2026-12-24 | The review list is made from the published company list each time `npm run data:pull` runs | Made from local files, it never saw companies the nightly job added |
 | 2026-12-24 | Claude also judged the last 84 placements, because Aarush asked it to use its best judgment. 55 were corrected | They were left for him before. The evidence is thin for some, and their reasons say what it was |
 | 2026-12-24 | A company that has moved to another business has no subsector, even if its last annual report is about medicine | Five had: flights, light computing, quantum hardware, mining and defense. Their newest filings show it |
-| 2026-12-24 | Aarush said the 12 golden companies are good. This is recorded as his statement, with no answers filled in line by line | He confirmed the companies, and nobody should think he marked 83 lines |
+| 2026-12-24 | The 83 golden figures are labeled "Checked automatically, not by a person". This replaces a row that said Aarush confirmed the 12 companies | He asked for the correction. He hasn't checked them |
 | 2026-12-24 | ADR ratios come from the annual report's list of registered shares, then from plain statements further in, and only if those agree. Foreign companies now have a market value | This replaces the two rows above that left it missing |
 | 2026-12-24 | A share count over 200 days old gives no market value if a reverse split came after it | It valued some tiny companies at almost nothing. They had sold many shares since |
 | 2026-12-24 | A one-for-two reverse split doesn't count as a rescue. Only bigger ones make an old share count useless | AstraZeneca shows up as one because it swapped two ADRs for a share |

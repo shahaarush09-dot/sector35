@@ -14,7 +14,7 @@
 - **Nothing missing without a reason.** 12 healthcare funds and 2,682 trial sponsors checked. 2,118 names
   aren't on the list, and each has a reason from the records
 - **Financials for 1,411 companies.** 83 figures match 12 printed annual reports (`tests/test_golden.py`).
-  Aarush said on 2026-12-24 that the 12 companies are good. He didn't mark single lines
+  Checked automatically, not by a person
 - **ADR ratios** for all 82 placed companies that trade as an ADR, read from their annual reports
 - **Share counts by class** for 88 companies the SEC's data feed has none for, such as Regeneron, AstraZeneca
   and Novo Nordisk, read from the front page of their latest report

@@ -35,7 +35,7 @@ can be late but not early.
   revenue into $17.9 billion. Its figures show as missing until a report in the right scale arrives.
 
 **Tested against 12 annual reports, 2026-12-24:** 83 figures match the printed ones
-(`docs/golden-worksheet.md`). Aarush confirmed the 12 companies on 2026-12-24, without marking single lines.
+(`docs/golden-worksheet.md`). They were checked automatically, not by a person.
 
 **Tested on real filings, 2026-12-23:** for 18 companies, 2,470 of 2,534 derived quarters matched the
 quarter the company reported. The mismatches opened so far came from spin-offs and accounting changes,
