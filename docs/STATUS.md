@@ -1,7 +1,7 @@
 # Status
 
-**Phase:** 1, The universe. Built. Not at its gate yet: two unattended nights and Aarush's approval are left.
-**Updated:** 2026-12-24
+**Phase:** 1, The universe. Done. Aarush approved its gate on 2026-12-26.
+**Updated:** 2026-12-26
 
 ## Works, with proof
 - **1,850 companies listed, 1,459 in one of the 37 subsectors.** All 37 have at least one company. Three
@@ -27,15 +27,21 @@
 - **Provider switches:** `config/providers.json` can pull any provider from the public site in minutes
 - **Company changes:** 2,752 listings, deals, bankruptcies, name changes and exits, each linked to its filing
 - **Pages on localhost:** `/health` (Data Health) and `/review` (every answer, with a Change button)
+- **Two unattended nights in a row,** Friday 2026-12-25 and Saturday 2026-12-26. Both jobs started by themselves and
+  passed, and all 7 public sources came in fresh. Saturday had no new prices to store, because markets were shut on the 25th
+- **Ticker changes:** Massive was asked about 404 tickers whose prices looked cut. 52 companies have a change our own
+  prices or an SEC listing prove, such as BeiGene to BeOne. The nightly job asks about new ones, 20 a night at most.
+  How: `docs/methods/company-changes.md`
 - From Phase 0: live quotes, owner login, 25 rules, real yields, daily closes since 2024-12-23
 
 ## Not proven yet
-- Two unattended nights in a row
+- The nightly job with ticker changes in it. Its first run is Monday 2026-12-28
 
 ## Known weak spots
 - **Prices are stored by ticker, so a ticker change cuts a company's history in two,** and a reused ticker
-  brings in another company's prices. The fix is built and tested on `phase-1`. It stays off `main` until the
-  two unattended nights are done, so it can't disturb them. No page uses price history yet
+  brings in another company's prices. Proven changes can now be joined, and market value uses them so a split under
+  an old ticker isn't missed. No page here uses price history yet. About 130 companies still start partway through,
+  because Massive doesn't give their older ticker
 - About 1 in 5 new companies will be in the wrong subsector until checked, and nothing checks them
   automatically. `docs/methods/placing-companies.md` lists the usual mistakes
 - A check made on `/review` reaches the public site only after `config/` is committed and pushed
@@ -54,6 +60,4 @@
 - Widgets need their own origin at launch. The plan is a static page on GitHub Pages
 
 ## Next
-- Two unattended nights: the scheduled runs of Friday 2026-12-25 and Saturday 2026-12-26
-- Then merge the ticker fix into `main` and store the answers Massive gave in `sector35-data`
-- Phase 2 only after he approves the gate. A draft plan is in `docs/plans/phase-2.md`
+- Phase 2, First real product
