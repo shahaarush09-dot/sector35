@@ -1,9 +1,9 @@
 {
  "schema": "manifest/v0",
- "run_id": "51786066197",
- "run_date": "2026-12-25",
- "started_at": "2026-12-25T12:39:02.974645Z",
- "finished_at": "2026-12-25T12:39:03.794312Z",
+ "run_id": "51944101166",
+ "run_date": "2026-12-26",
+ "started_at": "2026-12-26T11:59:01.439833Z",
+ "finished_at": "2026-12-26T11:59:02.589078Z",
  "sources": [
   {
    "id": "treasury_real_yields",
@@ -25,7 +25,7 @@
    "id": "companies",
    "source": "Healthcare companies and subsectors",
    "state": "fresh",
-   "as_of": "2026-12-25",
+   "as_of": "2026-12-26",
    "rows": 1850,
    "reason": null
   },
@@ -33,7 +33,7 @@
    "id": "figures",
    "source": "Reported financials",
    "state": "fresh",
-   "as_of": "2026-12-25",
+   "as_of": "2026-12-26",
    "rows": 15190,
    "reason": null
   },
